@@ -1,0 +1,145 @@
+<template>
+  <footer class="bg-gradient-to-br from-[#843C52] via-[#9A4A63] to-[#B05A76] text-white pt-14 pb-10">
+    <div class="container mx-auto px-6">
+
+      <!-- GRID 4 KOLOM — RAPAT & SEIMBANG -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
+
+       <!-- ===============================
+             1. BRAND + SOSMED (lebih besar)
+        =============================== -->
+        <div class="md:ml-[10px]">
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-20 h-20 rounded-xl bg-white shadow flex items-center justify-center">
+              <img src="/images/logo-sekarsari 1.png" class="w-16 h-16 object-contain" alt="Sekarsari Florist Logo" />
+            </div>
+            <div class="flex-1">
+              <h3 class="text-3xl font-bold leading-tight">Sekarsari Florist</h3>
+              <p class="text-lg text-white/85 -mt-1 leading-tight">Fresh Flower Everyday</p>
+            </div>
+          </div>
+
+          <p class="text-base text-white/90 leading-relaxed max-w-sm mb-6">
+            Sekarsari Florist menyediakan bucket bunga, bunga papan, dan rangkaian premium
+            dengan pengerjaan cepat & kualitas terbaik.
+          </p>
+
+          <!-- SOSMED pindah ke bawah brand -->
+          <div class="flex items-center gap-3">
+            <a class="social-btn"><i class="ri-instagram-line"></i></a>
+            <a class="social-btn"><i class="ri-facebook-line"></i></a>
+            <a class="social-btn"><i class="ri-threads-line"></i></a>
+            <a class="social-btn"><i class="ri-whatsapp-line"></i></a>
+            <a class="social-btn"><i class="ri-tiktok-line"></i></a>
+          </div>
+        </div>
+
+        <!-- ===============================
+             2. Kategori Produk (digeser ke kiri)
+        =============================== -->
+        <div class="md:ml-[120px]">
+          <h4 class="footer-title">Kategori Produk</h4>
+
+          <ul class="footer-list-tight">
+            <li><NuxtLink class="footer-link-lg" to="/kategori/bucket-bunga">Bucket Bunga</NuxtLink></li>
+            <li><NuxtLink class="footer-link-lg" to="/kategori/bunga-papan">Bunga Papan</NuxtLink></li>
+            <li><NuxtLink class="footer-link-lg" to="/kategori/standing-flower">Standing Flower</NuxtLink></li>
+            <li><NuxtLink class="footer-link-lg" to="/kategori/bunga-meja">Bunga Meja</NuxtLink></li>
+            <li><NuxtLink class="footer-link-lg" to="/kategori/paper-flower">Paper Flower</NuxtLink></li>
+          </ul>
+        </div>
+
+        <!-- ===============================
+             3. Informasi (digeser ke kanan)
+        =============================== -->
+        <div class="md:ml-[50px]">
+          <h4 class="footer-title">Informasi</h4>
+
+          <ul class="footer-list-tight">
+            <li><NuxtLink class="footer-link-lg" to="/tentang-kami">Tentang Kami</NuxtLink></li>
+            <li><NuxtLink class="footer-link-lg" to="/blog">Blog</NuxtLink></li>
+            <li><NuxtLink class="footer-link-lg" to="/testimoni">Testimoni</NuxtLink></li>
+            <li><NuxtLink class="footer-link-lg" to="/galeri">Galeri</NuxtLink></li>
+            <li><NuxtLink class="footer-link-lg" to="/faq">FAQ</NuxtLink></li>
+            <li><NuxtLink class="footer-link-lg" to="/kebijakan-privasi">Kebijakan Privasi</NuxtLink></li>
+            <li><NuxtLink class="footer-link-lg" to="/syarat-ketentuan">Syarat & Ketentuan</NuxtLink></li>
+          </ul>
+        </div>
+
+        <!-- ====================================
+             4. Kontak + Pembayaran (lebih kiri)
+        ==================================== -->
+        <div>
+          <h4 class="footer-title">Kontak Kami</h4>
+
+          <p class="footer-text-lg mb-3">
+            RT.10/RW.03, Petungsewu, Kec. Wagir,<br />
+            Kabupaten Malang, Jawa Timur 65158
+          </p>
+
+          <p class="footer-contact-lg"><i class="ri-mail-line"></i> sekarsariflorist@gmail.com</p>
+          <p class="footer-contact-lg"><i class="ri-whatsapp-line"></i> 0822-4479-2209</p>
+          <p class="footer-contact-lg mb-3"><i class="ri-phone-line"></i>  0822-4479-2209</p>
+
+          <div class="pt-2 border-t border-white/20 mb-4">
+            <p class="text-base font-medium">Buka Setiap Hari</p>
+            <p class="text-sm text-white/80">08:00 - 21:00 WIB</p>
+          </div>
+
+          <!-- Metode pembayaran diposisikan rapat di kanan -->
+          <h5 class="text-base font-semibold mb-2">Metode Pembayaran</h5>
+          <div class="flex flex-wrap gap-2">
+            <img src="/images/bank/bca.svg" class="bank-icon-lg" alt="BCA" />
+            <img src="/images/bank/bni.svg" class="bank-icon-lg" alt="BNI" />
+            <img src="/images/bank/bri.svg" class="bank-icon-lg" alt="BRI" />
+            <img src="/images/bank/mandiri.svg" class="bank-icon-lg" alt="Mandiri" />
+            <img src="/images/bank/ovo.svg" class="bank-icon-lg" alt="OVO" />
+            <img src="/images/bank/shopepay.png" class="bank-icon-lg" alt="ShopeePay" />
+          </div>
+        </div>
+
+      </div>
+
+      <!-- COPYRIGHT -->
+      <div class="pt-4 border-t border-white/20 text-center">
+        <p class="text-white/70 text-sm">
+          © {{ new Date().getFullYear() }} Sekarsari Florist Malang — All Rights Reserved
+        </p>
+      </div>
+
+    </div>
+  </footer>
+</template>
+
+<style scoped>
+.footer-title {
+  @apply text-xl font-bold mb-3;
+}
+
+/* Rapat tapi tetap elegan */
+.footer-list-tight {
+  @apply space-y-1.5;
+}
+
+.footer-link-lg {
+  @apply text-white/80 hover:text-white transition text-lg leading-normal font-medium;
+}
+
+.footer-text-lg {
+  @apply text-base text-white/90 leading-normal;
+}
+
+.footer-contact-lg {
+  @apply text-base flex items-center gap-2 text-white/90 leading-normal;
+}
+
+.social-btn {
+  @apply w-12 h-12 rounded-full bg-white/10 
+         text-white flex items-center justify-center 
+         shadow-sm hover:bg-white/20 transition-all text-2xl;
+}
+
+.bank-icon-lg {
+  @apply w-14 h-9 bg-white rounded-md shadow-sm p-1 object-contain;
+}
+</style>
