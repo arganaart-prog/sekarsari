@@ -93,7 +93,7 @@ const testimonials = [
     text: 'Pelayanan 24 jam by WA fast respon dan sangat baik oleh admin Putri, pengiriman tepat waktu. Administrasi pemesanan juga baik'
   },
   {
-    name: 'Sabrina auliya sari',
+    name: 'Sabrina auliya sari',  
     job: 'Customer tanggulangin sidoarjo',
     time: '2 days ago',
     text: 'Pelayanannya cepat banget! Bunganya fresh semua dan hasilnya lebih bagus dari foto. Worth it!'
@@ -168,7 +168,7 @@ const initAutoScroll = () => {
 
     track.scrollLeft += 1.5
     updateCurrentTestimonialIndex()
-  }, 20)
+  }, 16)
 }
 
 const pauseAutoScroll = () => (isAutoScrolling = false)

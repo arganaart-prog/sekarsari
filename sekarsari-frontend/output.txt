@@ -1,0 +1,21 @@
+
+          <div class="relative animate-on-scroll" style="animation-delay: 200ms">
+            <div class="relative z-10">
+              <img
+                src="https://images.unsplash.com/photo-1577563908411-5077b6dc7624?auto=format&fit=crop&w=1470&q=80"
+                alt="Order WhatsApp"
+                class="w-full max-w-md mx-auto rounded-2xl shadow-2xl transform hover:scale-105 transition duration-500"
+              />
+            </div>
+
+            <div
+              class="absolute top-0 right-0 w-24 h-24 bg-yellow-200 rounded-full opacity-20 animate-pulse translate-x-1/4"
+            ></div>
+            <div
+              class="absolute bottom-0 left-0 w-32 h-32 bg-pink-200 rounded-full opacity-20 animate-pulse -translate-x-1/4"
+            ></div>
+            <div
+              class="absolute top-1/2 right-0 w-16 h-16 bg-green-200 rounded-full opacity-20 animate-bounce translate-x-1/4"
+            ></div>
+          </div>
+        </div>

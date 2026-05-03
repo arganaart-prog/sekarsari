@@ -411,6 +411,24 @@
             align-items: center;
             gap: 0.5rem;
         }
+
+        .city-picker {
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 1rem;
+            background: #fafbfc;
+        }
+
+        .city-option {
+            border: 1px solid #d7dbe6;
+            border-radius: 999px;
+            padding: 8px 14px;
+            background: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 8px 8px 0;
+        }
     </style>
 </head>
 
@@ -452,21 +470,7 @@
             <div class="card form-card fade-in">
                 <div class="card-body p-5">
 
-                    @if ($errors->any())
-                        <div class="alert alert-danger fade-in">
-                            <div class="d-flex align-items-center">
-                                <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
-                                <div>
-                                    <h6 class="fw-bold mb-2">Terjadi kesalahan:</h6>
-                                    <ul class="mb-0 mt-2 ps-3">
-                                        @foreach ($errors->all() as $e)
-                                            <li>{{ $e }}</li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    @endif
+
 
                     <form method="POST" action="{{ route('admin.products.update', $product->id) }}" enctype="multipart/form-data" id="editProductForm">
                         @csrf
@@ -488,7 +492,7 @@
                                     @foreach ($categories as $c)
                                         <option value="{{ $c->id }}"
                                             {{ $product->category_id == $c->id ? 'selected' : '' }}
-                                            data-has-sub="{{ $c->id == 5 ? 'true' : 'false' }}">
+                                            data-subs='@json($c->subcategories->map(fn($s) => ["id" => $s->id, "name" => $s->name]))'>
                                             {{ $c->name }}
                                         </option>
                                     @endforeach
@@ -496,18 +500,13 @@
                                 <div class="form-text text-muted">Pilih kategori yang paling sesuai dengan produk</div>
                             </div>
 
-                            <!-- SUBKATEGORI (ID 5 ONLY) -->
+                            <!-- SUBKATEGORI -->
                             <div class="col-md-6 subcategory-transition" id="subcategoryWrapper" 
-                                 style="{{ $product->category_id == 5 ? '' : 'display:none; opacity:0; transform: translateY(-10px);' }}">
-                                <label class="form-label fw-semibold fs-6">Jenis Papan</label>
-                                <select name="subcategory" id="subcategorySelect" class="form-select">
-                                    <option value="">-- Pilih Jenis Papan --</option>
-                                    <option value="duka" {{ $product->subcategory == 'duka' ? 'selected' : '' }}>Papan Duka</option>
-                                    <option value="wedding" {{ $product->subcategory == 'wedding' ? 'selected' : '' }}>Papan Wedding</option>
-                                    <option value="ulang-tahun" {{ $product->subcategory == 'ulang-tahun' ? 'selected' : '' }}>Papan Ulang Tahun</option>
-                                    <option value="congratulations" {{ $product->subcategory == 'congratulations' ? 'selected' : '' }}>Congratulations</option>
+                                 style="display:none; opacity:0; transform: translateY(-10px);">
+                                <label class="form-label fw-semibold fs-6">Subkategori</label>
+                                <select name="subcategory_id" id="subcategorySelect" class="form-select">
+                                    <option value="">-- Pilih Subkategori --</option>
                                 </select>
-                                <div class="form-text text-muted">Hanya untuk kategori Bunga Papan</div>
                             </div>
 
                             <!-- NAMA PRODUK -->
@@ -520,6 +519,32 @@
                                 <div class="char-counter">
                                     <span id="nameCounter">{{ strlen($product->name) }}</span>/100 karakter
                                 </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="form-label fw-semibold fs-6 mb-0">Kota Tujuan</label>
+                                    <a href="{{ route('admin.cities') }}" class="small text-decoration-none">
+                                        <i class="fas fa-city me-1"></i>Kelola kota
+                                    </a>
+                                </div>
+                                <div class="city-picker">
+                                    @forelse ($cities as $city)
+                                        <label class="city-option">
+                                            <input
+                                                type="checkbox"
+                                                name="city_ids[]"
+                                                value="{{ $city->id }}"
+                                                {{ $product->cities->contains('id', $city->id) ? 'checked' : '' }}>
+                                            <span>{{ $city->name }}</span>
+                                        </label>
+                                    @empty
+                                        <div class="text-muted">
+                                            Belum ada kota. Tambahkan dulu di menu <a href="{{ route('admin.cities') }}">Kelola Kota</a>.
+                                        </div>
+                                    @endforelse
+                                </div>
+                                <div class="form-text text-muted">Pilih kota tempat produk ini akan muncul di katalog kota.</div>
                             </div>
 
                             <!-- HARGA -->
@@ -675,45 +700,58 @@ document.addEventListener('DOMContentLoaded', function() {
     const nameCounter = document.getElementById("nameCounter");
     const descCounter = document.getElementById("descCounter");
 
-    // Initialize subcategory based on current category
-    function initializeSubcategory() {
-        const selectedOption = categorySelect.options[categorySelect.selectedIndex];
-        const hasSub = selectedOption.dataset.hasSub === 'true';
+    const subSelect = document.getElementById("subcategorySelect");
+    const currentSubcategoryId = "{{ $product->subcategory_id }}";
 
-        if (hasSub) {
+    function updateSubcategoryDropdown(animate = true) {
+        const option = categorySelect.options[categorySelect.selectedIndex];
+        let subs = [];
+        try { Object.assign(subs, JSON.parse(option.dataset.subs || '[]')); } catch(e) {}
+
+        subSelect.innerHTML = '<option value="">-- Pilih Subkategori --</option>';
+
+        if (subs.length > 0) {
+            subs.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = s.name;
+                // Pre-select if matches current subcategory ID
+                if (s.id == currentSubcategoryId && categorySelect.value == "{{ $product->category_id }}") {
+                    opt.selected = true;
+                }
+                subSelect.appendChild(opt);
+            });
+
             subWrapper.style.display = 'block';
-            setTimeout(() => {
+            if (animate) {
+                setTimeout(() => {
+                    subWrapper.style.opacity = '1';
+                    subWrapper.style.transform = 'translateY(0)';
+                }, 10);
+            } else {
                 subWrapper.style.opacity = '1';
                 subWrapper.style.transform = 'translateY(0)';
-            }, 10);
+            }
+        } else {
+            if (animate) {
+                subWrapper.style.opacity = '0';
+                subWrapper.style.transform = 'translateY(-10px)';
+                setTimeout(() => {
+                    subWrapper.style.display = 'none';
+                    subSelect.value = "";
+                }, 400);
+            } else {
+                subWrapper.style.display = 'none';
+                subWrapper.style.opacity = '0';
+                subSelect.value = "";
+            }
         }
     }
 
-    // Category change handler dengan animasi
-    categorySelect.addEventListener("change", () => {
-        const selectedOption = categorySelect.options[categorySelect.selectedIndex];
-        const hasSub = selectedOption.dataset.hasSub === 'true';
+    categorySelect.addEventListener("change", () => updateSubcategoryDropdown(true));
 
-        if (hasSub) {
-            // Show with animation
-            subWrapper.style.display = 'block';
-            setTimeout(() => {
-                subWrapper.style.opacity = '1';
-                subWrapper.style.transform = 'translateY(0)';
-            }, 10);
-        } else {
-            // Hide with animation
-            subWrapper.style.opacity = '0';
-            subWrapper.style.transform = 'translateY(-10px)';
-            setTimeout(() => {
-                subWrapper.style.display = 'none';
-                document.getElementById("subcategorySelect").value = "";
-            }, 400);
-        }
-    });
-
-    // Initialize on page load
-    initializeSubcategory();
+    // Initialize on page load without animation
+    updateSubcategoryDropdown(false);
 
     // Character counters
     productName.addEventListener('input', function() {
@@ -1087,6 +1125,16 @@ document.getElementById('saveQuickEdit').addEventListener('click', async () => {
         </div>
     </div>
 </div>
+@if ($errors->any())
+<script>
+    Swal.fire({
+        icon: 'error',
+        title: 'Oops...',
+        html: '<ul style="text-align:left; color:#dc2626;">@foreach($errors->all() as $error)<li>{{$error}}</li>@endforeach</ul>',
+        confirmButtonColor: '#7c3aed'
+    });
+</script>
+@endif
 
 </body>
 </html>

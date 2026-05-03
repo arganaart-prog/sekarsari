@@ -1,0 +1,2 @@
+"        <!-- BRAND INFO -->\n        <div class=\"leading-tight\">\n          <h1 class=\"text-2xl font-bold\">Sekarsari Florist Malang</h1>\n          <p class=\"text-sm opacity-95 mt-1\">Sentuhan Elegan untuk Setiap Perayaan</p>\n        </div>\n\n     
+<truncated 8 bytes>

@@ -60,6 +60,23 @@
             border-radius: 12px;
             display: none;
         }
+
+        .city-picker {
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 1rem;
+            background: #fafafa;
+        }
+
+        .city-option {
+            border: 1px solid #d7dbe6;
+            border-radius: 999px;
+            padding: 8px 14px;
+            background: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
     </style>
 </head>
 
@@ -82,44 +99,30 @@
 
     <div class="form-card">
 
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                <h5 class="fw-bold">Terjadi kesalahan:</h5>
-                <ul class="mt-2 mb-0">
-                    @foreach ($errors->all() as $e)
-                        <li>{{ $e }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
         <form method="POST" action="{{ route('admin.products.store') }}" enctype="multipart/form-data" id="productForm">
             @csrf
 
             <div class="row g-4">
 
-                <!-- KATEGORI -->
+                <!-- KATEGORI (dynamic from DB) -->
                 <div class="col-md-6">
                     <label class="form-label">Kategori *</label>
                     <select name="category_id" id="categorySelect" class="form-select" required>
                         <option value="" disabled selected>Pilih kategori</option>
                         @foreach ($categories as $c)
-                            <option value="{{ $c->id }}" data-has-sub="{{ $c->id == 5 ? 'true' : 'false' }}">
+                            <option value="{{ $c->id }}"
+                                    data-subs='@json($c->subcategories->map(fn($s) => ["id" => $s->id, "name" => $s->name]))'>
                                 {{ $c->name }}
                             </option>
                         @endforeach
                     </select>
                 </div>
 
-                <!-- SUBKATEGORI -->
+                <!-- SUBKATEGORI (dynamic, populated by JS) -->
                 <div class="col-md-6" id="subcategoryWrapper" style="display:none;">
-                    <label class="form-label">Subkategori (Bunga Papan)</label>
-                    <select name="subcategory" class="form-select">
+                    <label class="form-label">Subkategori</label>
+                    <select name="subcategory_id" id="subcategorySelect" class="form-select">
                         <option value="">-- Pilih Subkategori --</option>
-                        <option value="duka">Duka Cita</option>
-                        <option value="wedding">Wedding</option>
-                        <option value="ulang-tahun">Ulang Tahun</option>
-                        <option value="congratulations">Congratulations</option>
                     </select>
                 </div>
 
@@ -127,6 +130,28 @@
                 <div class="col-md-6">
                     <label class="form-label">Nama Produk *</label>
                     <input type="text" name="name" class="form-control" required>
+                </div>
+
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0">Kota Tujuan</label>
+                        <a href="{{ route('admin.cities') }}" class="small text-decoration-none">
+                            <i class="fas fa-city me-1"></i>Kelola kota
+                        </a>
+                    </div>
+                    <div class="city-picker">
+                        @forelse ($cities as $city)
+                            <label class="city-option me-2 mb-2">
+                                <input type="checkbox" name="city_ids[]" value="{{ $city->id }}">
+                                <span>{{ $city->name }}</span>
+                            </label>
+                        @empty
+                            <div class="text-muted">
+                                Belum ada kota. Tambahkan dulu di menu <a href="{{ route('admin.cities') }}">Kelola Kota</a>.
+                            </div>
+                        @endforelse
+                    </div>
+                    <small class="text-muted">Pilih satu atau lebih kota tempat produk ini akan ditampilkan.</small>
                 </div>
 
                 <!-- Harga -->
@@ -193,16 +218,30 @@
 document.addEventListener("DOMContentLoaded", () => {
 
     /* ============================================================
-       TAMPILKAN SUBKATEGORI OTOMATIS
+       DYNAMIC SUBCATEGORY DROPDOWN
     ============================================================ */
     const categorySelect = document.getElementById("categorySelect");
     const subWrapper = document.getElementById("subcategoryWrapper");
+    const subSelect = document.getElementById("subcategorySelect");
 
     categorySelect.addEventListener("change", () => {
         const option = categorySelect.options[categorySelect.selectedIndex];
-        const showSub = option.dataset.hasSub === "true";
+        let subs = [];
+        try { subs = JSON.parse(option.dataset.subs || '[]'); } catch(e) {}
 
-        subWrapper.style.display = showSub ? "block" : "none";
+        subSelect.innerHTML = '<option value="">-- Pilih Subkategori --</option>';
+
+        if (subs.length > 0) {
+            subs.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = s.name;
+                subSelect.appendChild(opt);
+            });
+            subWrapper.style.display = "block";
+        } else {
+            subWrapper.style.display = "none";
+        }
     });
 
     /* ============================================================
@@ -280,6 +319,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
 });
 </script>
+@if ($errors->any())
+<script>
+    Swal.fire({
+        icon: 'error',
+        title: 'Oops...',
+        html: '<ul style="text-align:left; color:#dc2626;">@foreach($errors->all() as $error)<li>{{$error}}</li>@endforeach</ul>',
+        confirmButtonColor: '#7c3aed'
+    });
+</script>
+@endif
 
 </body>
 </html>

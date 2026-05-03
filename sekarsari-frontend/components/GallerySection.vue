@@ -1,6 +1,6 @@
 <template>
-  <section class="py-16 bg-gradient-to-b from-white to-[#FDF6F8]">
-    <div class="container mx-auto px-4">
+  <section class="py-16 bg-gradient-to-b from-white to-[#FDF6F8] overflow-hidden">
+    <div class="w-full px-4 md:px-2 xl:px-4">
 
       <!-- TITLE -->
       <div class="text-center mb-12">

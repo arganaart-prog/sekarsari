@@ -9,7 +9,7 @@ const slug = route.params.slug
 const page = ref(parseInt(route.query.page || 1))
 const sub = ref(route.query.sub || "")
 
-const apiBase = useRuntimeConfig().public.apiBase.replace('/api', '')
+// apiBase tidak perlu di sini lagi karena useImageUrl di ProductCard yang akan handle
 
 // Mendapatkan data kategori dari API
 const endpoint = computed(() => {
@@ -40,7 +40,7 @@ function goPage(p) {
 </script>
 
 <template>
-  <div class="p-6">
+  <div class="container mx-auto lg:max-w-[1200px] px-4 md:px-8 py-10">
 
     <div v-if="pending" class="text-center py-10">
       Loading...
@@ -56,27 +56,21 @@ function goPage(p) {
         {{ data.name }}
       </h1>
 
-      <!-- Filter khusus Bunga Papan -->
-      <div v-if="data.type === 'papan'" class="mb-4">
+      <!-- Filter khusus subcategory -->
+      <div v-if="data.type === 'subcategorized'" class="mb-4">
         <select v-model="sub" @change="changeSub" class="border p-2 rounded">
           <option value="">Semua Subkategori</option>
-          <option value="duka">Duka Cita</option>
-          <option value="wedding">Wedding</option>
-          <option value="ulang-tahun">Ulang Tahun</option>
-          <option value="congratulations">Congratulations</option>
+          <option v-for="sc in data.subcategories" :key="sc.slug" :value="sc.slug">
+            {{ sc.name }}
+          </option>
         </select>
       </div>
 
       <!-- List Produk -->
-      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
-        <ProductCard
-          v-for="p in data.products.data"
-          :key="p.id"
-          :product="{
-            ...p,
-            image: p.image ? apiBase + '/storage/' + p.image : null
-          }"
-        />
+      <div class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4 lg:gap-6">
+        <div v-for="p in data.products.data" :key="p.id" class="h-full w-full">
+          <ProductCard :product="p" />
+        </div>
       </div>
 
       <!-- PAGINATION -->

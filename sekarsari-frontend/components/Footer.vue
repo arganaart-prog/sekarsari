@@ -41,11 +41,11 @@
           <h4 class="footer-title">Kategori Produk</h4>
 
           <ul class="footer-list-tight">
-            <li><NuxtLink class="footer-link-lg" to="/kategori/bucket-bunga">Bucket Bunga</NuxtLink></li>
-            <li><NuxtLink class="footer-link-lg" to="/kategori/bunga-papan">Bunga Papan</NuxtLink></li>
-            <li><NuxtLink class="footer-link-lg" to="/kategori/standing-flower">Standing Flower</NuxtLink></li>
-            <li><NuxtLink class="footer-link-lg" to="/kategori/bunga-meja">Bunga Meja</NuxtLink></li>
-            <li><NuxtLink class="footer-link-lg" to="/kategori/paper-flower">Paper Flower</NuxtLink></li>
+            <li v-for="category in categories" :key="category.id">
+              <NuxtLink class="footer-link-lg" :to="'/kategori/' + category.slug">
+                {{ category.name }}
+              </NuxtLink>
+            </li>
           </ul>
         </div>
 
@@ -110,6 +110,10 @@
     </div>
   </footer>
 </template>
+
+<script setup>
+const { data: categories } = await useApi('/categories');
+</script>
 
 <style scoped>
 .footer-title {

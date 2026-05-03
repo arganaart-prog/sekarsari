@@ -1,0 +1,2 @@
+"      <!-- SLIDER -->\n      <div\n        id=\"bestSellerSlider\"\n        class=\"flex gap-5 overflow-x-auto overflow-y-visible scrollbar-hide scroll-smooth pt-2 pb-3 px-2\"\n        @mouseenter=\"stopAutoSlide\"\n        @mouseleave=\"startAutoSlide\"\
+<truncated 4316 bytes>

@@ -1,0 +1,469 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Category;
+use App\Models\City;
+use App\Models\Product;
+use App\Models\Subcategory;
+use App\Events\ProductChanged;
+use Illuminate\Support\Str;
+
+class ProductService
+{
+    public function __construct(
+        private CacheService $cacheService,
+        private ImageService $imageService,
+    ) {}
+
+    /* ===============================================
+     * LIST / SEARCH / FILTER
+     * =============================================== */
+
+    public function listProducts(array $filters)
+    {
+        $query = Product::with(['category', 'subcategory', 'cities']);
+
+        if (!empty($filters['category'])) {
+            $query->whereHas('category', function ($q) use ($filters) {
+                $q->where('slug', $filters['category'])
+                  ->orWhere('name', 'LIKE', "%{$filters['category']}%");
+            });
+        }
+
+        if (!empty($filters['subcategory'])) {
+            $query->whereHas('subcategory', function ($q) use ($filters) {
+                $q->where('slug', $filters['subcategory']);
+            });
+        }
+
+        if (!empty($filters['search'])) {
+            $search = $filters['search'];
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('product_code', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if (!empty($filters['limit']) && empty($filters['page'])) {
+            return $query->orderBy('created_at', 'desc')
+                         ->limit((int) $filters['limit'])
+                         ->get();
+        }
+
+        return $query->orderBy('created_at', 'desc')->paginate(20);
+    }
+
+    /* ===============================================
+     * HOME PAGE DATA
+     * =============================================== */
+
+    public function getHomeData()
+    {
+        return $this->cacheService->rememberHome(function () {
+
+            $categories = Category::with('subcategories')
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get();
+
+            $result = [
+                'categories' => $categories->map(fn($c) => [
+                    'id'            => $c->id,
+                    'name'          => $c->name,
+                    'slug'          => $c->slug,
+                    'subcategories' => $c->subcategories->map(fn($s) => [
+                        'id'   => $s->id,
+                        'name' => $s->name,
+                        'slug' => $s->slug,
+                    ]),
+                ]),
+                'products' => [],
+            ];
+
+            foreach ($categories as $cat) {
+                // Sorting logic: Popularity first, then latest
+                $queryBase = Product::with(['category', 'subcategory', 'cities'])
+                    ->where('category_id', $cat->id)
+                    ->orderBy('views_count', 'desc')
+                    ->orderBy('created_at', 'desc');
+
+                $hasSubs = $cat->subcategories->isNotEmpty();
+
+                if ($hasSubs) {
+                    $allProducts = $queryBase->get();
+                    $grouped = [];
+
+                    foreach ($cat->subcategories as $sub) {
+                        $grouped[] = [
+                            'id'   => $sub->id,
+                            'name' => $sub->name,
+                            'slug' => $sub->slug,
+                            'items' => $allProducts
+                                ->where('subcategory_id', $sub->id)
+                                ->take(10)
+                                ->values()
+                                ->toArray()
+                        ];
+                    }
+
+                    $result['products'][] = [
+                        'id'            => $cat->id,
+                        'type'          => 'subcategorized',
+                        'name'          => $cat->name,
+                        'slug'          => $cat->slug,
+                        'subcategories' => $grouped,
+                    ];
+                } else {
+                    $items = $queryBase->limit(10)->get()->toArray();
+
+                    $result['products'][] = [
+                        'id'    => $cat->id,
+                        'type'  => 'regular',
+                        'name'  => $cat->name,
+                        'slug'  => $cat->slug,
+                        'items' => $items,
+                    ];
+                }
+            }
+
+            return $result;
+        });
+    }
+
+    /* ===============================================
+     * CATEGORY PAGE
+     * =============================================== */
+
+    public function getCategoryPage(string $slug, int $page = 1, ?string $sub = null)
+    {
+        return $this->cacheService->rememberCategory($slug, $page, $sub, function () use ($slug, $sub) {
+
+            $category = Category::where('slug', $slug)->first();
+
+            if (!$category) {
+                return ['found' => false, 'message' => 'Category not found'];
+            }
+
+            $hasSubs = $category->subcategories()->exists();
+
+            $query = Product::with(['category', 'subcategory', 'cities'])
+                ->where('category_id', $category->id);
+
+            if ($sub && $hasSubs) {
+                $subcategory = Subcategory::where('category_id', $category->id)
+                    ->where('slug', $sub)
+                    ->first();
+
+                if ($subcategory) {
+                    $query->where('subcategory_id', $subcategory->id);
+                }
+            }
+
+            return [
+                'found'          => true,
+                'type'           => $hasSubs ? 'subcategorized' : 'regular',
+                'id'             => $category->id,
+                'name'           => $category->name,
+                'slug'           => $category->slug,
+                'subfilter'      => $sub,
+                'subcategories'  => $hasSubs
+                    ? $category->subcategories->map(fn($s) => ['slug' => $s->slug, 'name' => $s->name])
+                    : [],
+                'products'       => $query->orderBy('created_at', 'desc')->paginate(20),
+            ];
+        });
+    }
+
+    /* ===============================================
+     * BEST SELLERS
+     * =============================================== */
+
+    public function getBestSellers()
+    {
+        return $this->cacheService->rememberBestSellers(function () {
+            $products = Product::where('best_seller', true)
+                ->with(['category', 'subcategory', 'cities'])
+                ->orderBy('id', 'desc')
+                ->take(8)
+                ->get();
+
+            return [
+                'status'   => 'success',
+                'count'    => $products->count(),
+                'products' => $products,
+            ];
+        });
+    }
+
+    /* ===============================================
+     * CITIES
+     * =============================================== */
+
+    public function getCities(bool $popularOnly = false)
+    {
+        return $this->cacheService->rememberCities($popularOnly, function () use ($popularOnly) {
+            $query = City::where('is_active', true)
+                ->withCount('products')
+                ->orderByDesc('is_popular')
+                ->orderBy('sort_order')
+                ->orderBy('name');
+
+            if ($popularOnly) {
+                $query->where('is_popular', true)->limit(6);
+            }
+
+            return [
+                'cities' => $query->get(),
+            ];
+        });
+    }
+
+    public function getCityPage(string $slug, int $page = 1)
+    {
+        return $this->cacheService->rememberCityDetail($slug, $page, function () use ($slug) {
+            $city = City::where('slug', $slug)
+                ->where('is_active', true)
+                ->withCount('products')
+                ->first();
+
+            if (!$city) {
+                return ['found' => false, 'message' => 'City not found'];
+            }
+
+            $products = Product::with(['category', 'subcategory', 'cities'])
+                ->whereHas('cities', function ($query) use ($city) {
+                    $query->where('cities.id', $city->id);
+                })
+                ->orderBy('created_at', 'desc')
+                ->paginate(20);
+
+            return [
+                'found' => true,
+                'city' => $city,
+                'products' => $products,
+            ];
+        });
+    }
+
+    /* ===============================================
+     * SHOW
+     * =============================================== */
+
+    public function show(int $id)
+    {
+        $product = Product::with(['category', 'subcategory', 'cities'])->findOrFail($id);
+        
+        // Non-blocking increment (optional: you could use a job for performance)
+        $product->increment('views_count');
+        
+        return $product;
+    }
+
+    /* ===============================================
+     * CREATE
+     * =============================================== */
+
+    public function createProduct(array $data, $imageFile = null): Product
+    {
+        $cityIds = $data['city_ids'] ?? [];
+        unset($data['city_ids']);
+
+        if ($imageFile) {
+            $data['image'] = $this->imageService->upload($imageFile);
+        }
+
+        $data['product_code'] = $this->generateProductCode($data['subcategory_id'] ?? null);
+        $data['best_seller']  = !empty($data['best_seller']) ? 1 : 0;
+
+        $product = Product::create($data);
+        $product->cities()->sync($cityIds);
+
+        event(new ProductChanged($product));
+
+        return $product->load(['category', 'subcategory', 'cities']);
+    }
+
+    /* ===============================================
+     * UPDATE
+     * =============================================== */
+
+    public function updateProduct(Product $product, array $data, $imageFile = null): Product
+    {
+        $cityIds = $data['city_ids'] ?? [];
+        unset($data['city_ids']);
+
+        if ($imageFile) {
+            $this->imageService->delete($product->image);
+            $data['image'] = $this->imageService->upload($imageFile);
+        }
+
+        if (array_key_exists('best_seller', $data)) {
+            $data['best_seller'] = !empty($data['best_seller']) ? 1 : 0;
+        }
+
+        $product->update($data);
+        $product->cities()->sync($cityIds);
+
+        event(new ProductChanged($product));
+
+        return $product->load(['category', 'subcategory', 'cities']);
+    }
+
+    /* ===============================================
+     * DELETE
+     * =============================================== */
+
+    public function deleteProduct(Product $product): void
+    {
+        $this->imageService->delete($product->image);
+        $product->delete();
+
+        event(new ProductChanged($product));
+    }
+
+    /* ===============================================
+     * DUPLICATE
+     * =============================================== */
+
+    public function duplicateProduct(Product $product): Product
+    {
+        $clone = $product->replicate();
+        $clone->created_at   = now();
+        $clone->updated_at   = now();
+        $clone->product_code = $this->generateProductCode($product->subcategory_id);
+        $clone->best_seller  = false;
+        $clone->image        = $this->imageService->duplicate($product->image);
+
+        $clone->save();
+        $clone->cities()->sync($product->cities()->pluck('cities.id')->all());
+
+        event(new ProductChanged($clone));
+
+        return $clone->load(['category', 'subcategory', 'cities']);
+    }
+
+    /* ===============================================
+     * TOGGLE BEST SELLER
+     * =============================================== */
+
+    public function toggleBestSeller(Product $product): Product
+    {
+        $product->best_seller = !$product->best_seller;
+        $product->save();
+
+        event(new ProductChanged($product));
+
+        return $product;
+    }
+
+    /* ===============================================
+     * GENERATE PRODUCT CODE
+     * =============================================== */
+
+    public function generateProductCode(?int $subcategoryId): string
+    {
+        $prefix = 'PRD'; // default
+
+        if ($subcategoryId) {
+            $sub = Subcategory::find($subcategoryId);
+            if ($sub && $sub->code_prefix) {
+                $prefix = strtoupper($sub->code_prefix);
+            }
+        }
+
+        $yearMonth = date('ym'); // misal: 2404
+        $fullPrefix = 'SKS-' . $prefix . '-' . $yearMonth;
+
+        $lastCode = Product::where('product_code', 'LIKE', $fullPrefix . '-%')
+            ->orderBy('id', 'desc')
+            ->value('product_code');
+
+        if (!$lastCode) {
+            return $fullPrefix . '-0001';
+        }
+
+        $num    = (int) substr($lastCode, strrpos($lastCode, '-') + 1);
+        $newNum = $num + 1;
+
+        return $fullPrefix . '-' . str_pad((string)$newNum, 4, '0', STR_PAD_LEFT);
+    }
+
+    /* ===============================================
+     * GENERATE DISCOUNT (harga coret)
+     * =============================================== */
+
+    public function generateDiscount(Product $product, array $options = []): Product
+    {
+        $percent = $options['percent'] ?? null;
+        $min     = $options['min_percent'] ?? 10;
+        $max     = $options['max_percent'] ?? 30;
+        $force   = $options['force'] ?? false;
+
+        if ($force || !$product->original_price) {
+            $product->original_price = $product->original_price ?: $product->price;
+        }
+
+        if (!$percent) {
+            $percent = rand($min, $max);
+        }
+
+        $base  = $product->original_price ?: $product->price;
+        $promo = round($base * (1 - ($percent / 100)));
+
+        if ($promo >= $base) {
+            $promo = $base - 1;
+        }
+
+        if ($force || !$product->promo_price) {
+            $product->promo_price = $promo;
+        }
+
+        $product->save();
+
+        event(new ProductChanged($product));
+
+        return $product;
+    }
+
+    /* ===============================================
+     * REORDER
+     * =============================================== */
+
+    public function reorder(array $order): void
+    {
+        foreach ($order as $item) {
+            Product::where('id', $item['id'])
+                ->update(['sort_order' => $item['position']]);
+        }
+
+        event(new ProductChanged(new Product()));
+    }
+
+    /* ===============================================
+     * BULK DISCOUNT
+     * =============================================== */
+
+    public function generateAllDiscount(array $options = []): int
+    {
+        $products = Product::all();
+        $count    = 0;
+
+        foreach ($products as $product) {
+            $this->generateDiscount($product, $options);
+            $count++;
+        }
+
+        return $count;
+    }
+
+    public function resetAllDiscount(): void
+    {
+        Product::query()->update([
+            'original_price' => null,
+            'promo_price'    => null,
+        ]);
+
+        event(new ProductChanged(new Product()));
+    }
+}

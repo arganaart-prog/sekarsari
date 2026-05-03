@@ -4,25 +4,46 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductController;
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
-});
+/*
+|--------------------------------------------------------------------------
+| PUBLIC API ROUTES (no auth required)
+|--------------------------------------------------------------------------
+*/
 
-// ⭐ BEST SELLER API — WAJIB DI ATAS ROUTE {id}
+// HOME PAGE API
+Route::get('/home', [ProductController::class, 'home']);
+
+// CATEGORIES (for navbar dropdown, etc.)
+Route::get('/categories', [ProductController::class, 'categories']);
+Route::get('/cities', [ProductController::class, 'cities']);
+Route::get('/cities/{slug}', [ProductController::class, 'city']);
+
+// BEST SELLER — must be above {id} route
 Route::get('/products/best-seller', [ProductController::class, 'bestSeller']);
-Route::post('/products/{product}/duplicate', [ProductController::class, 'duplicate']);
 
-// PRODUCT CRUD
+// PRODUCT LIST (filter + search + pagination)
 Route::get('/products', [ProductController::class, 'index']);
-Route::post('/products', [ProductController::class, 'store']);
-Route::post('/products/{product}', [ProductController::class, 'update']);
-Route::delete('/products/{product}', [ProductController::class, 'destroy']);
 
-// PRODUCT DETAIL — HARUS DI BAWAH
+// PRODUCT DETAIL — must be last GET route
 Route::get('/products/{id}', [ProductController::class, 'show']);
 
 // CATEGORY PAGE
 Route::get('/category/{slug}', [ProductController::class, 'category']);
 
-// HOME PAGE API
-Route::get('/home', [ProductController::class, 'home']);
+/*
+|--------------------------------------------------------------------------
+| PROTECTED API ROUTES (auth:sanctum required)
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    });
+
+    // PRODUCT CRUD
+    Route::post('/products', [ProductController::class, 'store']);
+    Route::post('/products/{product}', [ProductController::class, 'update']);
+    Route::delete('/products/{product}', [ProductController::class, 'destroy']);
+    Route::post('/products/{product}/duplicate', [ProductController::class, 'duplicate']);
+});

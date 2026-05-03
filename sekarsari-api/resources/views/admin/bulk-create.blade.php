@@ -6,6 +6,7 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <style>
@@ -250,12 +251,8 @@
                     <!-- SUBKATEGORI -->
                     <div class="col-md-4 subcategory-wrapper" id="subcategory-0" style="display:none;">
                         <label class="form-label fw-semibold">Subkategori</label>
-                        <select name="products[0][subcategory]" class="form-select">
+                        <select name="products[0][subcategory_id]" class="form-select subcategory-select" id="subcategory-select-0">
                             <option value="">-- Pilih Subkategori --</option>
-                            <option value="duka">Papan Duka</option>
-                            <option value="wedding">Papan Wedding</option>
-                            <option value="ulang-tahun">Papan Ulang Tahun</option>
-                            <option value="congratulations">Congratulations</option>
                         </select>
                     </div>
 
@@ -328,6 +325,10 @@
 </div>
 
 <script>
+const categoryData = @json($categories->mapWithKeys(function ($cat) {
+    return [$cat->id => $cat->subcategories];
+}));
+
 let index = 1;
 const maxForms = 10;
 
@@ -368,12 +369,8 @@ function addProductForm() {
             <!-- SUBKATEGORI -->
             <div class="col-md-4 subcategory-wrapper" id="subcategory-${index}" style="display:none;">
                 <label class="form-label fw-semibold">Subkategori</label>
-                <select name="products[${index}][subcategory]" class="form-select">
+                <select name="products[${index}][subcategory_id]" class="form-select subcategory-select" id="subcategory-select-${index}">
                     <option value="">-- Pilih Subkategori --</option>
-                    <option value="duka">Papan Duka</option>
-                    <option value="wedding">Papan Wedding</option>
-                    <option value="ulang-tahun">Papan Ulang Tahun</option>
-                    <option value="congratulations">Congratulations</option>
                 </select>
             </div>
 
@@ -518,7 +515,7 @@ function showNotification(message, type = 'info') {
 }
 
 /* ============================
-   SUBKATEGORI RULE: ID = 5
+   SUBKATEGORI RULE: DINAMIS DARI DATABASE
 ============================ */
 function attachSubcategoryLogic() {
     document.querySelectorAll(".category-select").forEach(select => {
@@ -528,8 +525,21 @@ function attachSubcategoryLogic() {
         select.addEventListener("change", function () {
             const idx = this.dataset.index;
             const wrapper = document.getElementById(`subcategory-${idx}`);
+            const subSelect = document.getElementById(`subcategory-select-${idx}`);
+            const categoryId = this.value;
 
-            if (parseInt(this.value) === 5) {
+            const subcategories = categoryData[categoryId] || [];
+
+            if (subcategories.length > 0) {
+                // Populate options
+                subSelect.innerHTML = '<option value="">-- Pilih Subkategori --</option>';
+                subcategories.forEach(sub => {
+                    const option = document.createElement('option');
+                    option.value = sub.id;
+                    option.textContent = sub.name;
+                    subSelect.appendChild(option);
+                });
+
                 wrapper.style.display = "block";
                 // Animate subcategory appearance
                 wrapper.style.opacity = "0";
@@ -541,7 +551,9 @@ function attachSubcategoryLogic() {
                 }, 10);
             } else {
                 wrapper.style.display = "none";
-                wrapper.querySelector("select").value = "";
+                if(subSelect) {
+                    subSelect.innerHTML = '<option value="">-- Pilih Subkategori --</option>';
+                }
             }
         });
     });
@@ -604,5 +616,15 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 </script>
 
+@if ($errors->any())
+<script>
+    Swal.fire({
+        icon: 'error',
+        title: 'Oops...',
+        html: '<ul style="text-align:left; color:#dc2626;">@foreach($errors->all() as $error)<li>{{$error}}</li>@endforeach</ul>',
+        confirmButtonColor: '#7c3aed'
+    });
+</script>
+@endif
 </body>
 </html>

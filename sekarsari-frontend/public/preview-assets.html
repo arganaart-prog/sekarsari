@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preview Asset Showcase - Sekarsari</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+    
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #1a0a10 0%, #2d1520 50%, #1a0a10 100%);
+      color: #fff;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #ff8aab, #ffd4e0, #ff8aab);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: rgba(255,255,255,0.5);
+      font-size: 14px;
+      margin-bottom: 40px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+      gap: 28px;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      transition: border-color 0.3s;
+    }
+
+    .card:hover {
+      border-color: rgba(255,140,170,0.3);
+    }
+
+    .card__viewer {
+      width: 100%;
+      height: 420px;
+      background: radial-gradient(ellipse at center, rgba(132,60,82,0.15) 0%, transparent 70%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card__viewer canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+      cursor: grab;
+    }
+
+    .card__viewer canvas:active {
+      cursor: grabbing;
+    }
+
+    .card__viewer img {
+      max-width: 80%;
+      max-height: 90%;
+      object-fit: contain;
+      filter: drop-shadow(0 20px 40px rgba(0,0,0,0.4));
+    }
+
+    .card__info {
+      padding: 20px 24px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .card__name {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffd4e0;
+      margin-bottom: 4px;
+    }
+
+    .card__meta {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .card__badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .badge-3d {
+      background: rgba(132,60,82,0.3);
+      color: #ff8aab;
+      border: 1px solid rgba(255,140,170,0.2);
+    }
+
+    .badge-2d {
+      background: rgba(60,82,132,0.3);
+      color: #8ab0ff;
+      border: 1px solid rgba(140,170,255,0.2);
+    }
+
+    .hint {
+      display: block;
+      text-align: center;
+      margin-top: 8px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .loading {
+      color: rgba(255,255,255,0.3);
+      font-size: 13px;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .loading::after {
+      content: '';
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.15);
+      border-top-color: #ff8aab;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌸 Preview Asset Showcase</h1>
+  <p class="subtitle">Drag untuk memutar model 3D • Scroll untuk zoom • Pilih asset terbaik untuk hero banner</p>
+
+  <div class="grid">
+    <!-- bouqet1.glb -->
+    <div class="card">
+      <div class="card__viewer" id="viewer1">
+        <span class="loading" id="loading1">Memuat model 3D</span>
+      </div>
+      <div class="card__info">
+        <div class="card__name">bouqet1.glb</div>
+        <div class="card__meta">20.2 MB • 3D Model (GLTF Binary)</div>
+        <span class="card__badge badge-3d">🎯 3D — Full 360° Rotate</span>
+        <span class="hint">Drag mouse untuk putar</span>
+      </div>
+    </div>
+
+    <!-- bouqet2.glb -->
+    <div class="card">
+      <div class="card__viewer" id="viewer2">
+        <span class="loading" id="loading2">Memuat model 3D</span>
+      </div>
+      <div class="card__info">
+        <div class="card__name">bouqet2.glb</div>
+        <div class="card__meta">6.2 MB • 3D Model (GLTF Binary)</div>
+        <span class="card__badge badge-3d">🎯 3D — Full 360° Rotate</span>
+        <span class="hint">Drag mouse untuk putar</span>
+      </div>
+    </div>
+
+    <!-- bouquet.png -->
+    <div class="card">
+      <div class="card__viewer">
+        <img src="/images/showcase/bouquet.png" alt="bouquet.png" />
+      </div>
+      <div class="card__info">
+        <div class="card__name">bouquet.png</div>
+        <div class="card__meta">14.7 MB • Gambar 2D (PNG)</div>
+        <span class="card__badge badge-2d">📷 2D — Fake tilt saja</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js + GLTFLoader from CDN -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    function createViewer(containerId, loadingId, modelUrl) {
+      const container = document.getElementById(containerId);
+      const loadingEl = document.getElementById(loadingId);
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+
+      // Scene
+      const scene = new THREE.Scene();
+
+      // Camera
+      const camera = new THREE.PerspectiveCamera(35, w / h, 0.01, 100);
+      camera.position.set(0, 0.5, 3);
+
+      // Renderer
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setClearColor(0x000000, 0);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.2;
+      container.appendChild(renderer.domElement);
+
+      // Controls
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 2.5;
+      controls.enablePan = false;
+      controls.minDistance = 1;
+      controls.maxDistance = 8;
+
+      // Lights
+      const hemi = new THREE.HemisphereLight(0xffffff, 0xffe6ee, 1.0);
+      scene.add(hemi);
+
+      const key = new THREE.DirectionalLight(0xffffff, 1.5);
+      key.position.set(3, 4, 3);
+      scene.add(key);
+
+      const fill = new THREE.DirectionalLight(0xfff0f5, 0.6);
+      fill.position.set(-3, 2, 3);
+      scene.add(fill);
+
+      const back = new THREE.DirectionalLight(0xffe0ea, 0.4);
+      back.position.set(0, 2, -3);
+      scene.add(back);
+
+      // Load model
+      const loader = new GLTFLoader();
+      loader.load(
+        modelUrl,
+        (gltf) => {
+          const model = gltf.scene;
+
+          // Auto-center and scale
+          const box = new THREE.Box3().setFromObject(model);
+          const center = box.getCenter(new THREE.Vector3());
+          const size = box.getSize(new THREE.Vector3());
+          const maxDim = Math.max(size.x, size.y, size.z);
+          const scale = 2 / maxDim;
+          model.scale.setScalar(scale);
+          model.position.sub(center.multiplyScalar(scale));
+
+          scene.add(model);
+
+          // Update controls target
+          const newBox = new THREE.Box3().setFromObject(model);
+          const newCenter = newBox.getCenter(new THREE.Vector3());
+          controls.target.copy(newCenter);
+          controls.update();
+
+          // Hide loading
+          if (loadingEl) loadingEl.style.display = 'none';
+        },
+        (progress) => {
+          if (loadingEl && progress.total > 0) {
+            const pct = Math.round((progress.loaded / progress.total) * 100);
+            loadingEl.textContent = `Memuat model 3D... ${pct}%`;
+          }
+        },
+        (err) => {
+          console.error('Error loading model:', err);
+          if (loadingEl) {
+            loadingEl.textContent = '❌ Gagal memuat model';
+            loadingEl.style.color = '#ff6b6b';
+          }
+        }
+      );
+
+      // Animation loop
+      function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      // Resize
+      const ro = new ResizeObserver(() => {
+        const cw = container.clientWidth;
+        const ch = container.clientHeight;
+        camera.aspect = cw / ch;
+        camera.updateProjectionMatrix();
+        renderer.setSize(cw, ch);
+      });
+      ro.observe(container);
+    }
+
+    // Initialize both viewers
+    createViewer('viewer1', 'loading1', '/images/showcase/bouqet1.glb');
+    createViewer('viewer2', 'loading2', '/images/showcase/bouqet2.glb');
+  </script>
+</body>
+</html>

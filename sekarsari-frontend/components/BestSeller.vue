@@ -1,25 +1,27 @@
 <script setup>
-import { ref, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 
 const bestSeller = ref([]);
-const loading = ref(true);
+
+const { data, status } = await useApi("/products/best-seller");
+const loading = computed(() => status.value === "pending");
+
+if (data.value?.products) {
+  bestSeller.value = data.value.products;
+}
+
+const getWhatsAppLink = (product) => {
+  const message = `Halo Kak, saya ingin pesan produk:\n*${product.name}*\nRp ${Number(product.promo_price || product.price).toLocaleString("id-ID")}`;
+  return `https://wa.me/6281234567890?text=${encodeURIComponent(message)}`;
+};
 
 let slider = null;
-
-onMounted(async () => {
-  try {
-    const res = await $fetch("http://127.0.0.1:8000/api/products/best-seller");
-    bestSeller.value = res.products;
-  } catch (e) {
-    console.error("Failed to load best seller:", e);
-  } finally {
-    loading.value = false;
-    slider = document.querySelector("#bestSellerSlider");
-    startAutoSlide();
-  }
-});
-
 let interval = null;
+
+onMounted(() => {
+  slider = document.querySelector("#bestSellerSlider");
+  startAutoSlide();
+});
 
 function startAutoSlide() {
   if (!slider) return;
@@ -40,31 +42,23 @@ function stopAutoSlide() {
 
 <template>
   <section class="py-10 relative bg-[#F8F1F3]">
-
-    <!-- BACKGROUND BAGIAN ATAS DIPERKECIL -->
-    <div
-      class="w-full h-8 bg-[url('/images/floral-soft-pattern.png')] bg-repeat-x opacity-15 mb-4"
-    ></div>
+    <div class="w-full h-8 bg-[#843C52] opacity-5 mb-4"></div>
 
     <div class="container mx-auto px-4">
-
-      <!-- TITLE -->
       <h2 class="text-3xl font-extrabold text-[#6E3C50] text-center tracking-wide">
         Koleksi Terlaris Kami
       </h2>
       <p class="text-[#8A5A6B] text-center mb-8">
-        Produk pilihan terbaik pelanggan Sekarsari ✨
+        Produk pilihan terbaik pelanggan Sekarsari
       </p>
 
-      <!-- LOADING -->
       <div v-if="loading" class="text-center text-[#6C3A50] py-10 text-xl">
         Memuat koleksi terbaik...
       </div>
 
-      <!-- SLIDER -->
       <div
         id="bestSellerSlider"
-        class="flex gap-5 overflow-x-auto scrollbar-hide scroll-smooth pb-3 px-2"
+        class="flex gap-5 overflow-x-auto overflow-y-visible scrollbar-hide scroll-smooth pt-2 pb-3 px-2"
         @mouseenter="stopAutoSlide"
         @mouseleave="startAutoSlide"
       >
@@ -73,35 +67,28 @@ function stopAutoSlide() {
           :key="item.id"
           class="best-card min-w-[200px]"
         >
-
-          <!-- IMAGE (lebih besar, tidak zoom) -->
           <div class="best-image-wrapper">
-            <img :src="item.image_url" class="best-image" />
+            <img :src="useImageUrl(item.image)" class="best-image" :alt="item.name" />
 
-            <!-- DISCOUNT BADGE -->
-            <div
-              v-if="item.promo_price"
-              class="discount-badge"
-            >
+            <div v-if="item.promo_price" class="discount-badge">
               -{{ Math.round((1 - item.promo_price / (item.original_price ?? item.price)) * 100) }}%
             </div>
 
-            <!-- BEST SELLER BADGE TANPA MAHKOTA -->
             <div class="best-seller-badge">
               Best Seller
             </div>
           </div>
 
-          <!-- CONTENT (space putih diperkecil) -->
-          <div class="p-3">
-
+          <div class="p-3 pt-2.5 text-center">
             <h3 class="name">
               {{ item.name }}
             </h3>
 
-            <!-- PRICE -->
-            <div class="mt-2 space-y-0.5">
+            <p v-if="item.product_code" class="product-code">
+              {{ item.product_code }}
+            </p>
 
+            <div class="mt-2 space-y-0.5">
               <template v-if="item.promo_price">
                 <p class="price-promo">
                   Rp {{ Number(item.promo_price).toLocaleString("id-ID") }}
@@ -117,59 +104,63 @@ function stopAutoSlide() {
                   Rp {{ Number(item.price).toLocaleString("id-ID") }}
                 </p>
               </template>
-
             </div>
 
             <p class="category">
               {{ item.category?.name }}
             </p>
 
-            <button class="buy-button">
-              Pesan Sekarang
-            </button>
-
+            <a
+              :href="getWhatsAppLink(item)"
+              target="_blank"
+              class="buy-button flex items-center justify-center gap-1.5"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/>
+              </svg>
+              <span>Pesan Sekarang</span>
+            </a>
           </div>
         </div>
       </div>
-
     </div>
-
   </section>
 </template>
 
 <style scoped>
-
-/* CARD BASE */
 .best-card {
   background: white;
   border-radius: 20px;
   border: 2px solid #e7dcc5;
-  box-shadow: 0 5px 16px rgba(0,0,0,0.06);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.06);
   transition: 0.35s ease;
   overflow: hidden;
-}
-.best-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 22px rgba(0,0,0,0.10);
-  border-color: #d8c19d;
+  position: relative;
+  z-index: 0;
+  box-sizing: border-box;
 }
 
-/* IMAGE WRAPPER - gambar diperbesar, card diperkecil */
+.best-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
+  border-color: #d8c19d;
+  z-index: 2;
+}
+
 .best-image-wrapper {
   height: 170px;
   overflow: hidden;
   position: relative;
   border-bottom: 1px solid #f1e6e8;
 }
+
 .best-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* HAPUS ZOOM */
   transform: none !important;
 }
 
-/* BADGE DISKON */
 .discount-badge {
   position: absolute;
   top: 10px;
@@ -182,7 +173,6 @@ function stopAutoSlide() {
   font-weight: 700;
 }
 
-/* BADGE BEST SELLER TANPA MAHKOTA */
 .best-seller-badge {
   position: absolute;
   top: 10px;
@@ -193,10 +183,9 @@ function stopAutoSlide() {
   font-size: 11px;
   font-weight: 700;
   color: #5C2E38;
-  box-shadow: 0 3px 10px rgba(195,150,140,0.45);
+  box-shadow: 0 3px 10px rgba(195, 150, 140, 0.45);
 }
 
-/* TEXT */
 .name {
   font-weight: 600;
   font-size: 14px;
@@ -204,31 +193,38 @@ function stopAutoSlide() {
   line-height: 1.2;
 }
 
-/* PRICES */
+.product-code {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #9A7A85;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  letter-spacing: 0.01em;
+}
+
 .price-promo {
   font-size: 18px;
   font-weight: 800;
   color: #772948;
 }
+
 .price-original {
   font-size: 11px;
   color: #D4A6A1;
   text-decoration: line-through;
   font-weight: 600;
 }
+
 .price-normal {
   font-size: 18px;
   font-weight: 800;
   color: #7A324E;
 }
 
-/* CATEGORY */
 .category {
   font-size: 11px;
   color: #9A7A85;
 }
 
-/* BUY BUTTON */
 .buy-button {
   margin-top: 8px;
   width: 100%;
@@ -237,13 +233,19 @@ function stopAutoSlide() {
   border-radius: 10px;
   padding: 7px 0;
   font-weight: 600;
+  text-decoration: none;
   transition: 0.3s ease;
 }
+
 .buy-button:hover {
   background: #E8CED3;
 }
 
-.scrollbar-hide::-webkit-scrollbar { display: none; }
-.scrollbar-hide { scrollbar-width: none; }
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
 
+.scrollbar-hide {
+  scrollbar-width: none;
+}
 </style>

@@ -3,19 +3,30 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\City;
+use App\Models\Subcategory;
 use App\Models\Product;
+use App\Services\ProductService;
+use App\Services\CategoryService;
+use App\Services\ImageService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
+    public function __construct(
+        private ProductService $productService,
+        private CategoryService $categoryService,
+        private ImageService $imageService,
+        private \App\Services\CacheService $cacheService,
+    ) {}
+
     /* ---------------------------------------------
      * DASHBOARD
      * --------------------------------------------- */
     public function index(Request $request)
     {
-        $query = Product::with('category')->orderBy('sort_order');
+        $query = Product::with(['category', 'subcategory', 'cities'])->orderBy('sort_order');
 
         if ($request->search) {
             $query->where(function ($q) use ($request) {
@@ -28,8 +39,8 @@ class AdminController extends Controller
             $query->where('category_id', $request->category);
         }
 
-        $products = $query->paginate(20);
-        $categories = Category::orderBy('name')->get();
+        $products   = $query->paginate(20);
+        $categories = $this->categoryService->getAll();
 
         return view('admin.dashboard', compact('products', 'categories'));
     }
@@ -39,38 +50,29 @@ class AdminController extends Controller
      * --------------------------------------------- */
     public function create()
     {
-        $categories = Category::orderBy('name')->get();
-        return view('admin.create', compact('categories'));
+        $categories = Category::with('subcategories')->orderBy('sort_order')->orderBy('name')->get();
+        $cities = City::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
+        return view('admin.create', compact('categories', 'cities'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'category_id' => 'required|exists:categories,id',
-            'subcategory' => 'nullable|string',
-            'name' => 'required|max:255',
-            'price' => 'required|numeric',
+            'category_id'    => 'required|exists:categories,id',
+            'subcategory_id' => 'nullable|exists:subcategories,id',
+            'name'           => 'required|max:255',
+            'price'          => 'required|numeric',
             'original_price' => 'nullable|numeric',
-            'promo_price' => 'nullable|numeric',
-            'description' => 'nullable|string',
-            'image' => 'nullable|image|max:2048',
+            'promo_price'    => 'nullable|numeric',
+            'description'    => 'nullable|string',
+            'image'          => 'nullable|image|max:2048',
+            'best_seller'    => 'nullable',
+            'city_ids'       => 'nullable|array',
+            'city_ids.*'     => 'exists:cities,id',
         ]);
 
-        // Upload image
-        if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('products', 'public');
-        }
-
-        // GENERATE AUTO PRODUCT CODE (NO DUPLICATE FOREVER)
-        $validated['product_code'] = $this->generateProductCode(
-            $validated['subcategory'],
-            $validated['category_id']
-        );
-
-        // Best seller
-        $validated['best_seller'] = $request->best_seller ? 1 : 0;
-
-        Product::create($validated);
+        $validated['city_ids'] = $request->input('city_ids', []);
+        $this->productService->createProduct($validated, $request->file('image'));
 
         return redirect()->route('admin.dashboard')->with('success', 'Produk berhasil ditambahkan');
     }
@@ -80,36 +82,29 @@ class AdminController extends Controller
      * --------------------------------------------- */
     public function edit(Product $product)
     {
-        $categories = Category::orderBy('name')->get();
-        return view('admin.edit', compact('product', 'categories'));
+        $categories = Category::with('subcategories')->orderBy('sort_order')->orderBy('name')->get();
+        $cities = City::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
+        return view('admin.edit', compact('product', 'categories', 'cities'));
     }
 
     public function update(Request $request, Product $product)
     {
         $validated = $request->validate([
-            'category_id' => 'required|exists:categories,id',
-            'subcategory' => 'nullable|string',
-            'name' => 'required|max:255',
-            'price' => 'required|numeric',
+            'category_id'    => 'required|exists:categories,id',
+            'subcategory_id' => 'nullable|exists:subcategories,id',
+            'name'           => 'required|max:255',
+            'price'          => 'required|numeric',
             'original_price' => 'nullable|numeric',
-            'promo_price' => 'nullable|numeric',
-            'description' => 'nullable|string',
-            'image' => 'nullable|image|max:2048',
+            'promo_price'    => 'nullable|numeric',
+            'description'    => 'nullable|string',
+            'image'          => 'nullable|image|max:2048',
+            'best_seller'    => 'nullable',
+            'city_ids'       => 'nullable|array',
+            'city_ids.*'     => 'exists:cities,id',
         ]);
 
-        // Upload image
-        if ($request->hasFile('image')) {
-            if ($product->image && Storage::exists('public/'.$product->image)) {
-                Storage::delete('public/'.$product->image);
-            }
-
-            $validated['image'] = $request->file('image')->store('products', 'public');
-        }
-
-        // Best seller toggle
-        $validated['best_seller'] = $request->best_seller ? 1 : 0;
-
-        $product->update($validated);
+        $validated['city_ids'] = $request->input('city_ids', []);
+        $this->productService->updateProduct($product, $validated, $request->file('image'));
 
         return redirect()->route('admin.dashboard')->with('success', 'Produk berhasil diperbarui');
     }
@@ -119,43 +114,8 @@ class AdminController extends Controller
      * --------------------------------------------- */
     public function destroy(Product $product)
     {
-        if ($product->image && Storage::exists('public/'.$product->image)) {
-            Storage::delete('public/'.$product->image);
-        }
-
-        $product->delete();
-
+        $this->productService->deleteProduct($product);
         return redirect()->route('admin.dashboard')->with('success', 'Produk berhasil dihapus');
-    }
-
-    /* ---------------------------------------------
-     * GENERATE PRODUCT CODE — FINAL NO DUPLICATE VERSION
-     * --------------------------------------------- */
-    private function generateProductCode($subcategory, $category_id)
-    {
-        // Prefix rules
-        $prefix = match ($subcategory) {
-            'duka'            => 'PP-DK',
-            'wedding'         => 'PP-WD',
-            'ulang-tahun'     => 'PP-UT',
-            'congratulations' => 'PP-CG',
-            default           => 'PRD'    // for non-bunga-papan
-        };
-
-        // Ambil produk terakhir berdasarkan prefix
-        $lastProduct = Product::where('product_code', 'LIKE', $prefix . '-%')
-            ->orderBy('product_code', 'desc')
-            ->first();
-
-        if ($lastProduct) {
-            // Ambil angka terakhir
-            $lastNumber = intval(substr($lastProduct->product_code, strrpos($lastProduct->product_code, '-') + 1));
-            $newNumber = $lastNumber + 1;
-        } else {
-            $newNumber = 1;
-        }
-
-        return $prefix . '-' . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
     }
 
     /* ---------------------------------------------
@@ -163,16 +123,12 @@ class AdminController extends Controller
      * --------------------------------------------- */
     public function toggleBestSeller(Product $product)
     {
-        $product->best_seller = !$product->best_seller;
-        $product->save();
+        $product = $this->productService->toggleBestSeller($product);
 
         return response()->json([
-            'status' => 'ok',
-            'message' =>
-                $product->best_seller
-                ? 'Ditambahkan ke Best Seller'
-                : 'Dihapus dari Best Seller',
-            'best_seller' => $product->best_seller
+            'status'      => 'ok',
+            'message'     => $product->best_seller ? 'Ditambahkan ke Best Seller' : 'Dihapus dari Best Seller',
+            'best_seller' => $product->best_seller,
         ]);
     }
 
@@ -182,15 +138,49 @@ class AdminController extends Controller
     public function updateDiscount(Request $request, Product $product)
     {
         $product->original_price = $request->original_price ?: null;
-        $product->promo_price = $request->promo_price ?: null;
-        $product->price = $request->price ?: $product->price;
-
+        $product->promo_price    = $request->promo_price ?: null;
+        $product->price          = $request->price ?: $product->price;
         $product->save();
 
+        event(new \App\Events\ProductChanged($product));
+
         return response()->json([
-            'status' => 'ok',
+            'status'  => 'ok',
             'message' => 'Harga berhasil diperbarui!',
-            'product' => $product
+            'product' => $product,
+        ]);
+    }
+
+    /* ---------------------------------------------
+     * GENERATE DISCOUNT
+     * --------------------------------------------- */
+    public function generateDiscount(Product $product)
+    {
+        $this->productService->generateDiscount($product);
+
+        return response()->json([
+            'status'  => 'ok',
+            'message' => 'Harga coret berhasil dibuat!',
+            'product' => $product->fresh(),
+        ]);
+    }
+
+    public function generateAllDiscount(Request $request)
+    {
+        $reset = $request->boolean('reset');
+
+        if ($reset) {
+            $this->productService->resetAllDiscount();
+        }
+
+        $options = $reset ? ['force' => true] : [];
+        $count = $this->productService->generateAllDiscount($options);
+
+        return response()->json([
+            'status'  => 'ok',
+            'message' => $reset
+                ? "Reset & generate harga coret untuk {$count} produk berhasil!"
+                : "Harga coret untuk {$count} produk berhasil dibuat!",
         ]);
     }
 
@@ -199,60 +189,25 @@ class AdminController extends Controller
      * --------------------------------------------- */
     public function resetAllDiscount()
     {
-        Product::query()->update([
-            'original_price' => null,
-            'promo_price' => null
-        ]);
+        $this->productService->resetAllDiscount();
 
         return response()->json([
-            'status' => 'ok',
-            'message' => 'Semua harga coret berhasil direset!'
+            'status'  => 'ok',
+            'message' => 'Semua harga coret berhasil direset!',
         ]);
     }
 
     /* ---------------------------------------------
-     * DUPLICATE PRODUCT (FULL FIX)
+     * DUPLICATE PRODUCT
      * --------------------------------------------- */
     public function duplicate(Product $product)
     {
-        $clone = $product->replicate();
-        $clone->created_at = now();
-        $clone->updated_at = now();
-
-        // Get prefix from original product
-        $parts = explode('-', $product->product_code);
-        $prefix = $parts[0] . '-' . $parts[1];
-
-        // Ambil kode terbesar existing
-        $last = Product::where('product_code', 'LIKE', $prefix . '-%')
-            ->orderBy('product_code', 'desc')
-            ->first();
-
-        $newNumber = $last
-            ? intval(substr($last->product_code, strrpos($last->product_code, '-') + 1)) + 1
-            : 1;
-
-        $clone->product_code = $prefix . '-' . str_pad($newNumber, 4, '0', STR_PAD_LEFT);
-
-        // Duplicate image
-        if ($product->image && Storage::exists('public/'.$product->image)) {
-            $original = storage_path('app/public/'.$product->image);
-            $ext = pathinfo($product->image, PATHINFO_EXTENSION);
-
-            $newName = 'products/' . Str::random(12) . '.' . $ext;
-            $newPath = storage_path('app/public/' . $newName);
-
-            if (@copy($original, $newPath)) {
-                $clone->image = $newName;
-            }
-        }
-
-        $clone->save();
+        $clone = $this->productService->duplicateProduct($product);
 
         return response()->json([
-            'status' => 'ok',
+            'status'  => 'ok',
             'message' => 'Produk berhasil diduplikasi',
-            'product' => $clone
+            'product' => $clone,
         ]);
     }
 
@@ -261,39 +216,197 @@ class AdminController extends Controller
      * --------------------------------------------- */
     public function reorder(Request $request)
     {
-        foreach ($request->order as $item) {
-            Product::where('id', $item['id'])
-                ->update(['sort_order' => $item['position']]);
-        }
+        $this->productService->reorder($request->order);
 
         return response()->json([
-            'status' => 'success',
-            'message' => 'Urutan berhasil disimpan'
+            'status'  => 'success',
+            'message' => 'Urutan berhasil disimpan',
         ]);
     }
 
     /* ---------------------------------------------
-     * CATEGORY CRUD
+     * BULK CREATE
      * --------------------------------------------- */
+    public function bulkCreate()
+    {
+        $categories = Category::with('subcategories')->orderBy('sort_order')->orderBy('name')->get();
+        $cities = City::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
+        return view('admin.bulk-create', compact('categories', 'cities'));
+    }
+
+    public function bulkStore(Request $request)
+    {
+        // Bulk store uses same service
+        $count = 0;
+        if ($request->has('products')) {
+            foreach ($request->products as $productData) {
+                $this->productService->createProduct($productData, $productData['image'] ?? null);
+                $count++;
+            }
+        }
+
+        return redirect()->route('admin.dashboard')->with('success', "{$count} produk berhasil ditambahkan");
+    }
+
+    /* =============================================
+     * CATEGORY CRUD
+     * ============================================= */
+
     public function categories()
     {
-        $categories = Category::orderBy('name')->get();
+        $categories = Category::with('subcategories')->orderBy('sort_order')->orderBy('name')->get();
         return view('admin.categories', compact('categories'));
     }
 
     public function storeCategory(Request $request)
     {
-        $request->validate(['name' => 'required|string|max:255']);
+        $request->validate([
+            'name' => 'required|string|max:255|unique:categories,name',
+        ]);
 
-        Category::create(['name' => $request->name]);
+        $this->categoryService->createCategory([
+            'name' => $request->name,
+        ]);
 
         return redirect()->route('admin.categories')->with('success', 'Kategori berhasil dibuat');
     }
 
     public function destroyCategory(Category $category)
     {
-        $category->delete();
-
+        $this->categoryService->deleteCategory($category);
         return redirect()->route('admin.categories')->with('success', 'Kategori berhasil dihapus');
+    }
+
+    /* =============================================
+     * CITY CRUD
+     * ============================================= */
+
+    public function citiesPage()
+    {
+        $cities = City::withCount('products')
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.cities', compact('cities'));
+    }
+
+    public function storeCity(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255|unique:cities,name',
+            'image' => 'nullable|image|max:2048',
+            'sort_order' => 'nullable|integer|min:0',
+            'province_id' => 'nullable|string|max:10',
+            'province_name' => 'nullable|string|max:255',
+        ]);
+
+        $baseSlug = Str::slug($request->name);
+        $slug = $baseSlug;
+        $suffix = 1;
+
+        while (City::where('slug', $slug)->exists()) {
+            $slug = $baseSlug . '-' . $suffix;
+            $suffix++;
+        }
+
+        $imagePath = $request->hasFile('image')
+            ? $this->imageService->upload($request->file('image'), 'cities')
+            : null;
+
+        City::create([
+            'name' => $request->name,
+            'slug' => $slug,
+            'province_id' => $request->input('province_id'),
+            'province_name' => $request->input('province_name'),
+            'image' => $imagePath,
+            'sort_order' => $request->integer('sort_order', 0),
+            'is_active' => true,
+            'is_popular' => $request->boolean('is_popular'),
+        ]);
+
+        $this->cacheService->clearCityCaches();
+
+        return redirect()->route('admin.cities')->with('success', 'Kota berhasil ditambahkan');
+    }
+
+    public function updateCity(Request $request, City $city)
+    {
+        $request->validate([
+            'sort_order' => 'nullable|integer|min:0',
+            'province_id' => 'nullable|string|max:10',
+            'province_name' => 'nullable|string|max:255',
+        ]);
+
+        $city->update([
+            'province_id' => $request->input('province_id'),
+            'province_name' => $request->input('province_name'),
+            'sort_order' => $request->integer('sort_order', 0),
+            'is_active' => $request->boolean('is_active'),
+            'is_popular' => $request->boolean('is_popular'),
+        ]);
+
+        $this->cacheService->clearCityCaches();
+
+        return redirect()->route('admin.cities')->with('success', "Kota {$city->name} berhasil diperbarui");
+    }
+
+    public function destroyCity(City $city)
+    {
+        $this->imageService->delete($city->image);
+        $city->delete();
+        $this->cacheService->clearCityCaches();
+
+        return redirect()->route('admin.cities')->with('success', 'Kota berhasil dihapus');
+    }
+
+    /* =============================================
+     * SUBCATEGORY CRUD
+     * ============================================= */
+
+    public function storeSubcategory(Request $request)
+    {
+        $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'name'        => 'required|string|max:255',
+        ]);
+
+        $name = $request->name;
+        $slug = \Illuminate\Support\Str::slug($name);
+        $codePrefix = strtoupper(\Illuminate\Support\Str::substr(preg_replace('/[^a-zA-Z]/', '', $name), 0, 3));
+
+        $this->categoryService->createSubcategory([
+            'category_id' => $request->category_id,
+            'name'        => $name,
+            'slug'        => $slug,
+            'code_prefix' => $codePrefix,
+        ]);
+
+        return redirect()->route('admin.categories')->with('success', 'Subkategori berhasil ditambahkan');
+    }
+
+    public function updateSubcategory(Request $request, Subcategory $subcategory)
+    {
+        $request->validate([
+            'name'        => 'required|string|max:255',
+        ]);
+
+        $name = $request->name;
+        $slug = \Illuminate\Support\Str::slug($name);
+        $codePrefix = strtoupper(\Illuminate\Support\Str::substr(preg_replace('/[^a-zA-Z]/', '', $name), 0, 3));
+
+        $this->categoryService->updateSubcategory($subcategory, [
+            'name'        => $name,
+            'slug'        => $slug,
+            'code_prefix' => $codePrefix,
+        ]);
+
+        return redirect()->route('admin.categories')->with('success', 'Subkategori berhasil diperbarui');
+    }
+
+    public function destroySubcategory(Subcategory $subcategory)
+    {
+        $this->categoryService->deleteSubcategory($subcategory);
+        return redirect()->route('admin.categories')->with('success', 'Subkategori berhasil dihapus');
     }
 }

@@ -137,7 +137,16 @@
 
         .loading-spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(0,0,0,0.08); border-top-color: rgba(0,0,0,0.25); animation: spin 1s linear infinite; display:inline-block; }
         @keyframes spin { to { transform: rotate(360deg); } }
-
+        .loading-spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
         .modal .form-control { border-radius: 8px; }
 
 
@@ -184,6 +193,7 @@
         <a href="{{ route('admin.dashboard') }}" class="active"><i class="fas fa-chart-line"></i> Dashboard</a>
         <a href="{{ route('admin.products.create') }}"><i class="fas fa-plus-circle"></i> Tambah Produk</a>
         <a href="{{ route('admin.categories') }}"><i class="fas fa-tags"></i> Kelola Kategori</a>
+        <a href="{{ route('admin.cities') }}"><i class="fas fa-city"></i> Kelola Kota</a>
         <a href="{{ route('admin.products.bulk') }}"><i class="fas fa-layer-group"></i> Tambah Banyak Produk</a>
     </nav>
 </aside>
@@ -272,6 +282,7 @@
                                 <th style="width:140px">Kategori</th>
                                 <th style="width:120px">Subkategori</th>
                                 <th style="width:160px">Harga</th>
+                                <th style="width:180px">Kota</th>
                                 <th style="width:110px">Dibuat</th>
                                 <th style="width:170px" class="text-center">Aksi</th>
                             </tr>
@@ -303,7 +314,7 @@
 
                                     <td>
                                         @if($p->subcategory)
-                                            <span class="badge badge-custom badge-info">{{ ucfirst($p->subcategory) }}</span>
+                                            <span class="badge badge-custom badge-info">{{ $p->subcategory->name }}</span>
                                         @else
                                             <span class="text-muted small">-</span>
                                         @endif
@@ -318,6 +329,21 @@
                                             @if($p->original_price)
                                                 <div><span class="price-original">Rp {{ number_format($p->original_price,0,',','.') }}</span></div>
                                             @endif
+                                        @endif
+                                    </td>
+
+                                    <td>
+                                        @if($p->cities->isNotEmpty())
+                                            <div class="d-flex flex-wrap gap-1">
+                                                @foreach($p->cities->take(2) as $city)
+                                                    <span class="badge bg-light text-dark border">{{ $city->name }}</span>
+                                                @endforeach
+                                                @if($p->cities->count() > 2)
+                                                    <span class="badge bg-secondary">+{{ $p->cities->count() - 2 }}</span>
+                                                @endif
+                                            </div>
+                                        @else
+                                            <span class="text-muted small">Semua kota / belum dipilih</span>
                                         @endif
                                     </td>
 
@@ -445,6 +471,7 @@
 </div>
 
 <!-- SCRIPTS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
@@ -459,23 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
     tooltipTriggerList.map(t => new bootstrap.Tooltip(t));
 });
 
-// DELETE confirmation
-document.querySelectorAll('.btn-delete').forEach(btn => {
-    btn.addEventListener('click', function () {
-        const form = this.closest('form');
-        const productName = this.closest('tr').querySelector('.fw-semibold') ? this.closest('tr').querySelector('.fw-semibold').textContent : this.closest('tr').querySelector('td:nth-child(5)').innerText;
-        Swal.fire({
-            title: 'Hapus Produk?',
-            html: `<p>Hapus produk: <strong>${productName}</strong> ?</p>`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Ya, Hapus',
-            cancelButtonText: 'Batal'
-        }).then(res => {
-            if (res.isConfirmed) form.submit();
-        });
-    });
-});
+// DELETE confirmation (single handler below at line ~755)
 
 // DUPLICATE
 document.querySelectorAll('.btn-duplicate').forEach(btn => {
@@ -540,7 +551,7 @@ document.querySelectorAll('.btn-quick-edit').forEach(btn => {
     });
 });
 
-// SUBMIT QUICK EDIT (calls update route PUT)
+// SUBMIT QUICK EDIT (calls update-discount route)
 document.getElementById('quickEditForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     const btn = document.getElementById('qe_save_btn');
@@ -556,8 +567,8 @@ document.getElementById('quickEditForm').addEventListener('submit', async functi
     btn.innerHTML = '<span class="loading-spinner"></span> Menyimpan';
 
     try {
-        const res = await fetch(`/admin/products/${id}/update`, {
-            method: 'PUT',
+        const res = await fetch(`/admin/products/${id}/update-discount`, {
+            method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' },
             body: JSON.stringify(payload)
         });
@@ -626,10 +637,9 @@ document.getElementById('bulkResetDiscount').addEventListener('click', function(
         btn.innerHTML = '<span class="loading-spinner"></span> Reset';
 
         try {
-            const r = await fetch(`/admin/products/generate-all-discount`, {
+            const r = await fetch(`/admin/products/reset-all-discount`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' },
-                body: JSON.stringify({ reset: 1 })
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' }
             });
             const json = await r.json();
             if (json.status === 'ok') {
@@ -648,9 +658,12 @@ document.getElementById('bulkResetDiscount').addEventListener('click', function(
 document.querySelectorAll('.btn-best-seller').forEach(btn => {
     btn.addEventListener('click', async function() {
         const id = this.dataset.id;
-        const original = this.innerHTML;
-        this.innerHTML = '<span class="loading-spinner"></span>';
-        this.disabled = true;
+        const icon = this.querySelector('i');
+        const originalClass = icon.className;
+        
+        // UI Feedback
+        btn.disabled = true;
+        icon.className = 'fas fa-spinner fa-spin fa-xs';
 
         try {
             const res = await fetch(`/admin/products/${id}/toggle-best-seller`, {
@@ -658,13 +671,29 @@ document.querySelectorAll('.btn-best-seller').forEach(btn => {
                 headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' }
             });
             const json = await res.json();
+            
             if (json.status === 'ok') {
-                Swal.fire({ icon:'success', title: json.message, timer:900, showConfirmButton:false });
-                setTimeout(()=> location.reload(), 700);
+                // Update icon without reload for better feel
+                if (json.best_seller) {
+                    icon.className = 'fas fa-star text-warning fa-xs';
+                } else {
+                    icon.className = 'fas fa-star text-muted fa-xs';
+                }
+                
+                Swal.fire({ 
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success', 
+                    title: json.message, 
+                    showConfirmButton: false, 
+                    timer: 1500 
+                });
             } else throw new Error(json.message || 'Gagal');
         } catch (err) {
             Swal.fire({ icon:'error', title:'Error', text: err.message || 'Gagal' });
-            this.innerHTML = original; this.disabled = false;
+            icon.className = originalClass;
+        } finally {
+            btn.disabled = false;
         }
     });
 });
@@ -723,14 +752,44 @@ if (searchInput) {
     });
 }
 
-// Success toast from session
+// Delete confirmation
+document.querySelectorAll('.btn-delete').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        const form = this.closest('.delete-form');
+        Swal.fire({
+            title: 'Konfirmasi Hapus',
+            text: 'Apakah Anda yakin ingin menghapus data ini? Tindakan ini tidak dapat dibatalkan.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: '<i class="fas fa-trash me-1"></i> Ya, Hapus',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#6b7280',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                form.submit();
+            }
+        });
+    });
+});
+
+// Success alert from session
 @if(session('success'))
-    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: '{{ session("success") }}', showConfirmButton:false, timer: 2000 });
+    Swal.fire({ 
+        icon: 'success', 
+        title: 'Berhasil!', 
+        text: '{{ session("success") }}', 
+        showConfirmButton: false, 
+        timer: 3000,
+        backdrop: `rgba(124, 58, 237, 0.1)`
+    });
 @endif
 
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Bootstrap JS loaded before inline script -->
 
 </body>
 </html>
