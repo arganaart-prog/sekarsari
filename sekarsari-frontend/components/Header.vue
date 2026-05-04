@@ -1,5 +1,5 @@
 <template>
-  <header class="relative text-white header-bg">
+  <header v-if="$route.path === '/'" class="relative text-white header-bg">
 
     <!-- COMPACT HEADER SECTION -->
     <div class="container mx-auto px-6 py-4 flex items-center justify-between">
@@ -61,13 +61,13 @@
     </header>
 
     <!-- MAIN NAVIGATION BAR - CENTERED -->
-    <nav class="navbar sticky top-0 z-50 w-full transition-all duration-300" :class="{ 'shadow-md': isScrolled }">
+    <nav class="navbar sticky top-0 z-50 w-full transition-all duration-300" :class="{ 'shadow-md': isScrolled || $route.path !== '/' }">
       <div class="container mx-auto px-6 py-3 flex items-center justify-between">
         
         <!-- LEFT: Logo (Sticky) -->
         <div 
           class="flex items-center gap-3 transition-all duration-500 ease-in-out w-1/4" 
-          :class="isScrolled ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 pointer-events-none'"
+          :class="isScrolled || $route.path !== '/' ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 pointer-events-none'"
         >
           <div class="logo-box-sm shadow-sm">
             <img src="/images/logo-sekarsari 1.png" alt="Logo Sekarsari" class="w-8 h-8 object-contain" />
@@ -177,15 +177,19 @@
                   <NuxtLink to="/kontak" class="dropdown-item" @click="closeDropdowns">
                     Kontak
                   </NuxtLink>
-                  <div class="border-t my-2"></div>
+                  <div class="border-t my-2 border-pink-100"></div>
+                  <NuxtLink to="/cara-pemesanan" class="dropdown-item" @click="closeDropdowns">
+                    Cara Pemesanan
+                  </NuxtLink>
+                  <NuxtLink to="/faq" class="dropdown-item" @click="closeDropdowns">
+                    FAQ / Bantuan
+                  </NuxtLink>
+                  <div class="border-t my-2 border-pink-100"></div>
                   <NuxtLink to="/kebijakan-privasi" class="dropdown-item" @click="closeDropdowns">
                     Kebijakan Privasi
                   </NuxtLink>
                   <NuxtLink to="/syarat-ketentuan" class="dropdown-item" @click="closeDropdowns">
                     Syarat & Ketentuan
-                  </NuxtLink>
-                  <NuxtLink to="/faq" class="dropdown-item" @click="closeDropdowns">
-                    FAQ
                   </NuxtLink>
                 </div>
               </div>
@@ -197,7 +201,7 @@
         <!-- RIGHT: WhatsApp (Sticky) -->
         <div 
           class="flex items-center justify-end w-1/4 transition-all duration-500 ease-in-out" 
-          :class="isScrolled ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-4 pointer-events-none'"
+          :class="isScrolled || $route.path !== '/' ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-4 pointer-events-none'"
         >
           <a 
             href="https://wa.me/6281234567890"
