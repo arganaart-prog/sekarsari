@@ -58,10 +58,9 @@ const getWhatsAppLink = (product) => {
       </NuxtLink>
 
       <p
-        v-if="product.product_code"
         class="product-card__code"
       >
-        {{ product.product_code }}
+        {{ product.product_code || '&nbsp;' }}
       </p>
 
       <div class="product-card__price-area">
