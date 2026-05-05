@@ -192,7 +192,7 @@ const getWhatsAppLink = (product) => {
 }
 
 .product-card__code {
-  margin-top: 0px;
+  margin-top: auto;
   margin-bottom: 2px;
   font-size: 11px;
   font-weight: 500;
@@ -202,7 +202,8 @@ const getWhatsAppLink = (product) => {
 
 /* ── Price ── */
 .product-card__price-area {
-  margin-top: 0px;
+  margin-top: auto;
+  margin-bottom: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -219,7 +220,7 @@ const getWhatsAppLink = (product) => {
 
 .product-card__price-original {
   margin-top: 2px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 500;
   line-height: 1;
   color: #ef4444;
@@ -233,7 +234,7 @@ const getWhatsAppLink = (product) => {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  margin-top: auto;
+  margin-top: 10px;
   padding: 11px 10px;
   border-radius: 10px;
   background: #F5E7EA;
