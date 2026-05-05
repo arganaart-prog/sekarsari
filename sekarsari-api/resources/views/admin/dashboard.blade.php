@@ -253,7 +253,8 @@
                 <small class="small-muted">{{ $products->total() }} produk ditemukan</small>
             </div>
 
-            <div class="d-flex gap-2">
+            <div class="d-flex gap-2 flex-wrap justify-content-end">
+                <button id="regenerateCodesBtn" class="btn btn-outline-warning btn-sm"><i class="fas fa-barcode me-1"></i>Regenerate Kode Produk</button>
                 <button id="openGenerateAllModal" class="btn btn-outline-primary btn-sm"><i class="fas fa-percent me-1"></i>Generate Harga Coret (Semua)</button>
                 <button id="bulkResetDiscount" class="btn btn-outline-danger btn-sm"><i class="fas fa-undo me-1"></i>Reset Semua Harga Coret</button>
                 <a href="{{ route('admin.products.create') }}" class="btn btn-primary-custom btn-sm"><i class="fas fa-plus me-1"></i>Tambah</a>
@@ -645,6 +646,40 @@ document.getElementById('bulkResetDiscount').addEventListener('click', function(
             if (json.status === 'ok') {
                 Swal.fire({ icon:'success', title: json.message || 'Reset berhasil', timer:1000, showConfirmButton:false });
                 setTimeout(()=> location.reload(), 900);
+            } else throw new Error(json.message || 'Gagal');
+        } catch (err) {
+            Swal.fire({ icon:'error', title:'Error', text: err.message || 'Gagal' });
+            btn.disabled = false;
+            btn.innerHTML = original;
+        }
+    });
+});
+
+// REGENERATE ALL PRODUCT CODES
+document.getElementById('regenerateCodesBtn')?.addEventListener('click', function() {
+    Swal.fire({
+        title: 'Regenerate Kode Produk?',
+        html: '<p class="small text-muted">Ini akan mengubah semua kode produk lama ke format baru dengan kode kota.</p>',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Regenerate',
+        cancelButtonText: 'Batal'
+    }).then(async (res) => {
+        if (!res.isConfirmed) return;
+        const btn = this;
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading-spinner"></span> Proses';
+
+        try {
+            const r = await fetch(`/admin/products/regenerate-codes`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' }
+            });
+            const json = await r.json();
+            if (json.status === 'ok') {
+                Swal.fire({ icon:'success', title: json.message || 'Regenerate berhasil', timer:1500, showConfirmButton:false });
+                setTimeout(()=> location.reload(), 1200);
             } else throw new Error(json.message || 'Gagal');
         } catch (err) {
             Swal.fire({ icon:'error', title:'Error', text: err.message || 'Gagal' });

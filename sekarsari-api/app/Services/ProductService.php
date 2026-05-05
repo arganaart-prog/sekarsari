@@ -273,7 +273,7 @@ class ProductService
             $data['image'] = $this->imageService->upload($imageFile);
         }
 
-        $data['product_code'] = $this->generateProductCode($data['subcategory_id'] ?? null);
+        $data['product_code'] = $this->generateProductCode($data['subcategory_id'] ?? null, $cityIds);
         $data['best_seller']  = !empty($data['best_seller']) ? 1 : 0;
 
         $product = Product::create($data);
@@ -331,7 +331,8 @@ class ProductService
         $clone = $product->replicate();
         $clone->created_at   = now();
         $clone->updated_at   = now();
-        $clone->product_code = $this->generateProductCode($product->subcategory_id);
+        $cloneCityIds = $product->cities()->pluck('cities.id')->all();
+        $clone->product_code = $this->generateProductCode($product->subcategory_id, $cloneCityIds);
         $clone->best_seller  = false;
         $clone->image        = $this->imageService->duplicate($product->image);
 
@@ -361,20 +362,41 @@ class ProductService
      * GENERATE PRODUCT CODE
      * =============================================== */
 
-    public function generateProductCode(?int $subcategoryId): string
+    /**
+     * Format Opsi C: {KOTA}-{SUBKAT}-{SEQ}
+     * Contoh: SBY-DK-0001, JKT-WD-0012, SBY-0001
+     */
+    public function generateProductCode(?int $subcategoryId, array $cityIds = []): string
     {
-        $prefix = 'PRD'; // default
+        $parts = [];
 
-        if ($subcategoryId) {
-            $sub = Subcategory::find($subcategoryId);
-            if ($sub && $sub->code_prefix) {
-                $prefix = strtoupper($sub->code_prefix);
+        // ── City code (dari kota pertama yang dipilih)
+        if (!empty($cityIds)) {
+            $city = City::find($cityIds[0]);
+            if ($city && $city->code_prefix) {
+                $parts[] = strtoupper($city->code_prefix);
             }
         }
 
-        $yearMonth = date('ym'); // misal: 2404
-        $fullPrefix = 'SKS-' . $prefix . '-' . $yearMonth;
+        // ── Subcategory code (2 huruf terakhir dari code_prefix, misal PP-DK → DK)
+        if ($subcategoryId) {
+            $sub = Subcategory::find($subcategoryId);
+            if ($sub && $sub->code_prefix) {
+                $raw = strtoupper($sub->code_prefix);
+                // Ambil bagian terakhir setelah dash, misal PP-DK → DK
+                $subCode = str_contains($raw, '-') ? Str::afterLast($raw, '-') : $raw;
+                $parts[] = $subCode;
+            }
+        }
 
+        // Jika tidak ada kota dan tidak ada subkategori, pakai prefix default
+        if (empty($parts)) {
+            $parts[] = 'PRD';
+        }
+
+        $fullPrefix = implode('-', $parts);
+
+        // ── Sequence: cari nomor terakhir dengan prefix yang sama
         $lastCode = Product::where('product_code', 'LIKE', $fullPrefix . '-%')
             ->orderBy('id', 'desc')
             ->value('product_code');
@@ -387,6 +409,27 @@ class ProductService
         $newNum = $num + 1;
 
         return $fullPrefix . '-' . str_pad((string)$newNum, 4, '0', STR_PAD_LEFT);
+    }
+
+    /* ===============================================
+     * REGENERATE ALL PRODUCT CODES
+     * =============================================== */
+
+    public function regenerateAllCodes(): int
+    {
+        $products = Product::with(['subcategory', 'cities'])->get();
+        $count = 0;
+
+        foreach ($products as $product) {
+            $cityIds = $product->cities->pluck('id')->all();
+            $product->product_code = $this->generateProductCode($product->subcategory_id, $cityIds);
+            $product->save();
+            $count++;
+        }
+
+        event(new ProductChanged(new Product()));
+
+        return $count;
     }
 
     /* ===============================================

@@ -13,6 +13,7 @@ class City extends Model
     protected $fillable = [
         'name',
         'slug',
+        'code_prefix',
         'province_id',
         'province_name',
         'image',

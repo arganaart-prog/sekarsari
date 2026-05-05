@@ -140,4 +140,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/products/generate-all-discount', [AdminController::class, 'generateAllDiscount'])->name('admin.products.generateAllDiscount');
     Route::post('/admin/products/{product}/update-discount', [AdminController::class, 'updateDiscount'])->name('admin.products.updateDiscount');
     Route::post('/admin/products/reset-all-discount', [AdminController::class, 'resetAllDiscount'])->name('admin.products.resetAllDiscount');
+
+    /*
+    |--------------------------------------------------------------------------
+    | REGENERATE ALL PRODUCT CODES
+    |--------------------------------------------------------------------------
+    */
+    Route::post('/admin/products/regenerate-codes', [AdminController::class, 'regenerateCodes'])->name('admin.products.regenerateCodes');
 });

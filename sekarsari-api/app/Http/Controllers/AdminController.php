@@ -295,6 +295,7 @@ class AdminController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255|unique:cities,name',
+            'code_prefix' => 'nullable|string|max:5',
             'image' => 'nullable|image|max:2048',
             'sort_order' => 'nullable|integer|min:0',
             'province_id' => 'nullable|string|max:10',
@@ -310,6 +311,14 @@ class AdminController extends Controller
             $suffix++;
         }
 
+        // Auto-generate code_prefix dari 3 huruf pertama nama kota jika tidak diisi
+        $codePrefix = $request->input('code_prefix');
+        if (empty($codePrefix)) {
+            $codePrefix = strtoupper(Str::substr(preg_replace('/[^a-zA-Z]/', '', $request->name), 0, 3));
+        } else {
+            $codePrefix = strtoupper($codePrefix);
+        }
+
         $imagePath = $request->hasFile('image')
             ? $this->imageService->upload($request->file('image'), 'cities')
             : null;
@@ -317,6 +326,7 @@ class AdminController extends Controller
         City::create([
             'name' => $request->name,
             'slug' => $slug,
+            'code_prefix' => $codePrefix,
             'province_id' => $request->input('province_id'),
             'province_name' => $request->input('province_name'),
             'image' => $imagePath,
@@ -334,17 +344,24 @@ class AdminController extends Controller
     {
         $request->validate([
             'sort_order' => 'nullable|integer|min:0',
+            'code_prefix' => 'nullable|string|max:5',
             'province_id' => 'nullable|string|max:10',
             'province_name' => 'nullable|string|max:255',
         ]);
 
-        $city->update([
+        $updateData = [
             'province_id' => $request->input('province_id'),
             'province_name' => $request->input('province_name'),
             'sort_order' => $request->integer('sort_order', 0),
             'is_active' => $request->boolean('is_active'),
             'is_popular' => $request->boolean('is_popular'),
-        ]);
+        ];
+
+        if ($request->has('code_prefix')) {
+            $updateData['code_prefix'] = strtoupper($request->input('code_prefix'));
+        }
+
+        $city->update($updateData);
 
         $this->cacheService->clearCityCaches();
 
@@ -408,5 +425,19 @@ class AdminController extends Controller
     {
         $this->categoryService->deleteSubcategory($subcategory);
         return redirect()->route('admin.categories')->with('success', 'Subkategori berhasil dihapus');
+    }
+
+    /* =============================================
+     * REGENERATE ALL PRODUCT CODES
+     * ============================================= */
+
+    public function regenerateCodes()
+    {
+        $count = $this->productService->regenerateAllCodes();
+
+        return response()->json([
+            'status'  => 'ok',
+            'message' => "Berhasil regenerate kode untuk {$count} produk!",
+        ]);
     }
 }

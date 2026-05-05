@@ -200,11 +200,15 @@
             <form action="{{ route('admin.cities.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="row g-3">
-                    <div class="col-md-4">
+                    <div class="col-md-3">
                         <label class="form-label fw-semibold">Nama Kota</label>
                         <input type="text" name="name" class="form-control" placeholder="Contoh: Jakarta, Surabaya, Bandung" required>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Kode Prefix</label>
+                        <input type="text" name="code_prefix" class="form-control" placeholder="SBY" maxlength="5">
+                    </div>
+                    <div class="col-md-3">
                         <label class="form-label fw-semibold">Provinsi</label>
                         <select name="province_id" id="provinceSelectCreate" class="form-select" required>
                             <option value="">Pilih provinsi</option>
@@ -280,6 +284,7 @@
                             </div>
                             <small class="text-muted d-block mt-2">
                                 Slug: <code>{{ $city->slug }}</code>
+                                &middot; Prefix: <code>{{ $city->code_prefix ?? '-' }}</code>
                                 &middot; {{ $city->products_count }} produk
                                 &middot; Urutan {{ $city->sort_order }}
                             </small>
@@ -302,7 +307,11 @@
                                 </select>
                                 <input type="hidden" name="province_name" id="province-name-{{ $city->id }}" value="{{ $city->province_name }}">
                             </div>
-                            <div class="col-sm-4">
+                            <div class="col-sm-2">
+                                <label class="form-label small fw-semibold mb-1">Kode</label>
+                                <input type="text" name="code_prefix" class="form-control form-control-sm" maxlength="5" value="{{ $city->code_prefix }}">
+                            </div>
+                            <div class="col-sm-2">
                                 <label class="form-label small fw-semibold mb-1">Urutan</label>
                                 <input type="number" name="sort_order" class="form-control form-control-sm" min="0" value="{{ $city->sort_order }}">
                             </div>
