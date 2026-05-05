@@ -26,19 +26,16 @@ const getWhatsAppLink = (product) => {
 </script>
 
 <template>
-  <div
-    class="group flex h-full w-full flex-col overflow-hidden rounded-[20px] border-2 border-[#e7dcc5] bg-white
-           shadow-md transition-all duration-300 hover:scale-[1.001] hover:border-[#d8c19d] hover:shadow-lg"
-  >
+  <div class="product-card">
     <NuxtLink
       :to="`/produk/${product.id}`"
-      class="relative block w-full aspect-[4/3] overflow-hidden bg-white"
+      class="product-card__image-wrapper"
     >
       <div
         v-if="!isLoaded"
-        class="absolute inset-0 z-10 flex items-center justify-center bg-white"
+        class="product-card__placeholder"
       >
-        <i class="ri-image-line text-4xl text-gray-300"></i>
+        <i class="ri-image-line"></i>
       </div>
 
       <img
@@ -47,47 +44,47 @@ const getWhatsAppLink = (product) => {
         :src="useImageUrl(product.image || product.image_url)"
         :alt="product.name || 'Produk'"
         loading="lazy"
-        class="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.035]"
+        class="product-card__image"
         @load="isLoaded = true"
         @error="isLoaded = true"
       />
     </NuxtLink>
 
-    <div class="flex flex-1 flex-col p-4 text-center">
-      <NuxtLink :to="`/produk/${product.id}`" class="block">
-        <h2 class="min-h-[36px] text-[14px] font-bold leading-snug text-gray-800 line-clamp-2 transition hover:text-[#812940]">
+    <div class="product-card__body">
+      <NuxtLink :to="`/produk/${product.id}`" class="product-card__name-link">
+        <h2 class="product-card__name">
           {{ product.name || 'Produk' }}
         </h2>
       </NuxtLink>
 
       <p
         v-if="product.product_code"
-        class="mt-1 text-[11px] font-medium tracking-wide text-[#9ca3af]"
+        class="product-card__code"
       >
         {{ product.product_code }}
       </p>
 
-      <div class="mt-auto flex flex-col items-center justify-end min-h-[44px] pt-3">
+      <div class="product-card__price-area">
         <template v-if="product.promo_price">
-          <p class="text-[18px] font-extrabold leading-tight text-[#812940]">
+          <p class="product-card__price">
             Rp {{ Number(product.promo_price).toLocaleString('id-ID') }}
           </p>
-          <p class="mt-0.5 text-[11px] font-medium leading-none text-red-500 line-through">
+          <p class="product-card__price-original">
             Rp {{ Number(product.original_price ?? product.price ?? 0).toLocaleString('id-ID') }}
           </p>
         </template>
 
         <template v-else-if="product.original_price">
-          <p class="text-[18px] font-extrabold leading-tight text-[#812940]">
+          <p class="product-card__price">
             Rp {{ Number(product.price || 0).toLocaleString('id-ID') }}
           </p>
-          <p class="mt-0.5 text-[11px] font-medium leading-none text-red-500 line-through">
+          <p class="product-card__price-original">
             Rp {{ Number(product.original_price).toLocaleString('id-ID') }}
           </p>
         </template>
 
         <template v-else>
-          <p class="text-[18px] font-extrabold leading-tight text-[#812940]">
+          <p class="product-card__price">
             Rp {{ Number(product.price || 0).toLocaleString('id-ID') }}
           </p>
         </template>
@@ -96,11 +93,9 @@ const getWhatsAppLink = (product) => {
       <a
         :href="getWhatsAppLink(product)"
         target="_blank"
-        class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-[10px]
-               bg-[#F5E7EA] px-3 py-2 text-[13px] font-bold leading-tight text-[#812940]
-               transition duration-300 hover:bg-[#E8CED3]"
+        class="product-card__cta"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 -translate-y-px" viewBox="0 0 24 24" fill="currentColor">
+        <svg xmlns="http://www.w3.org/2000/svg" class="product-card__cta-icon" viewBox="0 0 24 24" fill="currentColor">
           <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/>
         </svg>
         <span>Pesan Sekarang</span>
@@ -110,10 +105,161 @@ const getWhatsAppLink = (product) => {
 </template>
 
 <style scoped>
-.line-clamp-2 {
+.product-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 2px solid #e7dcc5;
+  background: white;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.06);
+  transition: all 0.35s ease;
+  box-sizing: border-box;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
+  border-color: #d8c19d;
+}
+
+/* ── Image Area ── */
+.product-card__image-wrapper {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+
+.product-card__placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+}
+
+.product-card__placeholder i {
+  font-size: 2.5rem;
+  color: #d1d5db;
+}
+
+.product-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease-out;
+}
+
+.product-card:hover .product-card__image {
+  transform: scale(1.035);
+}
+
+/* ── Body ── */
+.product-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 6px 14px 12px;
+  text-align: center;
+}
+
+.product-card__name-link {
+  display: block;
+  text-decoration: none;
+}
+
+.product-card__name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #374151;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  transition: color 0.3s;
+}
+
+.product-card__name-link:hover .product-card__name {
+  color: #812940;
+}
+
+.product-card__code {
+  margin-top: 0px;
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #9ca3af;
+}
+
+/* ── Price ── */
+.product-card__price-area {
+  margin-top: 0px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 0px;
+}
+
+.product-card__price {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #812940;
+}
+
+.product-card__price-original {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: #ef4444;
+  text-decoration: line-through;
+}
+
+/* ── CTA Button ── */
+.product-card__cta {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: auto;
+  padding: 11px 10px;
+  border-radius: 10px;
+  background: #F5E7EA;
+  color: #812940;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+  transition: background 0.3s;
+}
+
+.product-card__cta:hover {
+  background: #E8CED3;
+}
+
+.product-card__cta-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  transform: translateY(-1px);
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .product-card__body {
+    padding: 8px 10px 10px;
+  }
 }
 </style>

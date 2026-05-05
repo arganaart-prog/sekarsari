@@ -368,7 +368,7 @@ onBeforeUnmount(() => {
             </NuxtLink>
           </div>
 
-          <div class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4 lg:gap-6 justify-center">
+          <div class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4 lg:gap-8 justify-center">
             <div
               v-for="(item, idx) in section.items"
               :key="item.id"
@@ -401,7 +401,7 @@ onBeforeUnmount(() => {
               </NuxtLink>
             </div>
 
-            <div class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4 lg:gap-6 justify-center">
+            <div class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4 lg:gap-8 justify-center">
               <div
                 v-for="(item, idx) in sub.items"
                 :key="item.id"
