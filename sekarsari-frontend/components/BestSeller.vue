@@ -79,7 +79,7 @@ function stopAutoSlide() {
             </div>
           </div>
 
-          <div class="p-3 pt-2.5 text-center flex flex-col flex-1">
+          <div class="px-2 pt-1.5 pb-2 text-center flex flex-col flex-1">
             <h3 class="name">
               {{ item.name }}
             </h3>
@@ -88,7 +88,7 @@ function stopAutoSlide() {
               {{ item.product_code }}
             </p>
 
-            <div class="mt-0.5 mb-2 space-y-0">
+            <div class="mt-0.5 mb-3 space-y-0">
               <template v-if="item.promo_price">
                 <p class="price-promo">
                   Rp {{ Number(item.promo_price).toLocaleString("id-ID") }}
@@ -155,7 +155,7 @@ function stopAutoSlide() {
 }
 
 .best-image-wrapper {
-  height: 185px;
+  height: 180px;
   overflow: hidden;
   position: relative;
   border-bottom: 1px solid #f1e6e8;
@@ -195,17 +195,17 @@ function stopAutoSlide() {
 
 .name {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 15.5px;
   color: #4B2E3F;
-  line-height: 1.2;
+  line-height: 1.1;
 }
 
 .product-code {
-  margin-top: 2px;
-  font-size: 12px;
+  margin-top: 0;
+  font-size: 12.5px;
   color: #9A7A85;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
 }
 
 .price-promo {
@@ -215,10 +215,11 @@ function stopAutoSlide() {
 }
 
 .price-original {
-  font-size: 12px;
-  color: #D4A6A1;
+  font-size: 13.5px;
+  color: #a88a95;
   text-decoration: line-through;
   font-weight: 600;
+  display: block;
 }
 
 .price-normal {
@@ -234,12 +235,12 @@ function stopAutoSlide() {
 
 .buy-button {
   margin-top: auto;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
   width: 100%;
   background: #F5E7EA;
   color: #7A324E;
   border-radius: 10px;
-  padding: 13px 0;
+  padding: 11px 0;
   font-weight: 700;
   font-size: 13px;
   line-height: 1;

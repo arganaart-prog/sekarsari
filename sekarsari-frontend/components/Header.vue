@@ -17,9 +17,13 @@
         </div>
 
         <!-- BRAND INFO -->
-        <div class="leading-tight">
-          <h1 class="text-2xl font-bold">Sekarsari Florist Malang</h1>
-          <p class="text-sm opacity-95 mt-1">Sentuhan Elegan untuk Setiap Perayaan</p>
+        <div class="flex flex-col justify-center transform -translate-y-1.5">
+          <h1 class="text-[28px] font-playfair font-bold tracking-wider text-white drop-shadow-md leading-none">
+            Sekarsari Florist Malang
+          </h1>
+          <p class="text-[14.5px] font-medium tracking-wide text-white/95 mt-1.5">
+            Sentuhan Elegan untuk Setiap Perayaan
+          </p>
         </div>
 
       </div>
@@ -72,9 +76,9 @@
           <div class="logo-box-sm shadow-sm">
             <img src="/images/logo-sekarsari 1.png" alt="Logo Sekarsari" class="w-8 h-8 object-contain" />
           </div>
-          <div class="leading-tight hidden lg:block">
-            <h2 class="text-white font-bold text-sm">Sekarsari Florist</h2>
-            <p class="text-white/90 text-[10px]">Sentuhan Elegan untuk Setiap Perayaan</p>
+          <div class="hidden lg:flex flex-col justify-center transform -translate-y-0.5">
+            <h2 class="text-white font-playfair font-bold tracking-wide text-base drop-shadow-sm leading-tight">Sekarsari Florist Malang</h2>
+            <p class="text-white/90 text-[11px] font-medium tracking-wide mt-0.5">Sentuhan Elegan untuk Setiap Perayaan</p>
           </div>
         </div>
 
@@ -254,6 +258,12 @@ const closeDropdowns = () => {
 </script>
 
 <style scoped>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap');
+
+.font-playfair {
+  font-family: 'Playfair Display', serif;
+}
+
 /* ROSE-PINK SEKARSARI GRADIENT */
 .header-bg {
   background: linear-gradient(140deg, #D7A6B5 0%, #C18098 40%, #AA617C 100%);
