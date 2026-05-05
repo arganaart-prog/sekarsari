@@ -65,13 +65,13 @@ function stopAutoSlide() {
         <div
           v-for="item in bestSeller"
           :key="item.id"
-          class="best-card min-w-[200px]"
+          class="best-card min-w-[200px] flex flex-col"
         >
           <div class="best-image-wrapper">
             <img :src="useImageUrl(item.image)" class="best-image" :alt="item.name" />
 
-            <div v-if="item.promo_price" class="discount-badge">
-              -{{ Math.round((1 - item.promo_price / (item.original_price ?? item.price)) * 100) }}%
+            <div v-if="item.promo_price || item.original_price" class="discount-badge">
+              -{{ Math.round((1 - (item.promo_price || item.price) / (item.original_price || item.price)) * 100) }}%
             </div>
 
             <div class="best-seller-badge">
@@ -79,7 +79,7 @@ function stopAutoSlide() {
             </div>
           </div>
 
-          <div class="p-3 pt-2.5 text-center">
+          <div class="p-3 pt-2.5 text-center flex flex-col flex-1">
             <h3 class="name">
               {{ item.name }}
             </h3>
@@ -88,7 +88,7 @@ function stopAutoSlide() {
               {{ item.product_code }}
             </p>
 
-            <div class="mt-2 space-y-0.5">
+            <div class="mt-0.5 mb-2 space-y-0">
               <template v-if="item.promo_price">
                 <p class="price-promo">
                   Rp {{ Number(item.promo_price).toLocaleString("id-ID") }}
@@ -99,23 +99,30 @@ function stopAutoSlide() {
                 </p>
               </template>
 
+              <template v-else-if="item.original_price">
+                <p class="price-promo">
+                  Rp {{ Number(item.price).toLocaleString("id-ID") }}
+                </p>
+
+                <p class="price-original">
+                  Rp {{ Number(item.original_price).toLocaleString("id-ID") }}
+                </p>
+              </template>
+
               <template v-else>
                 <p class="price-normal">
                   Rp {{ Number(item.price).toLocaleString("id-ID") }}
                 </p>
+                <p class="price-placeholder">&nbsp;</p>
               </template>
             </div>
-
-            <p class="category">
-              {{ item.category?.name }}
-            </p>
 
             <a
               :href="getWhatsAppLink(item)"
               target="_blank"
               class="buy-button flex items-center justify-center gap-1.5"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-[16px] w-[16px] shrink-0" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/>
               </svg>
               <span>Pesan Sekarang</span>
@@ -148,7 +155,7 @@ function stopAutoSlide() {
 }
 
 .best-image-wrapper {
-  height: 170px;
+  height: 185px;
   overflow: hidden;
   position: relative;
   border-bottom: 1px solid #f1e6e8;
@@ -188,14 +195,14 @@ function stopAutoSlide() {
 
 .name {
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
   color: #4B2E3F;
   line-height: 1.2;
 }
 
 .product-code {
-  margin-top: 4px;
-  font-size: 11px;
+  margin-top: 2px;
+  font-size: 12px;
   color: #9A7A85;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   letter-spacing: 0.01em;
@@ -208,7 +215,7 @@ function stopAutoSlide() {
 }
 
 .price-original {
-  font-size: 11px;
+  font-size: 12px;
   color: #D4A6A1;
   text-decoration: line-through;
   font-weight: 600;
@@ -220,19 +227,22 @@ function stopAutoSlide() {
   color: #7A324E;
 }
 
-.category {
-  font-size: 11px;
-  color: #9A7A85;
+.price-placeholder {
+  font-size: 12px;
+  visibility: hidden;
 }
 
 .buy-button {
-  margin-top: 8px;
+  margin-top: auto;
+  margin-bottom: 4px;
   width: 100%;
   background: #F5E7EA;
   color: #7A324E;
   border-radius: 10px;
-  padding: 7px 0;
-  font-weight: 600;
+  padding: 13px 0;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
   text-decoration: none;
   transition: 0.3s ease;
 }
