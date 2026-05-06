@@ -30,6 +30,17 @@ Route::get('/products/{id}', [ProductController::class, 'show']);
 // CATEGORY PAGE
 Route::get('/category/{slug}', [ProductController::class, 'category']);
 
+// TESTIMONIALS
+Route::get('/testimonials', [\App\Http\Controllers\TestimonyController::class, 'index']);
+
+// ARTICLES
+Route::get('/articles', [\App\Http\Controllers\ArticleController::class, 'index']);
+Route::get('/articles/{slug}', [\App\Http\Controllers\ArticleController::class, 'show']);
+
+// LIVE CHAT (Guest)
+Route::get('/chat', [\App\Http\Controllers\ChatController::class, 'index']);
+Route::post('/chat', [\App\Http\Controllers\ChatController::class, 'store']);
+
 /*
 |--------------------------------------------------------------------------
 | PROTECTED API ROUTES (auth:sanctum required)
@@ -43,7 +54,12 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // PRODUCT CRUD
     Route::post('/products', [ProductController::class, 'store']);
-    Route::post('/products/{product}', [ProductController::class, 'update']);
+    Route::post('/products/{product}/update', [ProductController::class, 'update']);
     Route::delete('/products/{product}', [ProductController::class, 'destroy']);
     Route::post('/products/{product}/duplicate', [ProductController::class, 'duplicate']);
+
+    // ADMIN LIVE CHAT
+    Route::get('/admin/chats', [\App\Http\Controllers\AdminChatController::class, 'index']);
+    Route::get('/admin/chats/{sessionId}', [\App\Http\Controllers\AdminChatController::class, 'show']);
+    Route::post('/admin/chats', [\App\Http\Controllers\AdminChatController::class, 'store']);
 });

@@ -191,6 +191,9 @@
 
     <nav class="mt-3">
         <a href="{{ route('admin.dashboard') }}" class="active"><i class="fas fa-chart-line"></i> Dashboard</a>
+        <a href="{{ route('admin.testimonials.index') }}"><i class="fas fa-star"></i> Testimoni</a>
+        <a href="{{ route('admin.articles.index') }}"><i class="fas fa-newspaper"></i> Artikel</a>
+        <a href="{{ route('admin.chats.index') }}"><i class="fas fa-comments"></i> Live Chat</a>
         <a href="{{ route('admin.products.create') }}"><i class="fas fa-plus-circle"></i> Tambah Produk</a>
         <a href="{{ route('admin.categories') }}"><i class="fas fa-tags"></i> Kelola Kategori</a>
         <a href="{{ route('admin.cities') }}"><i class="fas fa-city"></i> Kelola Kota</a>

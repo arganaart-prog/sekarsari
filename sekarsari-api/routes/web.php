@@ -145,6 +145,42 @@ Route::middleware('auth')->group(function () {
     |--------------------------------------------------------------------------
     | REGENERATE ALL PRODUCT CODES
     |--------------------------------------------------------------------------
-    */
+    |*/
     Route::post('/admin/products/regenerate-codes', [AdminController::class, 'regenerateCodes'])->name('admin.products.regenerateCodes');
+
+    /*
+    |--------------------------------------------------------------------------
+    | TESTIMONY CRUD
+    |--------------------------------------------------------------------------
+    */
+    Route::get('/admin/testimonials', [\App\Http\Controllers\AdminTestimonyController::class, 'index'])->name('admin.testimonials.index');
+    Route::get('/admin/testimonials/create', [\App\Http\Controllers\AdminTestimonyController::class, 'create'])->name('admin.testimonials.create');
+    Route::post('/admin/testimonials/store', [\App\Http\Controllers\AdminTestimonyController::class, 'store'])->name('admin.testimonials.store');
+    Route::get('/admin/testimonials/{testimony}/edit', [\App\Http\Controllers\AdminTestimonyController::class, 'edit'])->name('admin.testimonials.edit');
+    Route::put('/admin/testimonials/{testimony}/update', [\App\Http\Controllers\AdminTestimonyController::class, 'update'])->name('admin.testimonials.update');
+    Route::delete('/admin/testimonials/{testimony}/delete', [\App\Http\Controllers\AdminTestimonyController::class, 'destroy'])->name('admin.testimonials.destroy');
+
+    /*
+    |--------------------------------------------------------------------------
+    | ARTICLE CRUD
+    |--------------------------------------------------------------------------
+    */
+    /* ARTICLE CRUD */
+    Route::post('/admin/articles/generate', [\App\Http\Controllers\AIController::class, 'generateArticle'])->name('admin.articles.generate');
+    Route::get('/admin/articles', [\App\Http\Controllers\AdminArticleController::class, 'index'])->name('admin.articles.index');
+    Route::get('/admin/articles/create', [\App\Http\Controllers\AdminArticleController::class, 'create'])->name('admin.articles.create');
+    Route::post('/admin/articles/store', [\App\Http\Controllers\AdminArticleController::class, 'store'])->name('admin.articles.store');
+    Route::get('/admin/articles/{article}/edit', [\App\Http\Controllers\AdminArticleController::class, 'edit'])->name('admin.articles.edit');
+    Route::put('/admin/articles/{article}/update', [\App\Http\Controllers\AdminArticleController::class, 'update'])->name('admin.articles.update');
+    Route::delete('/admin/articles/{article}/delete', [\App\Http\Controllers\AdminArticleController::class, 'destroy'])->name('admin.articles.destroy');
+
+    /* CHAT MANAGEMENT */
+    Route::get('/admin/chats', function() {
+        return view('admin.chats.index');
+    })->name('admin.chats.index');
+    
+    // Admin Chat API (Web based auth)
+    Route::get('/admin/api/chats', [\App\Http\Controllers\AdminChatController::class, 'index'])->name('admin.api.chats.index');
+    Route::get('/admin/api/chats/{sessionId}', [\App\Http\Controllers\AdminChatController::class, 'show'])->name('admin.api.chats.show');
+    Route::post('/admin/api/chats', [\App\Http\Controllers\AdminChatController::class, 'store'])->name('admin.api.chats.store');
 });
