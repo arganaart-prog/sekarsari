@@ -1,7 +1,6 @@
 <script setup>
 import GallerySection from '~/components/GallerySection.vue'
 import Header from '~/components/Header.vue'
-import ProductCard from '~/components/ProductCard.vue'
 import BestSeller from '~/components/BestSeller.vue'
 import FallingPetals from '~/components/FallingPetals.vue'
 import ProductShowcase360 from '~/components/ProductShowcase360.vue'
@@ -38,21 +37,6 @@ const allCities = computed(() => {
 
 const popularCities = computed(() => {
   return allCities.value.filter(city => city.is_popular).slice(0, 6)
-})
-
-const citySearch = ref('')
-const filteredFeaturedCities = computed(() => {
-  const keyword = citySearch.value.trim().toLowerCase()
-
-  if (!keyword) {
-    return popularCities.value
-  }
-
-  return allCities.value.filter((city) => {
-    return [city.name, city.province_name]
-      .filter(Boolean)
-      .some((value) => value.toLowerCase().includes(keyword))
-  })
 })
 
 /* =========================================================
@@ -338,83 +322,7 @@ onBeforeUnmount(() => {
     <!-- BEST SELLER SECTION -->
     <BestSeller />
 
-    <!-- =====================================================
-         PRODUCT LIST - GRID 5 KOLOM 200px
-         ===================================================== -->
-    <main id="products" class="container mx-auto lg:max-w-[1200px] px-4 md:px-8 py-10 space-y-20">
-      <div v-if="pending" class="text-center py-10 text-gray-500">
-        Memuat produk...
-      </div>
-      <div v-if="error" class="text-center py-10 text-red-500">
-        Gagal memuat produk
-      </div>
-
-      <template v-for="(section, sIndex) in sections" :key="section.id">
-        <!-- REGULAR SECTION -->
-        <section
-          v-if="section.type === 'regular' && section.items.length > 0"
-          class="space-y-6 animate-on-scroll"
-          :style="`animation-delay:${sIndex * 120}ms`"
-        >
-          <div class="flex justify-between items-center">
-            <h2 class="text-2xl font-bold text-[#843C52]">
-              {{ section.name }}
-            </h2>
-            <NuxtLink
-              :to="'/kategori/' + section.slug"
-              class="text-[#843C52] hover:underline"
-            >
-              Lihat Semua
-            </NuxtLink>
-          </div>
-
-          <div class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4 lg:gap-8 justify-center">
-            <div
-              v-for="(item, idx) in section.items"
-              :key="item.id"
-              class="animate-on-scroll h-full w-full"
-              :style="`animation-delay:${idx * 40}ms`"
-            >
-              <ProductCard :product="{ ...item, category: item.category }" />
-            </div>
-          </div>
-        </section>
-
-        <!-- SUBCATEGORIZED SECTION (e.g. Bunga Papan) -->
-        <template v-else-if="section.type === 'subcategorized'">
-          <section
-            v-for="(sub, subIdx) in section.subcategories"
-            :key="sub.id"
-            v-show="sub.items.length > 0"
-            class="space-y-6 animate-on-scroll"
-            :style="`animation-delay:${(sIndex + subIdx) * 120}ms`"
-          >
-            <div class="flex justify-between items-center">
-              <h2 class="text-2xl font-bold text-[#843C52]">
-                {{ section.name }} {{ sub.name }}
-              </h2>
-              <NuxtLink
-                :to="`/kategori/${section.slug}?sub=${sub.slug}`"
-                class="text-[#843C52] hover:underline"
-              >
-                Lihat Semua
-              </NuxtLink>
-            </div>
-
-            <div class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4 lg:gap-8 justify-center">
-              <div
-                v-for="(item, idx) in sub.items"
-                :key="item.id"
-                class="animate-on-scroll h-full w-full"
-                :style="`animation-delay:${idx * 40}ms`"
-              >
-                <ProductCard :product="{ ...item, category: item.category }" />
-              </div>
-            </div>
-          </section>
-        </template>
-      </template>
-    </main>
+    <HomeProductCatalog :sections="sections" :pending="pending" :error="error" />
 
     <!-- =====================================================
          WHY CHOOSE SEKARSARI
@@ -671,100 +579,7 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <!-- =====================================================
-         KOTA TUJUAN
-         ===================================================== -->
-    <section v-if="allCities.length" id="city-section" class="city-showcase">
-      <div class="city-showcase__flower city-showcase__flower-left" aria-hidden="true"></div>
-      <div class="city-showcase__flower city-showcase__flower-right" aria-hidden="true"></div>
-
-      <div class="city-showcase__container">
-        <div class="city-showcase__header animate-on-scroll">
-          <p class="city-showcase__label">LAYANAN PENGIRIMAN ANTAR KOTA</p>
-          <div class="city-showcase__ornament" aria-hidden="true">
-            <span></span>
-            <i class="ri-leaf-line"></i>
-            <i class="ri-flower-line"></i>
-            <i class="ri-leaf-line"></i>
-            <span></span>
-          </div>
-          <h2>Mau Kirim ke Luar Kota?</h2>
-          <p>
-            Pilih kota tujuan pengiriman, dan temukan koleksi bunga terbaik yang tersedia di area tersebut.
-            Kami memastikan setiap pesanan dikirim dengan kualitas terjaga dan tepat waktu.
-          </p>
-        </div>
-
-        <div class="city-showcase__search animate-on-scroll no-vertical-animation">
-          <i class="ri-search-line"></i>
-          <input v-model="citySearch" type="search" placeholder="Cari kota tujuan pengiriman Anda..." />
-        </div>
-
-        <div class="city-showcase__actions animate-on-scroll no-vertical-animation">
-          <button type="button" class="city-filter-btn city-filter-btn--active">
-            <i class="ri-star-fill"></i>
-            Populer
-          </button>
-          <NuxtLink to="/kota" class="city-filter-btn">
-            <i class="ri-map-pin-line"></i>
-            Semua Kota
-          </NuxtLink>
-        </div>
-
-        <div v-if="filteredFeaturedCities.length" class="city-showcase__grid">
-          <NuxtLink
-            v-for="(city, index) in filteredFeaturedCities"
-            :key="city.id"
-            :to="`/kota/${city.slug}`"
-            class="city-destination-card"
-          >
-            <img
-              v-if="city.image_url"
-              :src="city.image_url"
-              :alt="city.name"
-              class="city-destination-card__image"
-            />
-            <div v-else class="city-destination-card__fallback">
-              {{ city.name?.slice(0, 1) || 'K' }}
-            </div>
-
-            <div class="city-destination-card__shade"></div>
-            <div class="city-destination-card__content">
-              <div>
-                <div class="city-destination-card__title-row">
-                  <h3>{{ city.name }}</h3>
-                  <span class="city-destination-card__arrow">
-                    <i class="ri-arrow-right-s-line"></i>
-                  </span>
-                </div>
-                <p>
-                  <i class="ri-map-pin-line"></i>
-                  {{ city.province_name || 'Indonesia' }}
-                </p>
-              </div>
-            </div>
-          </NuxtLink>
-        </div>
-
-        <div v-else class="city-showcase__empty">
-          Kota yang kamu cari belum tersedia.
-        </div>
-
-        <div class="city-showcase__cta animate-on-scroll">
-          <div class="city-showcase__cta-icon">
-            <i class="ri-whatsapp-line"></i>
-          </div>
-          <div class="city-showcase__cta-text">
-            <h3>Tidak menemukan kota tujuan Anda?</h3>
-            <p>Hubungi tim kami untuk layanan pengiriman khusus ke kota lainnya.</p>
-          </div>
-          <a href="https://wa.me/6281234567890" target="_blank" class="city-showcase__cta-button">
-            <i class="ri-whatsapp-line"></i>
-            Chat WhatsApp
-          </a>
-        </div>
-      </div>
-    </section>
+    <HomeCityShowcase :cities="allCities" />
 
     <!-- =====================================================
          FAQ SECTION
@@ -999,24 +814,10 @@ onBeforeUnmount(() => {
     <!-- =====================================================
          WA FLOATING BUTTON
          ===================================================== -->
-    <div class="fixed bottom-6 right-5 z-50">
-      <a
-        href="https://wa.me/6281234567890"
-        target="_blank"
-        class="bg-[#25D366] text-white w-16 h-16 rounded-full shadow-xl flex items-center justify-center hover:scale-110 transition-all duration-300"
-        aria-label="Chat WhatsApp"
-      >
-        <img
-          src="https://api.iconify.design/logos/whatsapp-icon.svg"
-          alt="WhatsApp"
-          class="w-9 h-9"
-        />
-      </a>
-    </div>
   </div>
 </template>
 
-<style scoped>
+<style>
 /* =========================================================
    HERO BANNER
    ========================================================= */
@@ -1491,13 +1292,153 @@ onBeforeUnmount(() => {
 }
 
 /* =========================================================
+   PRODUCT CATALOG
+   ========================================================= */
+.product-catalog {
+  position: relative;
+  width: min(100%, 1240px);
+  margin: 0 auto;
+  padding: 64px 20px 72px;
+}
+
+.product-catalog::before {
+  content: '';
+  position: absolute;
+  inset: 24px 0 auto;
+  height: 260px;
+  border-radius: 28px;
+  background:
+    linear-gradient(135deg, rgba(253, 244, 245, 0.92), rgba(255, 255, 255, 0.45)),
+    radial-gradient(circle at 18% 20%, rgba(180, 90, 114, 0.08), transparent 34%);
+  pointer-events: none;
+}
+
+.product-catalog__intro,
+.product-section {
+  position: relative;
+  z-index: 1;
+}
+
+.product-catalog__intro {
+  margin-bottom: 34px;
+  padding: 28px 30px;
+  border: 1px solid rgba(232, 214, 218, 0.9);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 18px 50px rgba(132, 60, 82, 0.08);
+  backdrop-filter: blur(12px);
+}
+
+.product-catalog__eyebrow,
+.product-section__label {
+  margin: 0 0 8px;
+  color: #b45a72;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.product-catalog__title-row,
+.product-section__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.product-catalog__title-row h2,
+.product-section__head h2 {
+  margin: 0;
+  color: #843c52;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 800;
+  line-height: 1.08;
+}
+
+.product-catalog__title-row p {
+  max-width: 680px;
+  margin: 12px 0 0;
+  color: #62666b;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.product-catalog__main-link,
+.product-section__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid rgba(132, 60, 82, 0.18);
+  border-radius: 999px;
+  background: #fff;
+  color: #843c52;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(132, 60, 82, 0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.product-catalog__main-link:hover,
+.product-section__link:hover {
+  transform: translateY(-2px);
+  background: #fff8fa;
+  box-shadow: 0 14px 28px rgba(132, 60, 82, 0.12);
+}
+
+.product-section {
+  margin-top: 44px;
+  padding: 26px;
+  border: 1px solid rgba(232, 214, 218, 0.78);
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 250, 251, 0.82));
+  box-shadow: 0 18px 46px rgba(46, 35, 40, 0.06);
+}
+
+.product-section__head {
+  margin-bottom: 24px;
+}
+
+.product-section__head h2 {
+  font-size: clamp(24px, 2.6vw, 36px);
+}
+
+.product-section__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (min-width: 768px) {
+  .product-section__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .product-section__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 30px;
+  }
+}
+
+/* =========================================================
    CITY SHOWCASE
    ========================================================= */
 .city-showcase {
   position: relative;
   overflow: hidden;
-  padding: 60px 20px 80px;
-  background: linear-gradient(to bottom, #FFF8F8, #FFFFFF);
+  padding: 72px 20px 86px;
+  background:
+    linear-gradient(180deg, #fffafa 0%, #ffffff 100%),
+    radial-gradient(circle at 50% 0%, rgba(180, 90, 114, 0.08), transparent 34%);
 }
 
 .city-showcase__container {
@@ -1652,6 +1593,19 @@ onBeforeUnmount(() => {
   border-color: #812940;
   background: #812940;
   color: #fff;
+}
+
+.city-filter-btn--primary {
+  min-width: 230px;
+  border-color: #812940;
+  background: #812940;
+  color: #fff;
+  box-shadow: 0 14px 30px rgba(129, 41, 64, 0.18);
+}
+
+.city-filter-btn--primary:hover {
+  background: #6f2338;
+  box-shadow: 0 16px 34px rgba(129, 41, 64, 0.22);
 }
 
 .city-showcase__grid {
@@ -2322,6 +2276,42 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 640px) {
+  .product-catalog {
+    padding: 44px 14px 56px;
+  }
+
+  .product-catalog::before {
+    inset: 18px 0 auto;
+    height: 220px;
+    border-radius: 20px;
+  }
+
+  .product-catalog__intro,
+  .product-section {
+    padding: 18px 14px;
+    border-radius: 18px;
+  }
+
+  .product-catalog__title-row,
+  .product-section__head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .product-catalog__main-link,
+  .product-section__link {
+    width: 100%;
+  }
+
+  .product-section {
+    margin-top: 28px;
+  }
+
+  .product-section__grid {
+    gap: 14px;
+  }
+
   .order-section {
     padding: 64px 14px;
   }
@@ -3113,4 +3103,3 @@ onBeforeUnmount(() => {
   }
 }
 </style>
-

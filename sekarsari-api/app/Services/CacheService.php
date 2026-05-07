@@ -20,9 +20,10 @@ class CacheService
     /* ===============================================
      * CATEGORY PAGE
      * =============================================== */
-    public function rememberCategory(string $slug, int $page, ?string $sub, callable $callback): mixed
+    public function rememberCategory(string $slug, int $page, ?string $sub, array $filters, callable $callback): mixed
     {
-        $key = self::PREFIX . "category_{$slug}_p{$page}" . ($sub ? "_sub_{$sub}" : '');
+        $filterKey = md5(json_encode($filters));
+        $key = self::PREFIX . "category_{$slug}_p{$page}" . ($sub ? "_sub_{$sub}" : '') . "_f{$filterKey}";
         return Cache::remember($key, self::TTL, $callback);
     }
 
@@ -48,9 +49,10 @@ class CacheService
         return Cache::remember(self::PREFIX . "cities_{$suffix}", self::TTL, $callback);
     }
 
-    public function rememberCityDetail(string $slug, int $page, callable $callback): mixed
+    public function rememberCityDetail(string $slug, int $page, array $filters, callable $callback): mixed
     {
-        return Cache::remember(self::PREFIX . "city_{$slug}_p{$page}", self::TTL, $callback);
+        $filterKey = md5(json_encode($filters));
+        return Cache::remember(self::PREFIX . "city_{$slug}_p{$page}_f{$filterKey}", self::TTL, $callback);
     }
 
     /* ===============================================

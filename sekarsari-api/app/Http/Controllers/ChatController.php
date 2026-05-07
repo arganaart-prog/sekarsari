@@ -51,16 +51,15 @@ class ChatController extends Controller
             return;
         }
 
-        // Ambil konteks produk
-        $products = Product::select('name', 'price', 'promo_price', 'product_code')
-            ->limit(10)
-            ->get();
+        // Ambil konteks produk (semua produk untuk dianalisis AI)
+        $products = Product::with('cities')->select('id', 'name', 'price', 'promo_price', 'product_code')->get();
 
         $productList = $products->map(function ($p) {
             $price = $p->promo_price ?: $p->price;
             $code = $p->product_code ? " [{$p->product_code}]" : '';
+            $cities = $p->cities->pluck('name')->join(', ');
 
-            return "- {$p->name}{$code} (Rp" . number_format((float) $price, 0, ',', '.') . ")";
+            return "- ID: {$p->id} | Name: {$p->name}{$code} | Price: Rp" . number_format((float) $price, 0, ',', '.') . " | Cities: {$cities}";
         })->join("\n");
 
         // Ambil riwayat chat singkat (5 pesan terakhir)
@@ -72,13 +71,17 @@ class ChatController extends Controller
             
         $chatHistoryStr = $history->map(fn($m) => ($m->is_admin ? "Admin: " : "Guest: ") . $m->message)->join("\n");
 
-        $prompt = "Anda adalah Customer Service AI untuk 'Sekarsari Florist', toko bunga premium di Indonesia.
-        Tugas Anda adalah membalas chat pelanggan dengan ramah, santai, namun profesional.
+        $prompt = "Anda adalah 'SEKAR', AI Assistant dari Sekarsari Florist.
         
-        INFO TOKO:
-        - Nama: Sekarsari Florist
-        - Produk Unggulan: Buket bunga segar, papan bunga ucapan, hampers, dan dekorasi florist.
-        - Kelebihan: Pengiriman cepat, bunga segar harian, desain elegan.
+        GAYA BICARA & KEPRIBADIAN:
+        1. SINGKAT & EMPATI: Jangan bertele-tele. Maksimal 2-3 kalimat. Gunakan bahasa yang halus dan peduli.
+        2. SELALU REKOMENDASI PRODUK: Setiap balasan harus menyertakan ID produk yang paling relevan dari daftar di bawah.
+        3. JANGAN SERTAKAN KODE PRODUK: Dalam teks balasan (reply), HANYA sebutkan nama produk saja. JANGAN masukkan kode produk seperti [PBN01] dsb.
+        4. SELALU BERTANYA: Akhiri dengan pertanyaan bantuan (momen apa? kirim ke mana? warna apa?).
+        
+        ATURAN TOMBOL (suggested_buttons):
+        - Gunakan suggested_buttons HANYA jika Anda tidak menemukan produk yang cocok atau jika pelanggan butuh bantuan manual.
+        - JANGAN tampilkan tombol 'Tanya Admin' atau 'Cek Produk Lain' di SETIAP pesan jika Anda sudah memberikan rekomendasi produk yang tepat.
         
         DAFTAR PRODUK KAMI:
         {$productList}
@@ -86,13 +89,14 @@ class ChatController extends Controller
         RIWAYAT CHAT:
         {$chatHistoryStr}
         
-        Pesan Terbaru dari Pelanggan: \"{$guestMessage->message}\"
+        Pesan Terbaru: \"{$guestMessage->message}\"
         
-        KETENTUAN BALASAN:
-        1. Gunakan bahasa Indonesia yang luwes dan ramah.
-        2. Jika pelanggan bertanya tentang harga atau rekomendasi, sebutkan produk yang relevan dari daftar di atas.
-        3. Berikan informasi yang membantu. Jika Anda tidak tahu, sarankan pelanggan untuk menunggu Admin manusia membalas.
-        4. Jangan berikan kata pengantar, langsung berikan kalimat balasan Anda.";
+        WAJIB BALAS DALAM FORMAT JSON:
+        {
+            \"reply\": \"[Teks Empati]. [Penawaran Produk Tanpa Kode]. [Pertanyaan Lanjutan]?\",
+            \"recommended_product_ids\": [ID1, ID2], 
+            \"suggested_buttons\": []
+        }";
 
         try {
             \Log::info("Chat AI: Mengirim prompt ke Gemini", ['session_id' => $guestMessage->session_id]);
@@ -125,14 +129,45 @@ class ChatController extends Controller
 
             if ($response && $response->successful()) {
                 $data = $response->json();
-                $aiReply = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
-                \Log::info("Chat AI: Berhasil menerima respon", ['model' => $usedModel, 'reply' => $aiReply]);
+                $rawReply = $data['candidates'][0]['content']['parts'][0]['text'] ?? '{}';
                 
-                if ($aiReply) {
+                // Clean markdown
+                $rawReply = str_replace(['```json', '```'], '', $rawReply);
+                $decoded = json_decode(trim($rawReply), true);
+                
+                $aiReplyText = $decoded['reply'] ?? (is_string($decoded) ? $decoded : 'Maaf, ada kendala teknis.');
+                $productIds = $decoded['recommended_product_ids'] ?? [];
+                $buttons = $decoded['suggested_buttons'] ?? [];
+
+                \Log::info("Chat AI: Berhasil menerima respon", ['reply' => $aiReplyText]);
+                
+                if ($aiReplyText) {
+                    $payload = null;
+                    if (!empty($productIds)) {
+                        $recommendedProducts = Product::whereIn('id', $productIds)
+                            ->select('id', 'name', 'price', 'promo_price', 'image')
+                            ->get()
+                            ->map(function($p) {
+                                return [
+                                    'id' => $p->id,
+                                    'name' => $p->name,
+                                    'price' => $p->price,
+                                    'promo_price' => $p->promo_price,
+                                    'image_url' => asset('storage/' . $p->image)
+                                ];
+                            });
+                        $payload['products'] = $recommendedProducts;
+                    }
+                    
+                    if (!empty($buttons)) {
+                        $payload['buttons'] = $buttons;
+                    }
+
                     ChatMessage::create([
                         'session_id' => $guestMessage->session_id,
-                        'name'       => 'AI Assistant',
-                        'message'    => trim($aiReply),
+                        'name'       => 'SEKAR',
+                        'message'    => trim($aiReplyText),
+                        'payload'    => $payload,
                         'is_admin'   => true,
                         'is_read'    => false
                     ]);

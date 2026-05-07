@@ -6,6 +6,7 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <style>
@@ -598,7 +599,12 @@
                                 @endif
 
                                 <!-- New Image Upload -->
-                                <label class="form-label fw-semibold fs-6">Upload Gambar Baru (Opsional)</label>
+                                <div class="d-flex justify-content-between align-items-end mb-2">
+                                    <label class="form-label fw-semibold fs-6 mb-0">Upload Gambar Baru (Opsional)</label>
+                                    <button type="button" id="btnScanAI" class="btn btn-sm btn-dark" style="display: none;">
+                                        <i class="fas fa-magic"></i> Generate Nama & Deskripsi
+                                    </button>
+                                </div>
                                 <div class="image-upload-container" id="uploadArea">
                                     <input type="file" class="d-none" name="image" accept="image/*" id="imageInput">
                                     <div class="upload-placeholder" id="uploadPlaceholder">
@@ -683,6 +689,31 @@
             </div>
         </div>
     </div>
+</div>
+
+<!-- Modal Pilihan AI -->
+<div class="modal fade" id="aiOptionsModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Pilih Nama Produk (AI)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-3">AI telah menganalisis gambar Anda. Pilih salah satu nama yang paling cocok:</p>
+        <div id="aiNamesList" class="d-flex flex-column gap-2 mb-4">
+            <!-- buttons injected here -->
+        </div>
+        
+        <h6 class="fw-bold">Deskripsi yang dihasilkan:</h6>
+        <textarea id="aiDescPreview" class="form-control" rows="4" readonly></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-primary" id="btnApplyAI">Gunakan Pilihan</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -823,6 +854,7 @@ document.addEventListener('DOMContentLoaded', function() {
             imagePreview.src = e.target.result;
             imagePreview.classList.add('loaded');
             uploadPlaceholder.style.display = 'none';
+            document.getElementById('btnScanAI').style.display = 'block';
             
             // Add success animation
             uploadArea.style.animation = 'pulse 0.6s ease';
@@ -832,6 +864,90 @@ document.addEventListener('DOMContentLoaded', function() {
         };
         reader.readAsDataURL(file);
     }
+
+    // Handle AI Image Scan
+    const btnScanAI = document.getElementById('btnScanAI');
+    let aiGeneratedNames = [];
+    let aiGeneratedDesc = '';
+    let selectedAiName = '';
+
+    btnScanAI.addEventListener('click', async () => {
+        const imgSrc = imagePreview.src;
+        if (!imgSrc || !imgSrc.startsWith('data:image')) {
+            Swal.fire('Oops', 'Pilih gambar terlebih dahulu.', 'warning');
+            return;
+        }
+
+        const originalHtml = btnScanAI.innerHTML;
+        btnScanAI.disabled = true;
+        btnScanAI.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scanning...';
+
+        try {
+            const response = await fetch("{{ route('admin.products.generateFromImage') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ image: imgSrc })
+            });
+
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Server error');
+
+            aiGeneratedNames = data.names || [];
+            aiGeneratedDesc = data.description || '';
+            selectedAiName = aiGeneratedNames[0] || '';
+
+            // Populate Modal
+            const listContainer = document.getElementById('aiNamesList');
+            listContainer.innerHTML = '';
+            
+            aiGeneratedNames.forEach((name, i) => {
+                const btn = document.createElement('button');
+                btn.className = `btn ${i===0 ? 'btn-primary' : 'btn-outline-primary'} text-start`;
+                btn.innerHTML = `<i class="fas ${i===0 ? 'fa-check-circle' : 'fa-circle'} me-2"></i> ${name}`;
+                btn.onclick = () => {
+                    // Update selection
+                    selectedAiName = name;
+                    listContainer.querySelectorAll('.btn').forEach(b => {
+                        b.className = 'btn btn-outline-primary text-start';
+                        b.innerHTML = `<i class="fas fa-circle me-2"></i> ${b.innerText.trim()}`;
+                    });
+                    btn.className = 'btn btn-primary text-start';
+                    btn.innerHTML = `<i class="fas fa-check-circle me-2"></i> ${name}`;
+                };
+                listContainer.appendChild(btn);
+            });
+
+            document.getElementById('aiDescPreview').value = aiGeneratedDesc;
+
+            // Show Modal
+            const modal = new bootstrap.Modal(document.getElementById('aiOptionsModal'));
+            modal.show();
+
+        } catch (err) {
+            Swal.fire('Gagal', err.message, 'error');
+        } finally {
+            btnScanAI.disabled = false;
+            btnScanAI.innerHTML = originalHtml;
+        }
+    });
+
+    document.getElementById('btnApplyAI').addEventListener('click', () => {
+        if (selectedAiName) {
+            document.getElementById('productName').value = selectedAiName;
+            document.getElementById('nameCounter').textContent = selectedAiName.length;
+        }
+        if (aiGeneratedDesc) {
+            document.getElementById('productDescription').value = aiGeneratedDesc;
+            document.getElementById('descCounter').textContent = aiGeneratedDesc.length;
+        }
+        const modalEl = document.getElementById('aiOptionsModal');
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        modal.hide();
+        Swal.fire('Berhasil!', 'Nama dan deskripsi telah diterapkan.', 'success');
+    });
 
     // Form submission
     editProductForm.addEventListener('submit', function(e) {

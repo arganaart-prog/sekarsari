@@ -165,7 +165,7 @@ Route::middleware('auth')->group(function () {
     | ARTICLE CRUD
     |--------------------------------------------------------------------------
     */
-    /* ARTICLE CRUD */
+    Route::post('/admin/products/generate-from-image', [\App\Http\Controllers\AIController::class, 'generateFromImage'])->name('admin.products.generateFromImage');
     Route::post('/admin/articles/generate', [\App\Http\Controllers\AIController::class, 'generateArticle'])->name('admin.articles.generate');
     Route::get('/admin/articles', [\App\Http\Controllers\AdminArticleController::class, 'index'])->name('admin.articles.index');
     Route::get('/admin/articles/create', [\App\Http\Controllers\AdminArticleController::class, 'create'])->name('admin.articles.create');

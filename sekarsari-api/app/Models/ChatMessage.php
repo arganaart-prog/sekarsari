@@ -11,7 +11,14 @@ class ChatMessage extends Model
         'name',
         'phone',
         'message',
+        'payload',
         'is_admin',
         'is_read',
+    ];
+
+    protected $casts = [
+        'payload' => 'array',
+        'is_admin' => 'boolean',
+        'is_read' => 'boolean',
     ];
 }

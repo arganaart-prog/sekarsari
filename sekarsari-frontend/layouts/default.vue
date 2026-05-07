@@ -9,11 +9,14 @@
     <!-- GLOBAL FOOTER -->
     <Footer />
 
+    <!-- FLOATING CONTACT (WA & LIVE CHAT) -->
+    <ChatFloating />
   </div>
 </template>
 
 <script setup>
 import Footer from '~/components/Footer.vue'
+import ChatFloating from '~/components/ChatFloating.vue'
 </script>
 
 <style scoped>

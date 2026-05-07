@@ -33,12 +33,12 @@
             v-for="(t, idx) in loopTestimonials"
             :key="idx"
             class="min-w-[320px] md:min-w-[400px] bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 flex-shrink-0 border border-gray-100 animate-on-scroll"
-            :style="`animation-delay:${(idx % testimonials.length) * 100}ms`"
+            :style="`animation-delay:${(idx % (testimonials.length || 1)) * 100}ms`"
             @mouseenter="pauseAutoScroll"
             @mouseleave="resumeAutoScroll"
           >
             <div class="flex text-yellow-400 text-lg mb-4">
-              <span v-for="i in 5" :key="i">★</span>
+              <span v-for="i in (t.rating || 5)" :key="i">★</span>
             </div>
 
             <p class="text-gray-700 leading-relaxed mb-6 text-lg italic">
@@ -71,7 +71,7 @@
       <!-- DOTS -->
       <div class="flex justify-center gap-2 mt-8">
         <div
-          v-for="(t, index) in testimonials"
+          v-for="(t, index) in (testimonials || [])"
           :key="index"
           class="w-3 h-3 rounded-full bg-gray-300 transition-all duration-300"
           :class="{ 'bg-[#843C52] w-4': currentTestimonialIndex === index }"
@@ -84,48 +84,44 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 
-/* DATA TESTIMONI */
-const testimonials = [
-  {
-    name: 'Isti Nurul Shofyah',
-    job: 'Customer Malang',
-    time: 'a day ago',
-    text: 'Pelayanan 24 jam by WA fast respon dan sangat baik oleh admin Putri, pengiriman tepat waktu. Administrasi pemesanan juga baik'
-  },
-  {
-    name: 'Sabrina auliya sari',  
-    job: 'Customer tanggulangin sidoarjo',
-    time: '2 days ago',
-    text: 'Pelayanannya cepat banget! Bunganya fresh semua dan hasilnya lebih bagus dari foto. Worth it!'
-  },
-  {
-    name: 'Dewi Maharani',
-    job: 'Customer Lowokwaru',
-    time: '3 days ago',
-    text: 'Adminnya ramah, prosesnya mudah, harga bersaing. Pesanan dikirim tepat waktu!'
-  },
-  {
-    name: 'Rizky Pratama',
-    job: 'Customer Dinoyo',
-    time: 'a week ago',
-    text: 'Kualitas bunganya juara! Tahan lama dan rangkaiannya rapi. Akan repeat order.'
-  },
-  {
-    name: 'Nadya Salsabila',
-    job: 'Customer Kepanjen',
-    time: 'a week ago',
-    text: 'Hasilnya elegan banget! Cocok untuk acara penting kantor. Sangat direkomendasikan.'
-  },
-  {
-    name: 'Farhan Yusuf',
-    job: 'Customer Tlogomas',
-    time: '2 weeks ago',
-    text: 'Bunga papan duka cita dikerjakan cepat sekali. Hasilnya jauh lebih mewah dari toko lain.'
+/* DATA FETCHING */
+const config = useRuntimeConfig()
+const { data: apiTestimonials } = await useFetch(`${config.public.apiBase}/testimonials`)
+
+const testimonials = computed(() => {
+  if (apiTestimonials.value && apiTestimonials.value.length > 0) {
+    return apiTestimonials.value.map(t => ({
+      name: t.name,
+      job: t.product_name || 'Pelanggan Sekarsari',
+      time: new Date(t.created_at).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }),
+      text: t.text,
+      rating: t.rating
+    }))
   }
-]
+  // Fallback data if API is empty
+  return [
+    {
+      name: 'Isti Nurul Shofyah',
+      job: 'Customer Malang',
+      time: 'Jan 2026',
+      text: 'Pelayanan 24 jam by WA fast respon dan sangat baik oleh admin Putri, pengiriman tepat waktu.',
+      rating: 5
+    },
+    {
+      name: 'Sabrina auliya sari',
+      job: 'Customer Sidoarjo',
+      time: 'Feb 2026',
+      text: 'Pelayanannya cepat banget! Bunganya fresh semua dan hasilnya lebih bagus dari foto.',
+      rating: 5
+    }
+  ]
+})
 
 /* LOOPING UNTUK INFINITE SCROLL */
-const loopTestimonials = computed(() => [...testimonials, ...testimonials])
+const loopTestimonials = computed(() => {
+  const items = testimonials.value
+  return [...items, ...items]
+})
 
 /* TRACKING elemen */
 const testimonialTrack = ref(null)
@@ -139,17 +135,16 @@ const currentTestimonialIndex = ref(0)
 /* UPDATE DOT INDEX */
 const updateCurrentTestimonialIndex = () => {
   const track = testimonialTrack.value
-  if (!track) return
+  if (!track || !testimonials.value.length) return
 
-  const totalItems = track.children.length
   const halfWidth = track.scrollWidth / 2
-  const cardWidth = halfWidth / testimonials.length
+  const cardWidth = halfWidth / testimonials.value.length
 
   const normalizedScroll = track.scrollLeft % halfWidth
   const index = Math.round(normalizedScroll / cardWidth)
 
   currentTestimonialIndex.value =
-    ((index % testimonials.length) + testimonials.length) % testimonials.length
+    ((index % testimonials.value.length) + testimonials.value.length) % testimonials.value.length
 }
 
 /* AUTO SCROLL */
@@ -217,7 +212,7 @@ onUnmounted(() => {
 })
 </script>
 
-<style>
+<style scoped>
 /* TESTIMONIAL TRACK */
 .testimonial-track {
   scroll-behavior: smooth;
@@ -235,5 +230,11 @@ onUnmounted(() => {
 .animate-fade-in-up {
   opacity: 1 !important;
   transform: translateY(0) !important;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
 }
 </style>

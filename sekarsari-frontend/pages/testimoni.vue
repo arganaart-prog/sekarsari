@@ -36,7 +36,7 @@
               
               <!-- Product Image (if exists) -->
               <div v-if="testi.image" class="w-full h-56 overflow-hidden bg-gray-50 relative cursor-pointer" @click="openLightbox(testi.image)">
-                <img :src="testi.image" :alt="testi.product" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                <img :src="testi.image_url || testi.image" :alt="testi.product_name || testi.product" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent group-hover:bg-black/20 transition-colors duration-300"></div>
                 <!-- Zoom icon overlay -->
                 <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -46,6 +46,11 @@
                     </svg>
                   </div>
                 </div>
+              </div>
+
+              <div v-if="pending" class="p-20 text-center text-gray-400">
+                <i class="ri-loader-4-line animate-spin text-4xl"></i>
+                <p class="mt-2">Memuat ulasan...</p>
               </div>
 
               <div class="p-8 flex flex-col h-full relative">
@@ -74,7 +79,7 @@
                   <div>
                     <h4 class="font-bold text-gray-800" style="font-family: 'Playfair Display', serif;">{{ testi.name }}</h4>
                     <p class="text-xs text-[#B45A72] bg-pink-50/80 px-2 py-0.5 rounded-full inline-block mt-1 font-medium border border-pink-100">
-                      {{ testi.product }}
+                      {{ testi.product_name || testi.product }}
                     </p>
                   </div>
                 </div>
@@ -171,12 +176,18 @@ useHead({
   ]
 })
 
+// --- DATA FETCHING ---
+const config = useRuntimeConfig()
+const { data: apiTestimonials, pending, error } = await useFetch(`${config.public.apiBase}/testimonials`)
+
+const testimonials = computed(() => apiTestimonials.value || [])
+
 // --- PAGINATION LOGIC ---
 const visibleCount = ref(6) // Tampilkan 6 ulasan pertama
 const isLoading = ref(false)
 
 const displayedTestimonials = computed(() => {
-  return testimonials.slice(0, visibleCount.value)
+  return testimonials.value.slice(0, visibleCount.value)
 })
 
 const loadMore = () => {
@@ -188,39 +199,6 @@ const loadMore = () => {
   }, 600)
 }
 
-// --- DUMMY DATA (30 TESTIMONIALS) ---
-const testimonials = [
-  { name: "Amanda Pratiwi", product: "Premium Hand Bouquet", image: "/images/about-story.png", text: "Sumpah bagus banget! Adminnya super ramah dan sabar melayani request aku yang lumayan bawel soal warna. Bunganya fresh dan tahan lama banget di ruangan. Definitely will order again!" },
-  { name: "Budi Santoso", product: "Papan Bunga Grand Opening", text: "Papan bunganya elegan dan beda dari yang lain, nggak norak sama sekali. Kirimnya juga on time padahal saya pesannya lumayan mepet. Klien saya sangat senang menerima karangan bunga ini." },
-  { name: "Cintya Laurent", product: "Bridal Bouquet", text: "Terima kasih Sekarsari sudah membuatkan bridal bouquet impianku. Benar-benar sesuai dengan referensi yang aku kasih, bahkan jauh lebih cantik aslinya! Packaging pengirimannya juga aman banget." },
-  { name: "Dimas Anggara", product: "Anniversary Box", text: "Istri saya nangis terharu pas nerima flower box-nya. Bunganya wangi, rapi, dan desain kotaknya premium banget. Pengirimannya juga tepat waktu. Layanan bintang lima pokoknya!" },
-  { name: "Erika Wijaya", product: "Standing Flower", text: "Pesanan standing flower untuk acara duka cita dikerjakan dengan sangat cepat dan profesional. Rangkaiannya memberikan kesan yang sangat mendalam dan terhormat. Terima kasih atas pelayanannya." },
-  { name: "Farhan Hakim", product: "Custom Rose Bouquet", text: "Pengalaman pertama pesan bunga via WA dan hasilnya sangat memuaskan. Admin komunikatif, difotokan dulu sebelum dikirim, dan kurirnya sopan. Very recommended florist in Malang!" },
-  { name: "Gita Savitri", product: "Korean Style Bouquet", text: "Suka banget sama gaya wrapping ala Korea-nya, rapi dan kekinian. Warna bunganya pastel persis seperti yang aku mau. Harga dan kualitas benar-benar sepadan." },
-  { name: "Hendra Lesmana", product: "Vase Arrangement", text: "Bunga meja untuk acara meeting kantor dirangkai dengan sangat apik. Suasana ruangan langsung berubah segar. Bunganya tahan sampai 4 hari tanpa layu. Rekan bisnis pun memujinya." },
-  { name: "Indah Permatasari", product: "Graduation Bouquet", text: "Buket wisudanya cantik parah! Perpaduan warna pink dan putihnya pas banget sama kebaya aku. Sempat khawatir layu di jalan, tapi ternyata fresh banget pas sampai." },
-  { name: "Joko Anwar", product: "Bunga Papan Wedding", text: "Respon cepat, desain papan bunganya kekinian dan nggak kaku. Warnanya cerah dan tulisannya rapi banget. Mantap Sekarsari Florist!" },
-  { name: "Kirana Larasati", product: "Money Bouquet", text: "Pesan buket uang buat kado ultah mama, rapiii banget gulungan uangnya dan nggak merusak uangnya sama sekali. Mama seneng banget!" },
-  { name: "Lucky Hakim", product: "Fruit & Flower Parcel", text: "Parcel buah dan bunganya seger banget. Packagingnya juga mewah, cocok banget buat dikirim ke mertua pas lebaran kemarin." },
-  { name: "Maudy Ayunda", product: "Premium Peony Box", text: "Peony-nya bener-bener cantik dan wangi. Kotaknya elegan banget. Sangat puas dengan kualitas bunga impor di Sekarsari." },
-  { name: "Nadia Vega", product: "Snack Bouquet", text: "Pesan buat adek yang baru sidang skripsi. Snacknya lengkap sesuai request dan dekorasi bunganya bikin buketnya kelihatan mahal." },
-  { name: "Oscar Lawalata", product: "Steekwerk Duka Cita", text: "Pelayanan sangat empati dan cepat. Bunga papan duka citanya dirangkai rapi dengan nuansa putih yang sangat damai." },
-  { name: "Putri Marino", product: "Engagement Bouquet", text: "Terima kasih sudah melengkapi momen lamaran kami dengan buket bunga yang super cantik. Tone warnanya perfect!" },
-  { name: "Rizky Nazar", product: "Valentine Special Bouquet", text: "Pesan buat pacar pas Valentine, beneran dikirim on time padahal pasti lagi full order. Pacarku suka banget sama mawar merahnya yang gede-gede." },
-  { name: "Siska Kohl", product: "Giant Rose Bouquet", text: "Buketnya super gede dan wow banget! Bener-bener bikin kejutan yang nggak terlupakan. The best florist in town!" },
-  { name: "Tora Sudiro", product: "Table Flower VIP", text: "Rangkaian bunga mejanya awet banget dan desainnya maskulin, cocok buat ditaruh di meja direktur." },
-  { name: "Ussy Sulistiawaty", product: "Baby Shower Box", text: "Lucu banget flower box-nya buat acara baby shower temenku. Nuansa biru mudanya gemes pol!" },
-  { name: "Vino G Bastian", product: "Congratulation Board", text: "Pesan bunga papan buat opening resto temen. Desainnya stand out banget dibanding karangan bunga yang lain. Thanks Sekarsari." },
-  { name: "Wulan Guritno", product: "Orchid Arrangement", text: "Rangkaian anggrek bulannya cantik dan anggun sekali. Potnya juga elegan. Sangat pas untuk ditaruh di ruang tamu." },
-  { name: "Xena Livi", product: "Mini Bouquet", text: "Meskipun pesen yang mini buat kasih apresiasi ke tim kerja, tapi tetep dirangkai niat dan cantik banget. Wrapnya premium." },
-  { name: "Yura Yunita", product: "Rustic Dried Flower", text: "Buket bunga keringnya estetik banget. Bisa disimpen lama buat pajangan kamar. Suka banget sama konsep rustic-nya." },
-  { name: "Zayn Malik", product: "Red Roses 100 Stems", text: "Kualitas mawarnya juara. Tangkainya kokoh, kelopaknya tebal dan wangi banget. Nggak nyesel pesan di sini." },
-  { name: "Ayu Ting Ting", product: "Flower Bloom Box", text: "Box bunganya kokoh dan desainnya eksklusif. Bunga di dalamnya padat dan warnanya nge-blend dengan cantik." },
-  { name: "Boy William", product: "Car Trunk Surprise", text: "Tim Sekarsari sukses bikin surprise dekorasi bunga di bagasi mobil buat anniversary. Rapi, cepat, dan hasilnya spektakuler." },
-  { name: "Chelsea Islan", product: "Tulip Bouquet", text: "Tulip impornya fresh banget, warnanya sesuai dengan ekspektasi. Packaging plastiknya juga bikin bunga aman sampai tujuan." },
-  { name: "Deddy Corbuzier", product: "Grand Opening Standing Flower", text: "Standing flower-nya megah dan kokoh. Nggak gampang goyah kena angin. Bunga yang dipakai juga banyak dan segar." },
-  { name: "Enzy Storia", product: "Bridesmaid Corsage", text: "Korsase buat bridesmaid-nya simpel tapi elegan. Detail pitanya cantik banget. Pokoknya puas langganan di Sekarsari Florist." }
-]
 </script>
 
 <style scoped>

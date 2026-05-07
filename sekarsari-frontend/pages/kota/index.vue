@@ -1,13 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
 
-const route = useRoute()
 const search = ref('')
 
-const popularOnly = computed(() => route.query.filter === 'popular')
-const endpoint = computed(() => `/cities${popularOnly.value ? '?popular=1' : ''}`)
-
-const { data, pending, error } = await useApi(endpoint)
+const { data, pending, error } = await useApi('/cities')
 
 const cities = computed(() => data.value?.cities || [])
 
@@ -54,22 +50,10 @@ const filteredCities = computed(() => {
       </div> 
 
       <div class="city-showcase__actions">
-        <NuxtLink
-          :to="{ path: '/kota', query: { filter: 'popular' } }"
-          class="city-filter-btn"
-          :class="{ 'city-filter-btn--active': popularOnly }"
-        >
-          <i class="ri-star-fill"></i>
-          Populer
-        </NuxtLink>
-        <NuxtLink
-          to="/kota"
-          class="city-filter-btn"
-          :class="{ 'city-filter-btn--active': !popularOnly }"
-        >
-          <i class="ri-map-pin-line"></i>
-          Semua Kota
-        </NuxtLink>
+        <div class="city-filter-btn city-filter-btn--active">
+          <i class="ri-map-pin-2-line"></i>
+          Semua Kota Pengiriman
+        </div>
       </div>
 
       <div v-if="pending" class="city-showcase__empty">

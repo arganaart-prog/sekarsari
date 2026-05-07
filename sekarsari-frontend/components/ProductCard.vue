@@ -129,7 +129,7 @@ const getWhatsAppLink = (product) => {
   display: block;
   position: relative;
   width: 100%;
-  aspect-ratio: 5 / 4;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   background: #f5f5f5;
 }

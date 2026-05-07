@@ -23,8 +23,8 @@
           </h1>
           <div class="flex flex-wrap items-center justify-center gap-6 text-gray-500 font-light text-sm">
             <span class="flex items-center gap-2"><i class="ri-user-smile-line text-[#B45A72] text-lg"></i> Ditulis oleh: <strong class="font-semibold">{{ article.author }}</strong></span>
-            <span class="flex items-center gap-2"><i class="ri-calendar-event-line text-[#B45A72] text-lg"></i> {{ article.date }}</span>
-            <span class="flex items-center gap-2"><i class="ri-time-line text-[#B45A72] text-lg"></i> {{ article.readTime }}</span>
+            <span class="flex items-center gap-2"><i class="ri-calendar-event-line text-[#B45A72] text-lg"></i> {{ article.date || new Date(article.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) }}</span>
+            <span class="flex items-center gap-2"><i class="ri-time-line text-[#B45A72] text-lg"></i> {{ article.read_time || article.readTime }}</span>
           </div>
         </div>
       </section>
@@ -32,16 +32,22 @@
       <!-- HERO IMAGE -->
       <section class="container mx-auto px-6 max-w-5xl mb-16">
         <div class="w-full h-[400px] md:h-[550px] rounded-[2.5rem] overflow-hidden shadow-2xl relative">
-          <img :src="article.image" :alt="article.title" class="w-full h-full object-cover" />
+          <img :src="article.image_url || article.image" :alt="article.title" class="w-full h-full object-cover" loading="lazy" />
           <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
         </div>
       </section>
 
-      <!-- ARTICLE CONTENT (WYSIWYG Area) -->
-      <section class="container mx-auto px-6 max-w-3xl pb-24">
+      <!-- ARTICLE CONTENT -->
+      <section class="container mx-auto px-6 max-w-[700px] mb-20">
+        <div 
+          v-if="article"
+          class="prose prose-pink max-w-none article-content"
+          v-html="article.content"
+        ></div>
         
-        <!-- CMS Content Renders Here -->
-        <div class="cms-content text-gray-600 font-light leading-relaxed" v-html="article.content"></div>
+        <div v-else-if="pending" class="py-20 text-center text-gray-400">
+          Memuat artikel...
+        </div>
 
         <!-- SHARE & BACK SECTION -->
         <div class="mt-20 pt-8 border-t border-pink-100 flex flex-col md:flex-row items-center justify-between gap-6">
@@ -62,6 +68,40 @@
             <i class="ri-arrow-left-line"></i> Kembali ke Blog
           </NuxtLink>
         </div>
+
+        <!-- RELATED ARTICLES SECTION -->
+        <div v-if="relatedArticles.length > 0" class="mt-24">
+          <div class="flex items-center gap-4 mb-10">
+            <div class="h-px bg-pink-100 flex-1"></div>
+            <h3 class="text-2xl font-playfair font-bold text-gray-800 whitespace-nowrap">Anda Mungkin Juga Suka</h3>
+            <div class="h-px bg-pink-100 flex-1"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <NuxtLink 
+              v-for="rel in relatedArticles" 
+              :key="rel.id" 
+              :to="`/blog/${rel.slug}`"
+              class="group block bg-white rounded-2xl overflow-hidden border border-pink-50 hover:shadow-xl transition-all duration-300"
+            >
+              <div class="h-40 overflow-hidden relative">
+                <img :src="rel.image_url || rel.image" :alt="rel.title" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                <div class="absolute top-3 left-3 bg-white/90 px-3 py-1 rounded-full text-[10px] font-bold text-[#B45A72] uppercase">
+                  {{ rel.category }}
+                </div>
+              </div>
+              <div class="p-5">
+                <h4 class="font-bold text-gray-800 group-hover:text-[#B45A72] transition-colors line-clamp-2 leading-snug mb-3">
+                  {{ rel.title }}
+                </h4>
+                <div class="flex items-center justify-between text-[10px] text-gray-400">
+                  <span>{{ rel.date || new Date(rel.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) }}</span>
+                  <span class="text-[#B45A72] font-bold">Baca Selengkapnya →</span>
+                </div>
+              </div>
+            </NuxtLink>
+          </div>
+        </div>
       </section>
     </template>
 
@@ -75,100 +115,80 @@ import Header from '~/components/Header.vue'
 const route = useRoute()
 const slug = route.params.slug
 
-// --- DUMMY DATA UNTUK PREVIEW CMS ---
-// Nantinya data ini ditarik dari API Laravel: const { data: article } = await useFetch(`/api/blogs/${slug}`)
-const db = [
-  {
-    slug: "5-jenis-bunga-terbaik-hadiah-anniversary",
-    title: "5 Jenis Bunga Terbaik untuk Hadiah Anniversary",
-    category: "Inspirasi",
-    date: "12 Mei 2026",
-    readTime: "3 Min Read",
-    author: "Tim Sekarsari",
-    image: "/images/about-story.png",
-    content: `
-      <p>Merayakan hari jadi atau <em>anniversary</em> adalah momen istimewa yang membutuhkan hadiah yang sama istimewanya. Meskipun mawar merah selalu menjadi pilihan klasik yang aman dan tidak pernah salah, memberikan jenis bunga lain dapat menunjukkan bahwa Anda benar-benar memikirkan hadiah tersebut secara personal dan mendalam.</p>
-      
-      <h2>1. Bunga Peony (Simbol Kebahagiaan Pernikahan)</h2>
-      <p>Peony adalah bunga mewah dengan kelopak yang lebat dan aroma yang sangat harum. Bunga ini dipercaya secara universal melambangkan pernikahan yang bahagia, kemakmuran, dan nasib baik. Jika anniversary Anda jatuh pada musim semi atau awal musim panas di mana peony bermekaran, bunga impor ini adalah pilihan kado yang sangat premium.</p>
-      
-      <h2>2. Bunga Calla Lily (Keanggunan & Pengabdian)</h2>
-      <p>Bunga Lily, terutama jenis Calla Lily, memancarkan aura keanggunan yang luar biasa. Bunga ini sangat cocok untuk merayakan hubungan yang telah berjalan bertahun-tahun lamanya. Bentuknya yang kokoh dan elegan mencerminkan komitmen dan pengabdian yang tulus tanpa henti.</p>
+// --- DATA FETCHING ---
+const config = useRuntimeConfig()
+const { data: response, pending, error } = await useFetch(`${config.public.apiBase}/articles/${slug}`)
 
-      <blockquote><p>"Bunga bukan sekadar hadiah fisik, melainkan sebuah medium puitis untuk menyampaikan kata-kata yang terlalu sulit diucapkan oleh bibir."</p></blockquote>
-      
-      <h2>3. Bunga Tulip Merah (Deklarasi Cinta Sejati)</h2>
-      <p>Jika Anda ingin memberikan sesuatu yang semarak seperti mawar merah namun dengan sentuhan yang lebih langka dan *chic*, tulip merah adalah jawabannya. Dalam bahasa bunga, tulip merah merupakan deklarasi cinta sejati. Bentuk kelopaknya yang rapi melambangkan cinta yang telah matang dan saling memahami.</p>
-
-      <h2>Percayakan Pada Ahlinya</h2>
-      <p>Memilih bunga yang tepat memang membutuhkan pertimbangan. Jika Anda masih ragu, jangan sungkan untuk berkonsultasi dengan *florist* ahli di Sekarsari. Kami siap merangkai cerita cinta Anda ke dalam sebuah mahakarya buket yang tak terlupakan.</p>
-      <p><strong>Ingin memesan sekarang?</strong> Hubungi admin kami melalui WhatsApp dan dapatkan rekomendasi desain terbaik untuk pasangan Anda!</p>
-    `
-  }
-]
-
-// Fallback ke data pertama jika slug tidak persis sama untuk kebutuhan demo
-const article = db.find(a => a.slug === slug) || db[0]
+const article = computed(() => response.value?.article)
+const relatedArticles = computed(() => response.value?.related || [])
 
 useHead({
-  title: article ? `${article.title} | Sekarsari Blog` : 'Artikel Tidak Ditemukan',
+  title: article.value ? `${article.value.title} | Sekarsari Blog` : 'Artikel Tidak Ditemukan',
   meta: [
-    { name: 'description', content: article ? 'Membaca artikel menarik dari Sekarsari Florist Malang.' : 'Blog Sekarsari Florist' }
+    { name: 'description', content: article.value ? article.value.title : 'Blog Sekarsari Florist' }
   ]
 })
 </script>
+<style scoped>
+.article-content {
+  font-family: 'Inter', 'Lato', 'Open Sans', sans-serif;
+  color: #444; 
+  line-height: 1.7;
+  font-size: 1.1rem;
+}
 
-<style>
-/* CSS khusus untuk me-render tag HTML yang dikirim oleh WYSIWYG Editor dari CMS */
-.cms-content h2 {
+:deep(.article-content h1), 
+:deep(.article-content h2), 
+:deep(.article-content h3),
+:deep(.article-content h4) {
   font-family: 'Playfair Display', serif;
-  font-size: 2rem;
-  font-weight: 700;
   color: #2d2d2d;
-  margin-top: 3rem;
+  font-weight: 700;
+  margin-top: 2.5rem;
   margin-bottom: 1.25rem;
   line-height: 1.3;
 }
 
-.cms-content p {
+:deep(.article-content h2) { font-size: 1.75rem; }
+:deep(.article-content h3) { font-size: 1.5rem; }
+
+:deep(.article-content p) {
   margin-bottom: 1.5rem;
-  font-size: 1.125rem;
 }
 
-.cms-content strong {
-  font-weight: 600;
-  color: #2d2d2d;
+:deep(.article-content img) {
+  max-width: 100%;
+  height: auto;
+  border-radius: 1rem;
+  margin: 3rem auto;
+  display: block;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
 }
 
-.cms-content em {
-  font-style: italic;
-  color: #c16682;
-}
-
-.cms-content blockquote {
+:deep(.article-content blockquote) {
   border-left: 4px solid #B45A72;
-  margin: 2.5rem 0;
+  padding-left: 1.5rem;
   font-style: italic;
-  font-size: 1.35rem;
-  color: #555;
-  background: #fff0f5;
-  padding: 2rem;
-  border-radius: 0 1.5rem 1.5rem 0;
-  line-height: 1.6;
+  color: #4b5563;
+  margin: 2rem 0;
+  background: #fffafa;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+  border-radius: 0 1rem 1rem 0;
 }
 
-.cms-content blockquote p {
+:deep(.article-content blockquote p) {
   margin-bottom: 0;
 }
 
-.cms-content ul {
-  list-style-type: disc;
-  padding-left: 1.5rem;
+:deep(.article-content ul), 
+:deep(.article-content ol) {
   margin-bottom: 1.5rem;
+  padding-left: 1.25rem;
 }
 
-.cms-content li {
-  margin-bottom: 0.5rem;
-  font-size: 1.125rem;
+:deep(.article-content li) {
+  margin-bottom: 0.75rem;
 }
 </style>
+

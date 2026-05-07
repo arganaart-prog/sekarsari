@@ -51,7 +51,9 @@ class ProductService
                          ->get();
         }
 
-        return $query->orderBy('created_at', 'desc')->paginate(20);
+        $this->applyProductFilters($query, $filters);
+
+        return $query->paginate(20);
     }
 
     /* ===============================================
@@ -135,9 +137,11 @@ class ProductService
      * CATEGORY PAGE
      * =============================================== */
 
-    public function getCategoryPage(string $slug, int $page = 1, ?string $sub = null)
+    public function getCategoryPage(string $slug, int $page = 1, ?string $sub = null, array $filters = [])
     {
-        return $this->cacheService->rememberCategory($slug, $page, $sub, function () use ($slug, $sub) {
+        $filters = $this->normalizeCatalogFilters($filters);
+
+        return $this->cacheService->rememberCategory($slug, $page, $sub, $filters, function () use ($slug, $sub, $filters) {
 
             $category = Category::where('slug', $slug)->first();
 
@@ -160,6 +164,8 @@ class ProductService
                 }
             }
 
+            $this->applyProductFilters($query, $filters);
+
             return [
                 'found'          => true,
                 'type'           => $hasSubs ? 'subcategorized' : 'regular',
@@ -170,7 +176,8 @@ class ProductService
                 'subcategories'  => $hasSubs
                     ? $category->subcategories->map(fn($s) => ['slug' => $s->slug, 'name' => $s->name])
                     : [],
-                'products'       => $query->orderBy('created_at', 'desc')->paginate(20),
+                'filters'        => $filters,
+                'products'       => $query->paginate(20),
             ];
         });
     }
@@ -219,9 +226,11 @@ class ProductService
         });
     }
 
-    public function getCityPage(string $slug, int $page = 1)
+    public function getCityPage(string $slug, int $page = 1, array $filters = [])
     {
-        return $this->cacheService->rememberCityDetail($slug, $page, function () use ($slug) {
+        $filters = $this->normalizeCatalogFilters($filters);
+
+        return $this->cacheService->rememberCityDetail($slug, $page, $filters, function () use ($slug, $filters) {
             $city = City::where('slug', $slug)
                 ->where('is_active', true)
                 ->withCount('products')
@@ -234,16 +243,46 @@ class ProductService
             $products = Product::with(['category', 'subcategory', 'cities'])
                 ->whereHas('cities', function ($query) use ($city) {
                     $query->where('cities.id', $city->id);
-                })
-                ->orderBy('created_at', 'desc')
-                ->paginate(20);
+                });
+
+            $this->applyProductFilters($products, $filters);
 
             return [
                 'found' => true,
                 'city' => $city,
-                'products' => $products,
+                'filters' => $filters,
+                'products' => $products->paginate(20),
             ];
         });
+    }
+
+    private function normalizeCatalogFilters(array $filters): array
+    {
+        $sort = $filters['sort'] ?? 'latest';
+        $allowedSorts = ['latest', 'price_asc', 'price_desc', 'name_asc'];
+
+        return [
+            'search' => trim((string) ($filters['search'] ?? '')),
+            'sort' => in_array($sort, $allowedSorts, true) ? $sort : 'latest',
+        ];
+    }
+
+    private function applyProductFilters($query, array $filters): void
+    {
+        if (!empty($filters['search'])) {
+            $search = $filters['search'];
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('product_code', 'LIKE', "%{$search}%");
+            });
+        }
+
+        match ($filters['sort'] ?? 'latest') {
+            'price_asc' => $query->orderByRaw('COALESCE(promo_price, price) ASC')->orderBy('id', 'desc'),
+            'price_desc' => $query->orderByRaw('COALESCE(promo_price, price) DESC')->orderBy('id', 'desc'),
+            'name_asc' => $query->orderBy('name')->orderBy('id', 'desc'),
+            default => $query->orderBy('created_at', 'desc')->orderBy('id', 'desc'),
+        };
     }
 
     /* ===============================================

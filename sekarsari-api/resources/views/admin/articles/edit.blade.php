@@ -135,6 +135,17 @@
                             <button type="button" id="btnModeHTML" class="btn btn-outline-secondary">HTML Mode</button>
                         </div>
                     </div>
+                    
+                    <div class="card bg-light p-3 mb-2 border-0 shadow-sm">
+                        <div id="aiChatHistory" class="mb-3" style="max-height: 200px; overflow-y: auto; display: none;">
+                            <!-- Chat items will be injected here -->
+                        </div>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white border-end-0 text-primary"><i class="fas fa-robot"></i></span>
+                            <input type="text" id="ai_instruction" class="form-control border-start-0" placeholder="Ketik instruksi AI Agent (Cth: Perbaiki grammar, tambahkan link produk...)">
+                            <button class="btn btn-dark" type="button" id="btnAgentAI">Jalankan AI Agent</button>
+                        </div>
+                    </div>
                     <div class="editor-wrapper">
                         <!-- CKEditor Container -->
                         <div id="visualEditor">
@@ -286,6 +297,85 @@
                 Swal.fire('Berhasil!', 'Konten artikel berhasil dibuat oleh AI.', 'success');
             } else {
                 Swal.fire('Gagal!', data.error || 'Terjadi kesalahan saat generate konten.', 'error');
+            }
+        } catch (error) {
+            console.error('Fetch error:', error);
+            Swal.fire('Error!', error.message, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    });
+
+    document.getElementById('btnAgentAI').addEventListener('click', async function() {
+        const instruction = document.getElementById('ai_instruction').value;
+        const title = document.getElementById('article_title').value || 'Artikel Tanpa Judul';
+        const currentContent = window.editor.getData();
+
+        if (!instruction && !currentContent) {
+            Swal.fire('Oops!', 'Tulis instruksi atau isi konten terlebih dahulu!', 'warning');
+            return;
+        }
+
+        const btn = this;
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Memproses...';
+
+        try {
+            const response = await fetch("/admin/articles/generate", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ 
+                    title: title,
+                    instruction: instruction,
+                    current_content: currentContent 
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => null);
+                throw new Error(errorData ? (errorData.error || errorData.message) : 'Server error: ' + response.status);
+            }
+
+            const data = await response.json();
+            
+            if (data.content) {
+                window.editor.setData(data.content);
+                
+                // Update chat history
+                const chatHistory = document.getElementById('aiChatHistory');
+                chatHistory.style.display = 'block';
+                
+                chatHistory.innerHTML += `
+                    <div class="mb-2 text-end">
+                        <div class="d-inline-block bg-primary text-white p-2 rounded-3 small">
+                            <strong>Anda:</strong> ${instruction}
+                        </div>
+                    </div>
+                    <div class="mb-2 text-start">
+                        <div class="d-inline-block bg-white text-dark p-2 border rounded-3 small">
+                            <strong>AI Agent:</strong> ${data.explanation || 'Berhasil memodifikasi artikel.'}
+                        </div>
+                    </div>
+                `;
+                chatHistory.scrollTop = chatHistory.scrollHeight;
+
+                document.getElementById('ai_instruction').value = ''; // clear input
+                Swal.fire({
+                    title: 'Selesai!', 
+                    text: data.explanation || 'Konten berhasil dimodifikasi oleh AI Agent.', 
+                    icon: 'success',
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000
+                });
+            } else {
+                Swal.fire('Gagal!', data.error || 'Terjadi kesalahan saat AI memproses.', 'error');
             }
         } catch (error) {
             console.error('Fetch error:', error);
