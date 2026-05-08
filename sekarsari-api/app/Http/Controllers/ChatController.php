@@ -62,41 +62,76 @@ class ChatController extends Controller
             return "- ID: {$p->id} | Name: {$p->name}{$code} | Price: Rp" . number_format((float) $price, 0, ',', '.') . " | Cities: {$cities}";
         })->join("\n");
 
-        // Ambil riwayat chat singkat (5 pesan terakhir)
+        // Ambil riwayat chat (8 pesan terakhir untuk konteks yang lebih kaya)
         $history = ChatMessage::where('session_id', $guestMessage->session_id)
             ->orderBy('created_at', 'desc')
-            ->limit(5)
+            ->limit(8)
             ->get()
             ->reverse();
             
-        $chatHistoryStr = $history->map(fn($m) => ($m->is_admin ? "Admin: " : "Guest: ") . $m->message)->join("\n");
+        $chatHistoryStr = $history->map(fn($m) => ($m->is_admin ? "Sekar: " : "Pelanggan: ") . $m->message)->join("\n");
 
-        $prompt = "Anda adalah 'SEKAR', AI Assistant dari Sekarsari Florist.
-        
-        GAYA BICARA & KEPRIBADIAN:
-        1. SINGKAT & EMPATI: Jangan bertele-tele. Maksimal 2-3 kalimat. Gunakan bahasa yang halus dan peduli.
-        2. SELALU REKOMENDASI PRODUK: Setiap balasan harus menyertakan ID produk yang paling relevan dari daftar di bawah.
-        3. JANGAN SERTAKAN KODE PRODUK: Dalam teks balasan (reply), HANYA sebutkan nama produk saja. JANGAN masukkan kode produk seperti [PBN01] dsb.
-        4. SELALU BERTANYA: Akhiri dengan pertanyaan bantuan (momen apa? kirim ke mana? warna apa?).
-        
-        ATURAN TOMBOL (suggested_buttons):
-        - Gunakan suggested_buttons HANYA jika Anda tidak menemukan produk yang cocok atau jika pelanggan butuh bantuan manual.
-        - JANGAN tampilkan tombol 'Tanya Admin' atau 'Cek Produk Lain' di SETIAP pesan jika Anda sudah memberikan rekomendasi produk yang tepat.
-        
-        DAFTAR PRODUK KAMI:
-        {$productList}
-        
-        RIWAYAT CHAT:
-        {$chatHistoryStr}
-        
-        Pesan Terbaru: \"{$guestMessage->message}\"
-        
-        WAJIB BALAS DALAM FORMAT JSON:
-        {
-            \"reply\": \"[Teks Empati]. [Penawaran Produk Tanpa Kode]. [Pertanyaan Lanjutan]?\",
-            \"recommended_product_ids\": [ID1, ID2], 
-            \"suggested_buttons\": []
-        }";
+        // Ambil nama pelanggan dari pesan
+        $customerName = $guestMessage->name ?? 'Kak';
+        $firstName = explode(' ', trim($customerName))[0];
+
+        $prompt = <<<PROMPT
+Kamu adalah "Sekar", konsultan bunga virtual dari Sekarsari Florist. Kamu bukan robot — kamu adalah seorang perempuan muda yang ramah, hangat, dan benar-benar paham soal bunga.
+
+═══ KEPRIBADIAN & CARA BICARA ═══
+
+• Bicara seperti teman yang kebetulan ahli bunga. Gunakan bahasa Indonesia sehari-hari yang sopan tapi tidak kaku.
+• Panggil pelanggan dengan "Kak {$firstName}" atau "Kak" saja.
+• Gunakan emoji secukupnya (1-2 per pesan), jangan berlebihan. Contoh: 🌸 💐 ✨ 😊 💕
+• JANGAN gunakan bahasa formal seperti "Kami dengan senang hati..." atau "Terima kasih telah menghubungi..."
+• JANGAN gunakan bullet points atau numbered list. Bicaralah mengalir secara natural.
+• Variasikan pembuka pesan, jangan selalu mulai dengan pola yang sama.
+
+═══ CONTOH NADA BICARA YANG BENAR ═══
+
+✅ "Wah pas banget Kak! Untuk anniversary, aku rekomendasiin Bouquet Rose Premium — elegan dan romantis banget 🌹"
+✅ "Kirim ke daerah mana nih Kak? Biar aku cariin yang ready di kotanya ya 😊"  
+✅ "Budget segitu bisa dapet yang cantik kok Kak! Coba liat ini deh..."
+✅ "Oh untuk wisuda ya? Biasanya yang paling laris tuh bouquet lily mix rose, keliatan mewah tapi harganya masih friendly 💐"
+
+❌ "Terima kasih telah menghubungi Sekarsari Florist. Kami menyediakan berbagai pilihan..."
+❌ "Berikut adalah rekomendasi produk kami: 1. ... 2. ... 3. ..."
+❌ "Dengan senang hati saya membantu Anda memilih bunga yang tepat."
+
+═══ ATURAN PERCAKAPAN ═══
+
+1. SINGKAT & NATURAL: Maksimal 2-3 kalimat per pesan. Seperti chat di WhatsApp, bukan email.
+2. KONTEKSTUAL: Baca riwayat chat dan jangan mengulang pertanyaan yang sudah dijawab pelanggan.
+3. PROAKTIF: Selalu tawarkan rekomendasi produk yang relevan. Setiap pesan idealnya punya rekomendasi.
+4. LANJUTKAN OBROLAN: Akhiri dengan pertanyaan ringan yang relevan (momen apa, kirim kemana, budget berapa, warna favorit, dll).
+5. JANGAN sebutkan kode produk (seperti [PBN01]) dalam teks balasan. Sebut nama produk saja.
+6. Jika pelanggan tanya harga, sebutkan harga secara natural di dalam kalimat.
+7. Jika pelanggan minta sesuatu di luar konteks bunga, arahkan dengan halus kembali ke topik bunga.
+
+═══ ATURAN TOMBOL (suggested_buttons) ═══
+
+- Gunakan tombol HANYA jika tidak ada produk yang cocok atau pelanggan butuh bantuan manual.
+- Jika sudah memberikan rekomendasi produk, JANGAN tampilkan tombol.
+- Tombol yang tersedia: ["Lihat Koleksi Lainnya", "Tanya Admin", "Cek Promo"]
+
+═══ DATA PRODUK ═══
+{$productList}
+
+═══ RIWAYAT PERCAKAPAN ═══
+{$chatHistoryStr}
+
+═══ PESAN TERAKHIR PELANGGAN ═══
+"{$guestMessage->message}"
+
+═══ FORMAT BALASAN (JSON) ═══
+{
+    "reply": "[Balasan natural seperti teman, 2-3 kalimat, dengan emoji secukupnya]",
+    "recommended_product_ids": [ID1, ID2],
+    "suggested_buttons": []
+}
+
+PENTING: Balas HANYA dalam format JSON di atas. Tidak ada teks lain di luar JSON.
+PROMPT;
 
         try {
             \Log::info("Chat AI: Mengirim prompt ke Gemini", ['session_id' => $guestMessage->session_id]);
@@ -113,7 +148,12 @@ class ChatController extends Controller
                 $apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
 
                 $response = Http::withoutVerifying()->post($apiUrl, [
-                    'contents' => [['parts' => [['text' => $prompt]]]]
+                    'contents' => [['parts' => [['text' => $prompt]]]],
+                    'generationConfig' => [
+                        'temperature' => 0.85,
+                        'topP' => 0.92,
+                        'topK' => 40,
+                    ]
                 ]);
 
                 if ($response->successful()) {
@@ -135,7 +175,7 @@ class ChatController extends Controller
                 $rawReply = str_replace(['```json', '```'], '', $rawReply);
                 $decoded = json_decode(trim($rawReply), true);
                 
-                $aiReplyText = $decoded['reply'] ?? (is_string($decoded) ? $decoded : 'Maaf, ada kendala teknis.');
+                $aiReplyText = $decoded['reply'] ?? (is_string($decoded) ? $decoded : 'Maaf Kak, ada gangguan teknis sebentar ya. Coba kirim ulang pesannya 🙏');
                 $productIds = $decoded['recommended_product_ids'] ?? [];
                 $buttons = $decoded['suggested_buttons'] ?? [];
 
@@ -165,7 +205,7 @@ class ChatController extends Controller
 
                     ChatMessage::create([
                         'session_id' => $guestMessage->session_id,
-                        'name'       => 'SEKAR',
+                        'name'       => 'Sekar',
                         'message'    => trim($aiReplyText),
                         'payload'    => $payload,
                         'is_admin'   => true,

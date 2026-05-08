@@ -29,7 +29,7 @@
       leave-active-class="transition duration-200 ease-in"
       leave-from-class="transform scale-100 opacity-100 translate-y-0"
       leave-to-class="transform scale-95 opacity-0 translate-y-10"
-      @after-enter="scrollToBottom"
+      @after-enter="scrollToBottom(true, 'auto')"
     >
       <div 
         v-if="isOpen" 
@@ -37,126 +37,160 @@
         class="fixed right-0 top-0 bottom-0 w-80 md:w-[400px] bg-white shadow-[-10px_0_40px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col pointer-events-auto z-[10001] transition-all duration-300 ease-in-out"
       >
         <!-- Header -->
-        <div 
-          class="bg-white border-b border-gray-100 p-5 flex items-center justify-between select-none"
-        >
+        <div class="chat-header bg-gradient-to-r from-[#B45A72] to-[#8a3d52] px-5 py-4 flex items-center justify-between select-none">
           <div class="flex items-center gap-3">
-            <button @click="isOpen = false" class="text-gray-400 hover:text-gray-600 transition-colors">
-              <i class="ri-arrow-left-line text-xl"></i>
+            <button @click="isOpen = false" class="text-white/70 hover:text-white transition-colors">
+              <i class="ri-arrow-left-line text-lg"></i>
             </button>
-            <div class="w-10 h-10 bg-pink-50 rounded-full flex items-center justify-center overflow-hidden border border-pink-100">
-               <img src="https://ui-avatars.com/api/?name=SEKAR&background=fdf2f8&color=B45A72" class="w-full h-full" />
+            <div class="relative">
+              <div class="w-10 h-10 rounded-full overflow-hidden ring-2 ring-white/30">
+                <img src="https://ui-avatars.com/api/?name=S&background=ffffff&color=B45A72&bold=true&font-size=0.45" class="w-full h-full" />
+              </div>
+              <div class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-[#B45A72] animate-pulse"></div>
             </div>
             <div>
-              <h3 class="font-bold text-sm text-gray-800 leading-tight">SEKAR</h3>
-              <p class="text-[9px] text-[#B45A72] font-semibold uppercase tracking-tighter">Sekarsari Assistant</p>
+              <h3 class="font-bold text-sm text-white leading-tight tracking-wide">Sekar</h3>
+              <p class="text-[10px] text-white/70 flex items-center gap-1"><span class="inline-block w-1.5 h-1.5 bg-emerald-400 rounded-full"></span> Online sekarang</p>
             </div>
           </div>
-          <button @click="isOpen = false" class="text-gray-400 hover:text-gray-600 transition-colors">
-            <i class="ri-close-line text-xl"></i>
+          <button @click="isOpen = false" class="w-8 h-8 flex items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white transition-all">
+            <i class="ri-close-line text-lg"></i>
           </button>
         </div>
 
         <!-- Area Pesan -->
-        <div ref="msgContainer" class="flex-1 overflow-y-auto p-5 space-y-6 bg-white scrollbar-thin">
-          <div v-if="!sessionStarted" class="text-center py-8">
-            <div class="w-20 h-20 bg-pink-100/50 rounded-full flex items-center justify-center mx-auto mb-6 text-[#B45A72] relative">
-              <i class="ri-chat-smile-3-line text-4xl"></i>
-              <div class="absolute -top-1 -right-1 bg-white p-1.5 rounded-full shadow-sm">🌸</div>
+        <div ref="msgContainer" class="flex-1 overflow-y-auto p-4 space-y-4 chat-bg scrollbar-thin">
+          <div v-if="!sessionStarted" class="flex flex-col items-center justify-center h-full py-6">
+            <div class="w-20 h-20 rounded-full bg-gradient-to-br from-pink-100 to-pink-50 flex items-center justify-center mx-auto mb-5 shadow-inner">
+              <span class="text-4xl">🌸</span>
             </div>
-            <h4 class="font-playfair font-bold text-gray-800 mb-2">Halo, ada yang bisa kami bantu?</h4>
-            <p class="text-[11px] text-gray-500 px-8 leading-relaxed mb-6">Silakan masukkan nama dan nomor telepon Anda untuk memulai konsultasi bunga dengan AI Florist kami.</p>
+            <h4 class="font-playfair font-bold text-gray-800 text-lg mb-1">Hai, selamat datang! 👋</h4>
+            <p class="text-[12px] text-gray-500 px-6 leading-relaxed mb-6 text-center">Aku Sekar, konsultan bunga virtual kamu. Yuk ngobrol soal bunga — mulai dari rekomendasi sampai pengiriman!</p>
             
-            <div class="px-4 space-y-3">
+            <div class="w-full px-4 space-y-3">
               <div class="relative">
-                <i class="ri-user-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                <input v-model="formData.name" type="text" placeholder="Nama Anda" class="w-full pl-10 pr-4 py-3 rounded-2xl border border-pink-100 focus:outline-none focus:ring-2 focus:ring-[#B45A72] text-xs bg-white shadow-sm" />
+                <i class="ri-user-smile-line absolute left-3.5 top-1/2 -translate-y-1/2 text-[#B45A72]/50"></i>
+                <input v-model="formData.name" type="text" placeholder="Siapa nama kamu?" class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#B45A72] focus:ring-1 focus:ring-[#B45A72]/20 text-[13px] bg-white transition-all" />
               </div>
               <div class="relative">
-                <i class="ri-phone-line absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                <input v-model="formData.phone" type="tel" placeholder="Nomor Telepon (WhatsApp)" class="w-full pl-10 pr-4 py-3 rounded-2xl border border-pink-100 focus:outline-none focus:ring-2 focus:ring-[#B45A72] text-xs bg-white shadow-sm" />
+                <i class="ri-whatsapp-line absolute left-3.5 top-1/2 -translate-y-1/2 text-[#25D366]/60"></i>
+                <input v-model="formData.phone" type="tel" placeholder="Nomor WhatsApp" class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#B45A72] focus:ring-1 focus:ring-[#B45A72]/20 text-[13px] bg-white transition-all" />
               </div>
-              <button @click="startSession" class="w-full bg-gradient-to-r from-pink-500 to-[#B45A72] text-white py-3.5 rounded-2xl text-xs font-bold shadow-lg shadow-pink-100 hover:scale-[1.02] transition-all pointer-events-auto">
-                Mulai Chat
+              <button @click="startSession" class="w-full bg-[#B45A72] text-white py-3 rounded-xl text-[13px] font-semibold hover:bg-[#9a4a62] transition-all active:scale-[0.98] pointer-events-auto flex items-center justify-center gap-2">
+                <i class="ri-chat-smile-2-line"></i> Mulai Ngobrol
               </button>
             </div>
+            <p class="text-[10px] text-gray-400 mt-4">Biasanya membalas dalam hitungan detik ⚡</p>
           </div>
 
           <template v-else>
-            <div v-for="msg in messages" :key="msg.id" :class="['flex w-full', msg.is_admin ? 'justify-start' : 'justify-end']">
-              <div class="max-w-[90%] flex flex-col" :class="msg.is_admin ? 'items-start' : 'items-end'">
-                <!-- Bubble Chat -->
-                <div :class="['p-4 rounded-2xl text-[14px] leading-relaxed shadow-sm max-w-full', msg.is_admin ? 'bg-[#f8f9fa] text-gray-700 rounded-tl-none' : 'bg-black text-white rounded-tr-none']">
-                  {{ msg.message }}
-                </div>
-
-                <!-- Product Carousel (Payload) -->
-                <div v-if="msg.is_admin && msg.payload?.products?.length" class="w-full mt-3 overflow-x-auto no-scrollbar pb-2">
-                  <div class="flex gap-4 px-1" style="min-width: max-content;">
-                    <div v-for="prod in msg.payload.products" :key="prod.id" class="w-64 bg-white rounded-2xl border border-pink-50 shadow-sm overflow-hidden flex flex-col transition-all hover:shadow-md">
-                      <img :src="prod.image_url" class="w-full h-64 object-cover" />
-                      <div class="p-4 flex flex-col flex-1">
-                        <h5 class="text-[12px] font-bold text-gray-800 line-clamp-2 mb-1 h-8">{{ prod.name }}</h5>
-                        <div class="flex flex-col mb-3">
-                          <span v-if="prod.promo_price" class="text-[10px] text-gray-400 line-through">Rp{{ prod.price.toLocaleString('id-ID') }}</span>
-                          <span class="text-[13px] font-bold text-[#B45A72]">Rp{{ (prod.promo_price || prod.price).toLocaleString('id-ID') }}</span>
-                        </div>
-                        <a :href="`/products/${prod.id}`" class="mt-auto block w-full bg-[#B45A72] text-white text-center py-2.5 rounded-xl text-[11px] font-bold hover:bg-[#8a3d52] transition-colors shadow-sm">
-                          <i class="ri-shopping-cart-2-line me-1"></i> Shop now
-                        </a>
+            <div v-for="(msg, idx) in messages" :key="msg.id" class="chat-msg-appear" :style="{animationDelay: idx > messages.length - 3 ? '0.1s' : '0s'}">
+              <div :class="['flex w-full', msg.is_admin ? 'justify-start' : 'justify-end']">
+                <div :class="['flex gap-2', msg.is_admin ? 'flex-row max-w-[90%]' : 'flex-row-reverse max-w-[80%]']">
+                  <!-- Admin Avatar -->
+                  <div v-if="msg.is_admin" class="w-7 h-7 rounded-full bg-gradient-to-br from-pink-100 to-pink-50 flex items-center justify-center flex-shrink-0 mt-auto mb-5 shadow-sm">
+                    <span class="text-sm">🌸</span>
+                  </div>
+                  <div class="flex flex-col" :class="msg.is_admin ? 'items-start' : 'items-end'">
+                    <!-- Bubble Pesan -->
+                    <div v-if="msg.is_admin" class="px-4 py-3 text-[13px] leading-relaxed max-w-full bg-white text-gray-700 rounded-2xl rounded-bl-md shadow-sm border border-gray-100">
+                      {{ msg.message }}
+                    </div>
+                    <div v-else class="px-4 py-3 text-[13px] leading-relaxed max-w-full bg-gradient-to-br from-[#B45A72] to-[#8a3d52] text-white rounded-2xl rounded-br-md shadow-md">
+                      <div>{{ msg.message }}</div>
+                      <div class="flex items-center justify-end gap-1 mt-1 -mb-0.5">
+                        <span class="text-[9px] text-white/60">{{ formatTime(msg.created_at) }}</span>
+                        <i class="ri-check-double-line text-[10px] text-white/50"></i>
                       </div>
+                    </div>
+
+                    <!-- Product Grid / Carousel -->
+                    <div v-if="msg.is_admin && msg.payload?.products?.length" class="w-full mt-2 relative">
+                      <div class="overflow-hidden rounded-xl">
+                        <div class="flex transition-transform duration-300 ease-out" :style="{transform: `translateX(-${(carouselIndex[msg.id] || 0) * 100}%)`}">
+                          <!-- Halaman produk (2 per halaman) -->
+                          <div v-for="(page, pageIdx) in productPages(msg.payload.products)" :key="pageIdx" class="w-full flex-shrink-0">
+                            <div class="grid gap-2" :class="page.length > 1 ? 'grid-cols-2' : 'grid-cols-1'">
+                              <div v-for="prod in page" :key="prod.id" class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+                                <img :src="prod.image_url" class="w-full h-32 object-cover" />
+                                <div class="p-2.5 flex flex-col flex-1">
+                                  <h5 class="text-[11px] font-semibold text-gray-800 line-clamp-2 mb-1 leading-tight">{{ prod.name }}</h5>
+                                  <span class="text-[12px] font-bold text-[#B45A72] mb-2">{{ formatPrice(prod.promo_price || prod.price) }}</span>
+                                  <a :href="`/products/${prod.id}`" class="mt-auto block w-full bg-[#B45A72] text-white text-center py-2 rounded-lg text-[10px] font-semibold hover:bg-[#9a4a62] transition-colors">
+                                    <i class="ri-shopping-bag-line me-1"></i> Shop now
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <!-- Tombol Navigasi (hanya jika > 2 produk) -->
+                      <div v-if="msg.payload.products.length > 2" class="flex items-center justify-center gap-3 mt-2">
+                        <button @click="slideCarousel(msg.id, -1, productPages(msg.payload.products).length)" :disabled="(carouselIndex[msg.id] || 0) === 0" :class="['w-7 h-7 rounded-full flex items-center justify-center transition-all text-sm', (carouselIndex[msg.id] || 0) === 0 ? 'bg-gray-100 text-gray-300 cursor-not-allowed' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 shadow-sm']">
+                          <i class="ri-arrow-left-s-line"></i>
+                        </button>
+                        <div class="flex gap-1.5">
+                          <span v-for="(_, pi) in productPages(msg.payload.products)" :key="pi" :class="['w-1.5 h-1.5 rounded-full transition-all', (carouselIndex[msg.id] || 0) === pi ? 'bg-[#B45A72] w-4' : 'bg-gray-300']" />
+                        </div>
+                        <button @click="slideCarousel(msg.id, 1, productPages(msg.payload.products).length)" :disabled="(carouselIndex[msg.id] || 0) >= productPages(msg.payload.products).length - 1" :class="['w-7 h-7 rounded-full flex items-center justify-center transition-all text-sm', (carouselIndex[msg.id] || 0) >= productPages(msg.payload.products).length - 1 ? 'bg-gray-100 text-gray-300 cursor-not-allowed' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 shadow-sm']">
+                          <i class="ri-arrow-right-s-line"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Suggested Buttons -->
+                    <div v-if="msg.is_admin && msg.payload?.buttons?.length" class="flex flex-wrap gap-2 mt-2">
+                      <button 
+                        v-for="btn in msg.payload.buttons" 
+                        :key="btn"
+                        @click="handleButtonClick(btn)"
+                        class="px-4 py-2 bg-white text-[#B45A72] border border-[#B45A72]/30 rounded-full text-[12px] font-medium hover:bg-[#B45A72] hover:text-white transition-all active:scale-95"
+                      >
+                        {{ btn }}
+                      </button>
+                    </div>
+
+                    <div v-if="msg.is_admin" class="text-[9px] mt-1 text-gray-400 px-1">
+                      {{ formatTime(msg.created_at) }}
                     </div>
                   </div>
                 </div>
-
-                <!-- Suggested Buttons (Payload) -->
-                <div v-if="msg.is_admin && msg.payload?.buttons?.length" class="flex flex-col gap-2 mt-3 w-full">
-                  <button 
-                    v-for="btn in msg.payload.buttons" 
-                    :key="btn"
-                    @click="handleButtonClick(btn)"
-                    class="w-full px-6 py-3 bg-black text-white rounded-xl text-[14px] font-bold hover:bg-gray-800 transition-all active:scale-95 text-center shadow-md"
-                  >
-                    {{ btn }}
-                  </button>
-                </div>
-
-                <div class="text-[9px] mt-1.5 text-gray-400 font-medium px-1 uppercase tracking-tighter">
-                  {{ msg.is_admin ? 'SEKAR Assistant' : 'Anda' }} • {{ formatTime(msg.created_at) }}
-                </div>
               </div>
             </div>
-            <!-- Indikator Mengetik -->
-            <div v-if="isTyping" class="flex justify-start">
-              <div class="bg-white border border-pink-50 p-3 rounded-2xl rounded-tl-none flex gap-1 items-center shadow-sm">
-                <span class="w-1.5 h-1.5 bg-pink-300 rounded-full animate-bounce"></span>
-                <span class="w-1.5 h-1.5 bg-pink-400 rounded-full animate-bounce [animation-delay:0.2s]"></span>
-                <span class="w-1.5 h-1.5 bg-pink-500 rounded-full animate-bounce [animation-delay:0.4s]"></span>
+            <!-- Typing Indicator -->
+            <div v-if="isTyping" class="flex items-end gap-2">
+              <div class="w-7 h-7 rounded-full bg-gradient-to-br from-pink-100 to-pink-50 flex items-center justify-center flex-shrink-0 shadow-sm">
+                <span class="text-sm">🌸</span>
+              </div>
+              <div class="bg-white border border-gray-100 px-4 py-3 rounded-2xl rounded-bl-md flex gap-1.5 items-center shadow-sm">
+                <span class="typing-dot"></span>
+                <span class="typing-dot" style="animation-delay:0.15s"></span>
+                <span class="typing-dot" style="animation-delay:0.3s"></span>
               </div>
             </div>
           </template>
         </div>
 
         <!-- Area Input -->
-        <div v-if="sessionStarted" class="p-5 border-t border-gray-100 bg-white">
-          <div class="flex items-center gap-3 bg-gray-50 p-2 rounded-2xl border border-gray-200 focus-within:border-gray-400 transition-colors">
-            <button class="text-gray-400 hover:text-gray-600 px-1">
-               <i class="ri-image-add-line text-xl"></i>
-            </button>
+        <div v-if="sessionStarted" class="px-4 py-3 border-t border-gray-100 bg-white">
+          <div class="flex items-center gap-2 bg-gray-50/80 p-1.5 rounded-2xl border border-gray-200 focus-within:border-[#B45A72]/40 focus-within:bg-white transition-all">
             <input 
               v-model="newMessage" 
               @keyup.enter="handleSend"
               type="text" 
-              placeholder="Type your message..." 
-              class="flex-1 px-2 py-2 bg-transparent border-none focus:ring-0 text-[14px] outline-none text-gray-700"
+              placeholder="Ketik pesan..." 
+              class="flex-1 px-3 py-2 bg-transparent border-none focus:ring-0 text-[13px] outline-none text-gray-700 placeholder-gray-400"
             />
-            <button @click="handleSend" class="text-gray-300 hover:text-gray-600 px-1 transition-colors">
-              <i class="ri-send-plane-2-fill text-2xl"></i>
+            <button 
+              @click="handleSend" 
+              :class="['w-9 h-9 rounded-xl flex items-center justify-center transition-all', newMessage.trim() ? 'bg-[#B45A72] text-white shadow-sm hover:bg-[#9a4a62] scale-100' : 'bg-transparent text-gray-300 scale-95']"
+              :disabled="!newMessage.trim()"
+            >
+              <i class="ri-send-plane-2-fill text-lg"></i>
             </button>
           </div>
-          <div class="text-center mt-4">
-             <span class="text-[10px] text-gray-400 font-medium">Powered by <strong class="text-gray-600">Sekarsari</strong></span>
-          </div>
+          <p class="text-center text-[9px] text-gray-400 mt-2">Didukung AI · Sekarsari Florist</p>
         </div>
       </div>
     </Transition>
@@ -188,6 +222,26 @@ const newMessage = ref('')
 const msgContainer = ref(null)
 const unreadCount = ref(0)
 const isTyping = ref(false)
+const carouselIndex = ref({})
+
+const slideCarousel = (msgId, direction, total) => {
+  const current = carouselIndex.value[msgId] || 0
+  const next = Math.max(0, Math.min(current + direction, total - 1))
+  carouselIndex.value = { ...carouselIndex.value, [msgId]: next }
+}
+
+const formatPrice = (price) => {
+  if (!price) return 'Rp 0'
+  return 'Rp ' + Number(price).toLocaleString('id-ID').replace(/,/g, '.')
+}
+
+const productPages = (products) => {
+  const pages = []
+  for (let i = 0; i < products.length; i += 2) {
+    pages.push(products.slice(i, i + 2))
+  }
+  return pages
+}
 
 const formData = ref({
   name: '',
@@ -248,7 +302,7 @@ const startSession = () => {
   localStorage.setItem('chat_user_phone', formData.value.phone)
   localStorage.setItem('chat_session_timestamp', Date.now().toString())
   sessionStarted.value = true
-  sendMessage(`Halo! Nama saya ${formData.value.name} (${formData.value.phone}). Saya ingin bertanya tentang koleksi bunga Sekarsari.`)
+  sendMessage(`Halo! Aku ${formData.value.name}, mau tanya-tanya soal bunga dong 😊`)
 }
 
 const fetchMessages = async () => {
@@ -258,14 +312,22 @@ const fetchMessages = async () => {
       params: { session_id: sessionId.value }
     })
     
-    if (data.length > messages.value.length) {
-      setTimeout(() => {
-        isTyping.value = false
-      }, 500)
+    const prevLen = messages.value.filter(m => !m._local).length
+    const hasNew = data.length > prevLen
+    
+    if (hasNew) {
+      setTimeout(() => { isTyping.value = false }, 500)
     }
     
-    messages.value = data
-    scrollToBottom()
+    // Gabungkan: pakai data server + tambahkan pesan lokal yang belum ada di server
+    const serverIds = new Set(data.map(m => m.id))
+    const pendingLocal = messages.value.filter(m => m._local && !serverIds.has(m.id))
+    messages.value = [...data, ...pendingLocal]
+    
+    // Auto-scroll HANYA jika ada pesan baru & user dekat bawah
+    if (hasNew) {
+      scrollToBottom(false, 'smooth')
+    }
   } catch (err) {
     console.error('Gagal memuat pesan:', err)
   }
@@ -276,9 +338,10 @@ const handleSend = () => {
   const msg = newMessage.value
   newMessage.value = ''
   
-  // Update secara lokal terlebih dahulu agar chat tidak hilang/loncat
+  // Tandai _local agar tidak hilang saat fetchMessages
   messages.value.push({
-    id: Date.now(),
+    id: 'local_' + Date.now(),
+    _local: true,
     session_id: sessionId.value,
     name: formData.value.name,
     message: msg,
@@ -286,7 +349,7 @@ const handleSend = () => {
     created_at: new Date().toISOString()
   })
   
-  scrollToBottom()
+  scrollToBottom(true, 'smooth')
   sendMessage(msg)
 }
 
@@ -294,6 +357,16 @@ const handleButtonClick = (btnLabel) => {
   if (btnLabel === 'Tanya Admin') {
     window.open('https://wa.me/6281234567890', '_blank')
   } else {
+    messages.value.push({
+      id: 'local_' + Date.now(),
+      _local: true,
+      session_id: sessionId.value,
+      name: formData.value.name,
+      message: btnLabel,
+      is_admin: false,
+      created_at: new Date().toISOString()
+    })
+    scrollToBottom(true, 'smooth')
     sendMessage(btnLabel)
   }
 }
@@ -324,15 +397,14 @@ const sendMessage = async (msg) => {
   }
 }
 
-const scrollToBottom = () => {
+const scrollToBottom = (force = false, behavior = 'smooth') => {
   nextTick(() => {
     if (msgContainer.value) {
-      // Hanya auto-scroll jika user berada di dekat bagian bawah (threshold 150px)
       const isAtBottom = msgContainer.value.scrollHeight - msgContainer.value.scrollTop - msgContainer.value.clientHeight < 150
-      if (isAtBottom) {
+      if (isAtBottom || force) {
         msgContainer.value.scrollTo({
           top: msgContainer.value.scrollHeight,
-          behavior: 'smooth'
+          behavior: behavior
         })
       }
     }
@@ -349,20 +421,24 @@ watch(isOpen, (newVal) => {
   if (newVal && sessionStarted.value) {
     fetchMessages()
     // Beri sedikit delay agar DOM selesai render sebelum scroll
-    setTimeout(scrollToBottom, 300)
+    setTimeout(() => scrollToBottom(true, 'auto'), 100)
   }
 })
 </script>
 
 <style scoped>
+.chat-bg {
+  background-color: #f0ebe5;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d4c5b9' fill-opacity='0.15'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
 .scrollbar-thin::-webkit-scrollbar {
-  width: 4px;
+  width: 3px;
 }
 .scrollbar-thin::-webkit-scrollbar-track {
   background: transparent;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: #fbcfe8;
+  background: rgba(180, 90, 114, 0.2);
   border-radius: 10px;
 }
 .no-scrollbar::-webkit-scrollbar {
@@ -371,5 +447,24 @@ watch(isOpen, (newVal) => {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  background: #B45A72;
+  border-radius: 50%;
+  opacity: 0.4;
+  animation: typingPulse 1.2s ease-in-out infinite;
+}
+@keyframes typingPulse {
+  0%, 60%, 100% { opacity: 0.25; transform: scale(0.8); }
+  30% { opacity: 0.9; transform: scale(1.1); }
+}
+.chat-msg-appear {
+  animation: msgSlideIn 0.25s ease-out both;
+}
+@keyframes msgSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 </style>
