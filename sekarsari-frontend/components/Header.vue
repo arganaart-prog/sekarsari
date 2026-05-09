@@ -65,7 +65,7 @@
     </header>
 
     <!-- MAIN NAVIGATION BAR - CENTERED -->
-    <nav class="navbar sticky top-0 z-50 w-full transition-all duration-300" :class="{ 'shadow-md': isScrolled || $route.path !== '/' }">
+    <nav ref="navbarEl" class="navbar sticky top-0 z-50 w-full transition-all duration-300" :class="{ 'shadow-md': isScrolled || $route.path !== '/' }">
       <div class="container mx-auto px-6 py-3 flex items-center justify-between">
         
         <!-- LEFT: Logo (Sticky) -->
@@ -224,7 +224,22 @@
 </template>
 
 <script setup>
-const isScrolled = ref(false);
+import { ref, onMounted, onUnmounted, computed } from 'vue'
+const route = useRoute();
+const isScrolled = ref(route.path !== '/');
+const navbarEl = ref(null);
+
+// Inject inline script agar halaman tersembunyi SEBELUM render (mencegah flash)
+if (route.path === '/') {
+  useHead({
+    script: [
+      {
+        key: 'scroll-fix',
+        innerHTML: `if(location.pathname==='/'){history.scrollRestoration='manual';document.documentElement.style.visibility='hidden';}`,
+      }
+    ]
+  });
+}
 
 const handleScroll = () => {
   isScrolled.value = window.scrollY > 120;
@@ -232,7 +247,21 @@ const handleScroll = () => {
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll);
-  handleScroll();
+
+  if (route.path === '/') {
+    // Scroll ke posisi navbar + offset
+    const navTop = navbarEl.value?.offsetTop || 120;
+    window.scrollTo(0, navTop + 60);
+    handleScroll();
+
+    // Tampilkan halaman setelah posisi scroll benar
+    requestAnimationFrame(() => {
+      document.documentElement.style.visibility = 'visible';
+    });
+  } else {
+    document.documentElement.style.visibility = 'visible';
+    handleScroll();
+  }
 });
 
 onUnmounted(() => {
