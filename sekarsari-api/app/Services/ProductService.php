@@ -247,10 +247,76 @@ class ProductService
 
             $this->applyProductFilters($products, $filters);
 
+            $best_sellers = Product::where('best_seller', true)
+                ->with(['category', 'subcategory', 'cities'])
+                ->whereHas('cities', function ($query) use ($city) {
+                    $query->where('cities.id', $city->id);
+                })
+                ->orderBy('id', 'desc')
+                ->take(8)
+                ->get();
+
+            $categories = Category::with('subcategories')
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get();
+
+            $home_catalog = [];
+
+            foreach ($categories as $cat) {
+                $queryBase = Product::with(['category', 'subcategory', 'cities'])
+                    ->where('category_id', $cat->id)
+                    ->whereHas('cities', function ($query) use ($city) {
+                        $query->where('cities.id', $city->id);
+                    })
+                    ->orderBy('views_count', 'desc')
+                    ->orderBy('created_at', 'desc');
+
+                $hasSubs = $cat->subcategories->isNotEmpty();
+
+                if ($hasSubs) {
+                    $allProducts = $queryBase->get();
+                    $grouped = [];
+
+                    foreach ($cat->subcategories as $sub) {
+                        $grouped[] = [
+                            'id'   => $sub->id,
+                            'name' => $sub->name,
+                            'slug' => $sub->slug,
+                            'items' => $allProducts
+                                ->where('subcategory_id', $sub->id)
+                                ->take(10)
+                                ->values()
+                                ->toArray()
+                        ];
+                    }
+
+                    $home_catalog[] = [
+                        'id'            => $cat->id,
+                        'type'          => 'subcategorized',
+                        'name'          => $cat->name,
+                        'slug'          => $cat->slug,
+                        'subcategories' => $grouped,
+                    ];
+                } else {
+                    $items = $queryBase->limit(10)->get()->toArray();
+
+                    $home_catalog[] = [
+                        'id'    => $cat->id,
+                        'type'  => 'regular',
+                        'name'  => $cat->name,
+                        'slug'  => $cat->slug,
+                        'items' => $items,
+                    ];
+                }
+            }
+
             return [
                 'found' => true,
                 'city' => $city,
                 'filters' => $filters,
+                'best_sellers' => $best_sellers,
+                'home_catalog' => $home_catalog,
                 'products' => $products->paginate(20),
             ];
         });

@@ -1,14 +1,33 @@
 <script setup>
 import { computed, onMounted, ref } from "vue";
 
+const props = defineProps({
+  products: {
+    type: Array,
+    default: () => null
+  }
+});
+
 const bestSeller = ref([]);
+let dataRef = null;
+let statusRef = null;
 
-const { data, status } = await useApi("/products/best-seller");
-const loading = computed(() => status.value === "pending");
-
-if (data.value?.products) {
-  bestSeller.value = data.value.products;
+if (props.products) {
+  bestSeller.value = props.products;
+} else {
+  const { data, status } = await useApi("/products/best-seller");
+  dataRef = data;
+  statusRef = status;
+  
+  if (data.value?.products) {
+    bestSeller.value = data.value.products;
+  }
 }
+
+const loading = computed(() => {
+  if (props.products) return false;
+  return statusRef?.value === "pending";
+});
 
 const getWhatsAppLink = (product) => {
   const message = `Halo Kak, saya ingin pesan produk:\n*${product.name}*\nRp ${Number(product.promo_price || product.price).toLocaleString("id-ID")}`;

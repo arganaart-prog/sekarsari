@@ -69,7 +69,7 @@ const filteredCities = computed(() => {
           <NuxtLink
             v-for="city in filteredCities"
             :key="city.id"
-            :to="`/kota/${city.slug}`"
+            :to="`/kota-${city.slug}`"
             class="city-destination-card"
           >
             <img

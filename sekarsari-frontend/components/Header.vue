@@ -82,8 +82,8 @@
           </div>
         </div>
 
-        <!-- CENTERED NAVIGATION -->
-        <div class="flex items-center justify-center gap-8 w-auto">
+        <!-- CENTERED NAVIGATION (DESKTOP) -->
+        <div class="hidden lg:flex items-center justify-center gap-8 w-auto">
           
           <!-- HOME -->
           <NuxtLink to="/" class="nav-link font-semibold" :class="{ 'nav-link-active': $route.path === '/' }">
@@ -204,7 +204,7 @@
 
         <!-- RIGHT: WhatsApp (Sticky) -->
         <div 
-          class="flex items-center justify-end w-1/4 transition-all duration-500 ease-in-out" 
+          class="hidden lg:flex items-center justify-end w-1/4 transition-all duration-500 ease-in-out" 
           :class="isScrolled || $route.path !== '/' ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-4 pointer-events-none'"
         >
           <a 
@@ -219,6 +219,43 @@
           </a>
         </div>
 
+        <!-- MOBILE HAMBURGER ICON -->
+        <div class="lg:hidden flex items-center pr-2">
+          <button @click="toggleMobileMenu" class="text-white hover:text-pink-200 transition focus:outline-none">
+            <svg v-if="!isMobileMenuOpen" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+            </svg>
+            <svg v-else class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- MOBILE MENU DROPDOWN -->
+      <div 
+        v-show="isMobileMenuOpen" 
+        class="lg:hidden absolute top-full left-0 w-full bg-white shadow-xl border-t border-gray-100"
+      >
+        <div class="flex flex-col py-4 px-6 space-y-4">
+          <NuxtLink to="/" class="text-gray-800 font-semibold" @click="closeDropdowns">Home</NuxtLink>
+          <NuxtLink to="/kategori/bunga-papan" class="text-gray-800 font-semibold" @click="closeDropdowns">Produk</NuxtLink>
+          <NuxtLink to="/testimoni" class="text-gray-800 font-semibold" @click="closeDropdowns">Testimonial</NuxtLink>
+          <NuxtLink to="/blog" class="text-gray-800 font-semibold" @click="closeDropdowns">Blog</NuxtLink>
+          <button @click="scrollToGallery" class="text-left text-gray-800 font-semibold">Gallery</button>
+          <NuxtLink to="/tentang-kami" class="text-gray-800 font-semibold" @click="closeDropdowns">Tentang Kami</NuxtLink>
+          <NuxtLink to="/faq" class="text-gray-800 font-semibold" @click="closeDropdowns">FAQ</NuxtLink>
+          
+          <a 
+            href="https://wa.me/6281234567890"
+            target="_blank"
+            class="bg-green-500 text-white px-4 py-2 rounded-full font-bold shadow text-center mt-4 flex items-center justify-center gap-2"
+          >
+            <i class="ri-whatsapp-line text-xl"></i>
+            WhatsApp
+          </a>
+        </div>
       </div>
     </nav>
 </template>
@@ -247,17 +284,21 @@ const handleScroll = () => {
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll);
-
+  
   if (route.path === '/') {
     // Scroll ke posisi navbar + offset
     const navTop = navbarEl.value?.offsetTop || 120;
-    window.scrollTo(0, navTop + 60);
-    handleScroll();
+    
+    // Gunakan setTimeout agar tidak tertimpa auto-scroll to top dari Nuxt Router
+    setTimeout(() => {
+      window.scrollTo(0, navTop + 60);
+      handleScroll();
 
-    // Tampilkan halaman setelah posisi scroll benar
-    requestAnimationFrame(() => {
-      document.documentElement.style.visibility = 'visible';
-    });
+      // Tampilkan halaman setelah posisi scroll benar
+      requestAnimationFrame(() => {
+        document.documentElement.style.visibility = 'visible';
+      });
+    }, 50);
   } else {
     document.documentElement.style.visibility = 'visible';
     handleScroll();
@@ -268,6 +309,11 @@ onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll);
 });
 
+const isMobileMenuOpen = ref(false);
+const toggleMobileMenu = () => {
+  isMobileMenuOpen.value = !isMobileMenuOpen.value;
+};
+
 // Fetch categories for dynamic navbar
 const { data: categoriesData } = await useApi('/categories');
 const categories = computed(() => categoriesData.value || []);
@@ -277,12 +323,13 @@ const scrollToGallery = () => {
   const gallerySection = document.getElementById('customer-gallery');
   if (gallerySection) {
     gallerySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    isMobileMenuOpen.value = false;
   }
 }
 
 // Function untuk close dropdowns
 const closeDropdowns = () => {
-  // Dropdown akan otomatis tertutup karena page navigation
+  isMobileMenuOpen.value = false;
 }
 </script>
 

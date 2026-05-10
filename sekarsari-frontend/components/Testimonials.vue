@@ -206,6 +206,22 @@ const endDrag = () => {
 /* MOUNT */
 onMounted(() => {
   initAutoScroll()
+
+  // Ensure this component's animate-on-scroll elements fade in
+  const fadeObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-fade-in-up')
+        }
+      })
+    },
+    { threshold: 0.15 }
+  )
+
+  document
+    .querySelectorAll('.animate-on-scroll:not(.no-vertical-animation)')
+    .forEach((el) => fadeObserver.observe(el))
 })
 onUnmounted(() => {
   if (autoScrollInterval) clearInterval(autoScrollInterval)

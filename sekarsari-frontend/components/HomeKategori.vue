@@ -1,0 +1,271 @@
+<template>
+  <!-- =====================================================
+       KATEGORI PRODUK
+       ===================================================== -->
+  <section class="kategori-section">
+    <!-- Decorative Backgrounds -->
+    <div class="kategori-section__bg" aria-hidden="true">
+      <div class="kategori-section__glow kategori-section__glow--left"></div>
+      <div class="kategori-section__glow kategori-section__glow--right"></div>
+    </div>
+
+    <div class="kategori-section__container container mx-auto px-4">
+      <div class="kategori-section__header animate-on-scroll">
+        <span class="kategori-section__subtitle">PILIHAN TERBAIK</span>
+        <h2 class="kategori-section__title">Kategori Produk</h2>
+        <div class="kategori-section__divider">
+          <span></span><i class="ri-flower-line"></i><span></span>
+        </div>
+        <p class="kategori-section__desc">
+          Temukan berbagai jenis rangkaian bunga segar yang dirangkai khusus untuk menyempurnakan setiap momen berharga Anda.
+        </p>
+      </div>
+
+      <div class="kategori-section__grid">
+        <NuxtLink to="/kategori/bunga-papan?sub=congratulations" class="kategori-card animate-on-scroll" style="animation-delay: 50ms;">
+          <div class="kategori-card__visual">
+            <div class="kategori-card__ring"></div>
+            <img src="/images/cat-congratulation 1.png" class="kategori-card__img" alt="Congratulations" />
+          </div>
+          <div class="kategori-card__content">
+            <h3 class="kategori-card__title">Congratulation</h3>
+          </div>
+        </NuxtLink>
+
+        <NuxtLink to="/kategori/bunga-papan?sub=duka-cita" class="kategori-card animate-on-scroll" style="animation-delay: 100ms;">
+          <div class="kategori-card__visual">
+            <div class="kategori-card__ring"></div>
+            <img src="/images/cat-dukacita 1.png" class="kategori-card__img" alt="Duka Cita" />
+          </div>
+          <div class="kategori-card__content">
+            <h3 class="kategori-card__title">Duka Cita</h3>
+          </div>
+        </NuxtLink>
+
+        <NuxtLink to="/kategori/bunga-papan?sub=wedding" class="kategori-card animate-on-scroll" style="animation-delay: 150ms;">
+          <div class="kategori-card__visual">
+            <div class="kategori-card__ring"></div>
+            <img src="/images/cat-wedding 1.png" class="kategori-card__img" alt="Wedding" />
+          </div>
+          <div class="kategori-card__content">
+            <h3 class="kategori-card__title">Wedding</h3>
+          </div>
+        </NuxtLink>
+
+        <NuxtLink to="/kategori/bucket-bunga" class="kategori-card animate-on-scroll" style="animation-delay: 200ms;">
+          <div class="kategori-card__visual">
+            <div class="kategori-card__ring"></div>
+            <img src="/images/cat-bucket 1.png" class="kategori-card__img" alt="Hand Bouquet" />
+          </div>
+          <div class="kategori-card__content">
+            <h3 class="kategori-card__title">Hand Bouquet</h3>
+          </div>
+        </NuxtLink>
+
+        <NuxtLink to="/kategori/standing-flower" class="kategori-card animate-on-scroll" style="animation-delay: 250ms;">
+          <div class="kategori-card__visual">
+            <div class="kategori-card__ring"></div>
+            <img src="/images/cat-standing 1.png" class="kategori-card__img" alt="Standing Flower" />
+          </div>
+          <div class="kategori-card__content">
+            <h3 class="kategori-card__title">Standing Flower</h3>
+          </div>
+        </NuxtLink>
+
+        <NuxtLink to="/kategori/bunga-meja" class="kategori-card animate-on-scroll" style="animation-delay: 300ms;">
+          <div class="kategori-card__visual">
+            <div class="kategori-card__ring"></div>
+            <img src="/images/cat-meja 1.png" class="kategori-card__img" alt="Bunga Meja" />
+          </div>
+          <div class="kategori-card__content">
+            <h3 class="kategori-card__title">Bunga Meja</h3>
+          </div>
+        </NuxtLink>
+
+        <NuxtLink to="/kategori/paper-flower" class="kategori-card animate-on-scroll" style="animation-delay: 350ms;">
+          <div class="kategori-card__visual">
+            <div class="kategori-card__ring"></div>
+            <img src="/images/cat-paper 1.png" class="kategori-card__img" alt="Paper Flower" />
+          </div>
+          <div class="kategori-card__content">
+            <h3 class="kategori-card__title">Paper Flower</h3>
+          </div>
+        </NuxtLink>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+/* =========================================================
+   KATEGORI SECTION (Premium Redesign)
+   ========================================================= */
+.kategori-section {
+  position: relative;
+  width: 100%;
+  padding: 40px 0 80px;
+  background: #ffffff;
+  overflow: hidden;
+  margin-top: -1px;
+}
+
+.kategori-section__bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.kategori-section__glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.5;
+}
+
+.kategori-section__glow--left {
+  top: -100px;
+  left: -50px;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, #ffe1e8 0%, transparent 70%);
+}
+
+.kategori-section__glow--right {
+  bottom: -100px;
+  right: -50px;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, #f9f0f5 0%, transparent 70%);
+}
+
+.kategori-section__container {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+}
+
+.kategori-section__header {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 56px;
+}
+
+.kategori-section__subtitle {
+  display: block;
+  color: #c94570;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.kategori-section__title {
+  color: #2d1520;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(32px, 4vw, 42px);
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 0 0 16px;
+}
+
+.kategori-section__divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: #d89bb2;
+}
+
+.kategori-section__divider span {
+  width: 40px;
+  height: 1px;
+  background: #f0cdda;
+}
+
+.kategori-section__divider i {
+  font-size: 18px;
+}
+
+.kategori-section__desc {
+  color: #63666d;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.kategori-section__grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 32px;
+  padding: 0 12px;
+}
+
+/* Kategori Card */
+.kategori-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 96px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.kategori-card__visual {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+  background: white;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transition: 0.3s;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.kategori-card__ring {
+  display: none;
+}
+
+.kategori-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2;
+}
+
+.kategori-card__title {
+  color: #555;
+  font-size: 14px;
+  font-weight: 400;
+  margin: 0;
+  transition: color 0.3s ease;
+  text-align: center;
+}
+
+/* Hover Effects */
+.kategori-card:hover .kategori-card__visual {
+  transform: scale(1.12);
+}
+
+.kategori-card:hover .kategori-card__title {
+  color: #b8375a;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .kategori-section {
+    padding: 60px 0;
+  }
+  
+  .kategori-section__grid {
+    gap: 16px;
+  }
+}
+</style>
