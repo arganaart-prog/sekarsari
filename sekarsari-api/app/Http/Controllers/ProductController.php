@@ -71,7 +71,7 @@ class ProductController extends Controller
         $page = max(1, (int) $request->get('page', 1));
         $sub  = $request->get('sub', null);
 
-        $data = $this->productService->getCategoryPage($slug, $page, $sub, $request->only(['search', 'sort']));
+        $data = $this->productService->getCategoryPage($slug, $page, $sub, $request->only(['search', 'sort', 'city']));
 
         if (!($data['found'] ?? false)) {
             return response()->json($data, 404);

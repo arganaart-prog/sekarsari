@@ -6,14 +6,28 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  citySlug: {
+    type: String,
+    default: ''
+  },
   pending: Boolean,
   error: [Boolean, Object],
 })
 
 const firstCatalogPath = computed(() => {
   const firstSection = props.sections.find(section => section.slug)
-  return firstSection ? `/kategori/${firstSection.slug}` : '#products'
+  if (!firstSection) return '#products'
+  const base = `/kategori/${firstSection.slug}`
+  return props.citySlug ? `${base}?city=${props.citySlug}` : base
 })
+
+function getCategoryLink(slug) {
+  return props.citySlug ? `/kategori/${slug}?city=${props.citySlug}` : `/kategori/${slug}`
+}
+
+function getSubCategoryLink(catSlug, subSlug) {
+  return props.citySlug ? `/kategori/${catSlug}?sub=${subSlug}&city=${props.citySlug}` : `/kategori/${catSlug}?sub=${subSlug}`
+}
 </script>
 
 <template>
@@ -51,7 +65,7 @@ const firstCatalogPath = computed(() => {
           <div>
             <h2>{{ section.name }}</h2>
           </div>
-          <NuxtLink :to="'/kategori/' + section.slug" class="product-section__link">
+          <NuxtLink :to="getCategoryLink(section.slug)" class="product-section__link">
             Lihat Semua
             <i class="ri-arrow-right-s-line"></i>
           </NuxtLink>
@@ -83,7 +97,7 @@ const firstCatalogPath = computed(() => {
               <p class="product-section__label">{{ section.name }}</p>
               <h2>{{ sub.name }}</h2>
             </div>
-            <NuxtLink :to="`/kategori/${section.slug}?sub=${sub.slug}`" class="product-section__link">
+            <NuxtLink :to="getSubCategoryLink(section.slug, sub.slug)" class="product-section__link">
               Lihat Semua
               <i class="ri-arrow-right-s-line"></i>
             </NuxtLink>

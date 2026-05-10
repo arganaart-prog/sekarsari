@@ -24,111 +24,133 @@
       </div>
     </section>
 
-    <!-- STEPS SECTION (Visual Timeline) -->
-    <section class="py-20 relative">
-      <div class="container mx-auto px-6 relative z-10 max-w-5xl">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 relative">
+    <!-- PREMIUM STEPS SECTION -->
+    <section class="py-24 relative bg-[#fdfafb]">
+      <div class="container mx-auto px-6 relative z-10 max-w-6xl">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative">
           
-          <!-- Connecting Line for Desktop -->
-          <div class="hidden lg:block absolute top-12 left-[10%] right-[10%] h-0.5 bg-pink-100 z-0"></div>
-
           <!-- Step 1 -->
-          <div class="relative z-10 flex flex-col items-center text-center group">
-            <div class="w-24 h-24 bg-white rounded-full shadow-xl shadow-pink-100/50 border border-pink-50 flex items-center justify-center text-[#B45A72] text-3xl mb-6 group-hover:-translate-y-2 transition-transform duration-300">
-              <i class="ri-search-heart-line"></i>
+          <div class="group relative bg-white rounded-[2rem] p-8 border border-pink-50 hover:border-pink-200 hover:shadow-2xl transition-all duration-500 overflow-hidden shadow-lg shadow-pink-50/20">
+            <!-- Big abstract number -->
+            <div class="absolute -right-4 -bottom-4 text-[150px] font-bold text-pink-50/40 group-hover:text-pink-100/60 transition-colors duration-500 pointer-events-none" style="font-family: 'Playfair Display', serif; line-height: 1;">1</div>
+            <!-- Icon -->
+            <div class="w-16 h-16 rounded-2xl bg-pink-50 text-[#B45A72] flex items-center justify-center text-3xl mb-8 group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-[#B45A72] group-hover:text-white transition-all duration-500 shadow-sm">
+              <i class="ri-search-line"></i>
             </div>
-            <div class="bg-white p-8 rounded-3xl shadow-sm border border-pink-50/50 w-full flex-1">
-              <h3 class="text-xl font-bold text-gray-800 mb-3" style="font-family: 'Playfair Display', serif;">1. Pilih Desain</h3>
-              <p class="text-gray-500 font-light text-sm leading-relaxed">
-                Jelajahi katalog kami dan temukan rangkaian bunga yang paling sesuai dengan momen Anda.
-              </p>
-            </div>
+            <!-- Content -->
+            <h3 class="text-xl font-bold text-gray-800 mb-3 relative z-10" style="font-family: 'Playfair Display', serif;">Pilih Desain</h3>
+            <p class="text-gray-500 text-sm font-light leading-relaxed relative z-10">
+              Jelajahi katalog eksklusif kami dan temukan rangkaian bunga yang paling mewakili perasaan Anda.
+            </p>
           </div>
 
           <!-- Step 2 -->
-          <div class="relative z-10 flex flex-col items-center text-center group">
-            <div class="w-24 h-24 bg-white rounded-full shadow-xl shadow-pink-100/50 border border-pink-50 flex items-center justify-center text-[#25D366] text-4xl mb-6 group-hover:-translate-y-2 transition-transform duration-300">
-              <i class="ri-whatsapp-fill"></i>
+          <div class="group relative bg-white rounded-[2rem] p-8 border border-pink-50 hover:border-pink-200 hover:shadow-2xl transition-all duration-500 overflow-hidden shadow-lg shadow-pink-50/20 lg:mt-8">
+            <div class="absolute -right-4 -bottom-4 text-[150px] font-bold text-pink-50/40 group-hover:text-pink-100/60 transition-colors duration-500 pointer-events-none" style="font-family: 'Playfair Display', serif; line-height: 1;">2</div>
+            <div class="w-16 h-16 rounded-2xl bg-pink-50 text-[#B45A72] flex items-center justify-center text-3xl mb-8 group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-[#25D366] group-hover:text-white transition-all duration-500 shadow-sm">
+              <i class="ri-whatsapp-line"></i>
             </div>
-            <div class="bg-white p-8 rounded-3xl shadow-sm border border-pink-50/50 w-full flex-1">
-              <h3 class="text-xl font-bold text-gray-800 mb-3" style="font-family: 'Playfair Display', serif;">2. Hubungi CS</h3>
-              <p class="text-gray-500 font-light text-sm leading-relaxed">
-                Klik tombol "Pesan via WhatsApp". Tim layanan pelanggan kami yang ramah akan menyambut Anda.
-              </p>
-            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-3 relative z-10" style="font-family: 'Playfair Display', serif;">Hubungi CS</h3>
+            <p class="text-gray-500 text-sm font-light leading-relaxed relative z-10">
+              Klik "Pesan via WhatsApp". Tim ahli kami siap membantu mencatat detail spesifik pesanan Anda.
+            </p>
           </div>
 
           <!-- Step 3 -->
-          <div class="relative z-10 flex flex-col items-center text-center group">
-            <div class="w-24 h-24 bg-[#B45A72] rounded-full shadow-xl shadow-pink-200 border-4 border-white flex items-center justify-center text-white text-3xl mb-6 group-hover:-translate-y-2 transition-transform duration-300">
-              <i class="ri-file-list-3-line"></i>
+          <div class="group relative bg-[#B45A72] rounded-[2rem] p-8 border border-[#9a4a5f] hover:shadow-2xl transition-all duration-500 overflow-hidden shadow-lg shadow-pink-900/20">
+            <div class="absolute -right-4 -bottom-4 text-[150px] font-bold text-white/5 group-hover:text-white/10 transition-colors duration-500 pointer-events-none" style="font-family: 'Playfair Display', serif; line-height: 1;">3</div>
+            <div class="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-sm text-white flex items-center justify-center text-3xl mb-8 group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-white group-hover:text-[#B45A72] transition-all duration-500 shadow-sm border border-white/20">
+              <i class="ri-wallet-3-line"></i>
             </div>
-            <div class="bg-white p-8 rounded-3xl shadow-sm border border-pink-50/50 w-full flex-1">
-              <h3 class="text-xl font-bold text-gray-800 mb-3" style="font-family: 'Playfair Display', serif;">3. Detail & Bayar</h3>
-              <p class="text-gray-500 font-light text-sm leading-relaxed">
-                Isi form penerima, ucapan, lalu selesaikan pembayaran melalui transfer atau e-wallet.
-              </p>
-            </div>
+            <h3 class="text-xl font-bold text-white mb-3 relative z-10" style="font-family: 'Playfair Display', serif;">Detail & Bayar</h3>
+            <p class="text-white/80 text-sm font-light leading-relaxed relative z-10">
+              Isi data penerima, sertakan kartu ucapan, dan selesaikan pembayaran dengan aman dan mudah.
+            </p>
           </div>
 
           <!-- Step 4 -->
-          <div class="relative z-10 flex flex-col items-center text-center group">
-            <div class="w-24 h-24 bg-white rounded-full shadow-xl shadow-pink-100/50 border border-pink-50 flex items-center justify-center text-[#B45A72] text-3xl mb-6 group-hover:-translate-y-2 transition-transform duration-300">
+          <div class="group relative bg-white rounded-[2rem] p-8 border border-pink-50 hover:border-pink-200 hover:shadow-2xl transition-all duration-500 overflow-hidden shadow-lg shadow-pink-50/20 lg:mt-8">
+            <div class="absolute -right-4 -bottom-4 text-[150px] font-bold text-pink-50/40 group-hover:text-pink-100/60 transition-colors duration-500 pointer-events-none" style="font-family: 'Playfair Display', serif; line-height: 1;">4</div>
+            <div class="w-16 h-16 rounded-2xl bg-pink-50 text-[#B45A72] flex items-center justify-center text-3xl mb-8 group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-[#B45A72] group-hover:text-white transition-all duration-500 shadow-sm">
               <i class="ri-truck-line"></i>
             </div>
-            <div class="bg-white p-8 rounded-3xl shadow-sm border border-pink-50/50 w-full flex-1">
-              <h3 class="text-xl font-bold text-gray-800 mb-3" style="font-family: 'Playfair Display', serif;">4. Bunga Dikirim</h3>
-              <p class="text-gray-500 font-light text-sm leading-relaxed">
-                Duduk manis, pesanan Anda akan dirangkai indah dan diantarkan aman ke tangan penerima.
-              </p>
-            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-3 relative z-10" style="font-family: 'Playfair Display', serif;">Bunga Dikirim</h3>
+            <p class="text-gray-500 text-sm font-light leading-relaxed relative z-10">
+              Duduk manis. Pesanan Anda dirangkai sempurna dan diantarkan tepat waktu ke tangan penerima.
+            </p>
           </div>
 
         </div>
       </div>
     </section>
 
-    <!-- OUT OF TOWN (LUAR KOTA) HIGHLIGHT SECTION -->
-    <section class="pb-32 relative">
-      <div class="container mx-auto px-6 relative z-10">
-        <div class="max-w-5xl mx-auto bg-gradient-to-br from-[#B45A72] to-[#8d4255] rounded-[2.5rem] shadow-2xl overflow-hidden relative">
-          <!-- Background decoration -->
-          <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl translate-x-1/3 -translate-y-1/3 pointer-events-none"></div>
-          <div class="absolute bottom-0 left-0 w-80 h-80 bg-black/20 rounded-full blur-3xl -translate-x-1/3 translate-y-1/3 pointer-events-none"></div>
-          
-          <div class="flex flex-col md:flex-row items-center p-10 md:p-16 lg:p-20 gap-12">
-            <!-- Icon / Image Side -->
-            <div class="w-full md:w-1/3 flex justify-center shrink-0 relative z-10">
-              <div class="w-48 h-48 md:w-56 md:h-56 bg-white/10 rounded-full flex items-center justify-center border border-white/20 backdrop-blur-md animate-pulse-slow relative">
-                <div class="absolute inset-0 border-2 border-white/30 rounded-full border-dashed animate-[spin_10s_linear_infinite]"></div>
-                <i class="ri-map-pin-route-line text-7xl md:text-8xl text-white"></i>
-              </div>
+    <!-- PREMIUM OUT OF TOWN HIGHLIGHT SECTION -->
+    <section class="py-24 bg-white relative overflow-hidden">
+      <!-- Background subtle blobs -->
+      <div class="absolute top-0 right-0 w-[800px] h-[800px] bg-pink-50/50 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
+
+      <div class="container mx-auto px-6 relative z-10 max-w-6xl">
+         <div class="flex flex-col lg:flex-row items-center gap-16 lg:gap-24">
+            
+            <!-- Graphic / Abstract Image Side -->
+            <div class="w-full lg:w-1/2 relative group">
+               <div class="absolute inset-0 bg-pink-200 rounded-full blur-3xl opacity-30 group-hover:opacity-50 transition-opacity duration-700 pointer-events-none"></div>
+               <div class="relative w-full h-[400px] md:h-[450px] bg-gradient-to-tr from-[#B45A72] to-[#e48da5] rounded-[3rem] overflow-hidden shadow-2xl flex items-center justify-center border-4 border-white transition-transform duration-700 group-hover:-translate-y-2">
+                  
+                  <!-- Abstract decorative background within the card -->
+                  <i class="ri-map-pin-user-fill text-white/10 text-[250px] absolute -right-10 -top-10 rotate-12"></i>
+                  <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-white/10 rounded-full blur-2xl"></div>
+                  
+                  <!-- Central Animated Icon -->
+                  <div class="w-40 h-40 bg-white/20 backdrop-blur-md rounded-full border border-white/40 flex items-center justify-center shadow-[0_0_50px_rgba(255,255,255,0.2)] relative z-10">
+                     <div class="absolute inset-0 border-2 border-white/40 rounded-full border-dashed animate-[spin_10s_linear_infinite]"></div>
+                     <i class="ri-flight-takeoff-line text-7xl text-white group-hover:scale-110 transition-transform duration-500"></i>
+                  </div>
+                  
+                  <!-- Floating Badge -->
+                  <div class="absolute bottom-8 left-8 right-8 bg-white/95 backdrop-blur-md p-5 rounded-2xl shadow-xl flex items-center gap-4 transform transition-transform duration-500 group-hover:-translate-y-2">
+                     <div class="w-14 h-14 rounded-full bg-green-50 text-green-500 flex items-center justify-center shrink-0 border border-green-100">
+                        <i class="ri-shield-check-fill text-2xl"></i>
+                     </div>
+                     <div>
+                        <h4 class="font-bold text-gray-800 text-base mb-0.5">100% Kualitas Terjamin</h4>
+                        <p class="text-gray-500 text-xs font-light">Melalui Mitra Florist Premium Kami</p>
+                     </div>
+                  </div>
+               </div>
+            </div>
+
+            <!-- Text Content Side -->
+            <div class="w-full lg:w-1/2">
+               <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-pink-50 text-[#B45A72] text-xs font-bold tracking-widest uppercase mb-6 border border-pink-100 shadow-sm">
+                 <span class="w-2 h-2 rounded-full bg-pink-400 animate-pulse"></span>
+                 Jangkauan Nasional
+               </div>
+               
+               <h2 class="text-4xl lg:text-5xl font-bold mb-6 text-gray-800 leading-tight" style="font-family: 'Playfair Display', serif;">
+                 Kirim Kebahagiaan <br/><span class="italic text-[#B45A72] font-light">Tanpa Batas Kota</span>
+               </h2>
+               
+               <p class="text-gray-500 text-lg font-light leading-relaxed mb-8">
+                 Ingin memberi kejutan untuk orang tersayang di luar kota? Jarak bukan lagi halangan. Kami siap menjembatani pesan cinta Anda ke berbagai penjuru Nusantara.
+               </p>
+
+               <div class="bg-gray-50 p-6 lg:p-8 rounded-[2rem] border border-gray-100 flex gap-5 items-start hover:shadow-lg transition-shadow duration-300">
+                 <div class="w-12 h-12 rounded-full bg-white text-[#B45A72] flex items-center justify-center shadow-sm shrink-0 mt-1">
+                   <i class="ri-hand-heart-fill text-2xl"></i>
+                 </div>
+                 <div>
+                    <h4 class="font-bold text-gray-800 text-lg mb-2">Mitra Florist Terpercaya</h4>
+                    <p class="text-gray-500 text-sm font-light leading-relaxed">
+                      Pesanan di luar jangkauan Kota Malang akan diteruskan kepada mitra florist lokal pilihan kami di kota tujuan. Sistem satu pintu ini memastikan bunga tiba tepat waktu dalam keadaan mekar dan segar!
+                    </p>
+                 </div>
+               </div>
             </div>
             
-            <!-- Text Side -->
-            <div class="w-full md:w-2/3 text-white relative z-10 text-center md:text-left">
-              <div class="inline-flex items-center gap-2 mb-5 bg-white/20 px-4 py-1.5 rounded-full text-sm font-bold tracking-wider uppercase backdrop-blur-sm">
-                <i class="ri-global-line"></i> Pengiriman Luar Kota
-              </div>
-              <h2 class="text-3xl md:text-4xl font-bold mb-6" style="font-family: 'Playfair Display', serif; line-height: 1.3;">
-                Jangkauan Luas ke Seluruh Nusantara
-              </h2>
-              <p class="text-white/90 text-xl font-light leading-relaxed mb-6">
-                Apakah Anda ingin mengirim kejutan untuk orang tersayang yang berada di luar kota? 
-                <strong class="font-bold">Kami punya solusinya!</strong>
-              </p>
-              <div class="bg-black/10 p-6 rounded-2xl border border-white/10">
-                <p class="text-white/90 font-light leading-relaxed m-0 text-lg">
-                  Untuk menjaga agar bunga tetap <strong>100% segar</strong> saat tiba, pesanan dengan alamat tujuan di luar area jangkauan utama kami akan kami teruskan kepada <strong>mitra florist lokal terpercaya</strong> yang berada di kota tujuan tersebut. 
-                  Anda tidak perlu repot mencari toko bunga lain, cukup satu pintu melalui Sekarsari Florist!
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+         </div>
       </div>
     </section>
-
   </div>
 </template>
 

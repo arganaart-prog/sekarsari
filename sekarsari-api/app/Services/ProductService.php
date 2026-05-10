@@ -330,6 +330,7 @@ class ProductService
         return [
             'search' => trim((string) ($filters['search'] ?? '')),
             'sort' => in_array($sort, $allowedSorts, true) ? $sort : 'latest',
+            'city' => trim((string) ($filters['city'] ?? '')),
         ];
     }
 
@@ -340,6 +341,13 @@ class ProductService
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'LIKE', "%{$search}%")
                   ->orWhere('product_code', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if (!empty($filters['city'])) {
+            $citySlug = $filters['city'];
+            $query->whereHas('cities', function ($q) use ($citySlug) {
+                $q->where('cities.slug', $citySlug);
             });
         }
 

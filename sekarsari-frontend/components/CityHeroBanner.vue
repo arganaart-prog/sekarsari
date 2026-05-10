@@ -81,7 +81,8 @@ function scrollTo(id) {
   overflow: hidden;
   /* Base background color in case image fails to load */
   background-color: #fdf4f7;
-  padding-bottom: 120px;
+  padding-top: 80px; 
+  padding-bottom: 80px;
 }
 
 /* 1. Background Image spanning full width */
@@ -123,8 +124,6 @@ function scrollTo(id) {
 /* 3. Left-aligned Content Area */
 .city-hero__content {
   max-width: 580px;
-  /* Push it slightly down to accommodate the header if needed */
-  padding-top: 40px;
 }
 
 /* Location Badge */
@@ -240,7 +239,7 @@ function scrollTo(id) {
 @media (max-width: 900px) {
   .city-hero {
     min-height: 80vh;
-    padding-top: 80px;
+    padding-top: 100px;
   }
   
   /* On smaller screens, gradient needs to cover more area to ensure text is readable */

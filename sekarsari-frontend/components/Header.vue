@@ -1,5 +1,5 @@
 <template>
-  <header v-if="$route.path === '/'" class="relative text-white header-bg">
+  <header v-if="$route.path === '/' || $route.path.startsWith('/kota-')" class="relative text-white header-bg">
 
     <!-- COMPACT HEADER SECTION -->
     <div class="container mx-auto px-6 py-4 flex items-center justify-between">
@@ -65,13 +65,13 @@
     </header>
 
     <!-- MAIN NAVIGATION BAR - CENTERED -->
-    <nav ref="navbarEl" class="navbar sticky top-0 z-50 w-full transition-all duration-300" :class="{ 'shadow-md': isScrolled || $route.path !== '/' }">
+    <nav ref="navbarEl" class="navbar sticky top-0 z-50 w-full transition-all duration-300" :class="{ 'shadow-md': isScrolled || ($route.path !== '/' && !$route.path.startsWith('/kota-')) }">
       <div class="container mx-auto px-6 py-3 flex items-center justify-between">
         
         <!-- LEFT: Logo (Sticky) -->
         <div 
           class="flex items-center gap-3 transition-all duration-500 ease-in-out w-1/4" 
-          :class="isScrolled || $route.path !== '/' ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 pointer-events-none'"
+          :class="isScrolled || ($route.path !== '/' && !$route.path.startsWith('/kota-')) ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 pointer-events-none'"
         >
           <div class="logo-box-sm shadow-sm">
             <img src="/images/logo-sekarsari 1.png" alt="Logo Sekarsari" class="w-8 h-8 object-contain" />
@@ -205,7 +205,7 @@
         <!-- RIGHT: WhatsApp (Sticky) -->
         <div 
           class="hidden lg:flex items-center justify-end w-1/4 transition-all duration-500 ease-in-out" 
-          :class="isScrolled || $route.path !== '/' ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-4 pointer-events-none'"
+          :class="isScrolled || ($route.path !== '/' && !$route.path.startsWith('/kota-')) ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-4 pointer-events-none'"
         >
           <a 
             href="https://wa.me/6281234567890"
@@ -263,16 +263,17 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 const route = useRoute();
-const isScrolled = ref(route.path !== '/');
+const isLargeHeaderRoute = computed(() => route.path === '/' || route.path.startsWith('/kota-'));
+const isScrolled = ref(!isLargeHeaderRoute.value);
 const navbarEl = ref(null);
 
 // Inject inline script agar halaman tersembunyi SEBELUM render (mencegah flash)
-if (route.path === '/') {
+if (route.path === '/' || route.path.startsWith('/kota-')) {
   useHead({
     script: [
       {
         key: 'scroll-fix',
-        innerHTML: `if(location.pathname==='/'){history.scrollRestoration='manual';document.documentElement.style.visibility='hidden';}`,
+        innerHTML: `if(location.pathname==='/' || location.pathname.startsWith('/kota-')){history.scrollRestoration='manual';document.documentElement.style.visibility='hidden';}`,
       }
     ]
   });
@@ -285,7 +286,7 @@ const handleScroll = () => {
 onMounted(() => {
   window.addEventListener('scroll', handleScroll);
   
-  if (route.path === '/') {
+  if (route.path === '/' || route.path.startsWith('/kota-')) {
     // Scroll ke posisi navbar + offset
     const navTop = navbarEl.value?.offsetTop || 120;
     

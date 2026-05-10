@@ -8,6 +8,7 @@ const page = ref(Number.parseInt(route.query.page || '1', 10))
 const sub = ref(route.query.sub || '')
 const search = ref(route.query.search || '')
 const sort = ref(route.query.sort || 'latest')
+const city = ref(route.query.city || '')
 
 const endpoint = computed(() => {
   const params = new URLSearchParams({
@@ -17,6 +18,7 @@ const endpoint = computed(() => {
 
   if (sub.value) params.set('sub', sub.value)
   if (search.value.trim()) params.set('search', search.value.trim())
+  if (city.value) params.set('city', city.value)
 
   return `/category/${route.params.slug}?${params.toString()}`
 })
@@ -28,6 +30,7 @@ watch(() => route.query, (query) => {
   sub.value = query.sub || ''
   search.value = query.search || ''
   sort.value = query.sort || 'latest'
+  city.value = query.city || ''
 })
 
 function updateCatalog(overrides = {}) {
@@ -36,6 +39,7 @@ function updateCatalog(overrides = {}) {
     sub: (overrides.sub ?? sub.value) || undefined,
     search: (overrides.search ?? search.value.trim()) || undefined,
     sort: overrides.sort ?? sort.value,
+    city: overrides.city !== undefined ? overrides.city : city.value,
   }
 
   router.replace({
@@ -44,6 +48,7 @@ function updateCatalog(overrides = {}) {
       sub: next.sub || undefined,
       search: next.search || undefined,
       sort: next.sort && next.sort !== 'latest' ? next.sort : undefined,
+      city: next.city || undefined,
     },
   })
 }

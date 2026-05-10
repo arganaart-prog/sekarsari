@@ -26,11 +26,11 @@
 
           <!-- SOSMED pindah ke bawah brand -->
           <div class="flex items-center gap-3">
-            <a class="social-btn"><i class="ri-instagram-line"></i></a>
-            <a class="social-btn"><i class="ri-facebook-line"></i></a>
-            <a class="social-btn"><i class="ri-threads-line"></i></a>
-            <a class="social-btn"><i class="ri-whatsapp-line"></i></a>
-            <a class="social-btn"><i class="ri-tiktok-line"></i></a>
+            <a href="#" aria-label="TikTok" class="social-btn"><i class="ri-tiktok-fill"></i></a>
+            <a href="#" aria-label="Instagram" class="social-btn"><i class="ri-instagram-line"></i></a>
+            <a href="#" aria-label="X (Twitter)" class="social-btn"><i class="ri-twitter-x-line"></i></a>
+            <a href="#" aria-label="Facebook" class="social-btn"><i class="ri-facebook-circle-fill"></i></a>
+            <a href="#" aria-label="Threads" class="social-btn"><i class="ri-threads-line"></i></a>
           </div>
         </div>
 
@@ -73,17 +73,19 @@
           <h4 class="footer-title">Kontak Kami</h4>
 
           <p class="footer-text-lg mb-3">
-            RT.10/RW.03, Petungsewu, Kec. Wagir,<br />
-            Kabupaten Malang, Jawa Timur 65158
+            <a href="https://maps.app.goo.gl/BXvXy3FUdatqAoJR8" target="_blank" class="hover:underline transition-all block">
+              RT.10/RW.03, Petungsewu, Kec. Wagir,<br />
+              Kabupaten Malang, Jawa Timur 65158
+            </a>
           </p>
 
           <p class="footer-contact-lg"><i class="ri-mail-line"></i> sekarsariflorist@gmail.com</p>
-          <p class="footer-contact-lg"><i class="ri-whatsapp-line"></i> 0822-4479-2209</p>
-          <p class="footer-contact-lg mb-3"><i class="ri-phone-line"></i>  0822-4479-2209</p>
+          <a href="https://wa.me/6281111111111" target="_blank" class="footer-contact-lg hover:text-white/70 transition-colors block"><i class="ri-whatsapp-line"></i> +62 811 1111 1111 (Admin 1)</a>
+          <a href="https://wa.me/6282222222222" target="_blank" class="footer-contact-lg mb-3 hover:text-white/70 transition-colors block"><i class="ri-whatsapp-line"></i> +62 822 2222 2222 (Admin 2)</a>
 
           <div class="pt-2 border-t border-white/20 mb-4">
             <p class="text-base font-medium">Buka Setiap Hari</p>
-            <p class="text-sm text-white/80">08:00 - 21:00 WIB</p>
+            <p class="text-sm text-white/80">01:30 - 00:59 WIB</p>
           </div>
 
           <!-- Metode pembayaran diposisikan rapat di kanan -->

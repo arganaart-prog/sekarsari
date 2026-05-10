@@ -1,3 +1,21 @@
+<script setup>
+const props = defineProps({
+  cityName: {
+    type: String,
+    default: ''
+  },
+  citySlug: {
+    type: String,
+    default: ''
+  }
+})
+
+function getLink(base) {
+  if (!props.citySlug) return base;
+  return base.includes('?') ? `${base}&city=${props.citySlug}` : `${base}?city=${props.citySlug}`;
+}
+</script>
+
 <template>
   <!-- =====================================================
        KATEGORI PRODUK
@@ -12,7 +30,7 @@
     <div class="kategori-section__container container mx-auto px-4">
       <div class="kategori-section__header animate-on-scroll">
         <span class="kategori-section__subtitle">PILIHAN TERBAIK</span>
-        <h2 class="kategori-section__title">Kategori Produk</h2>
+        <h2 class="kategori-section__title">Kategori Produk {{ cityName }}</h2>
         <div class="kategori-section__divider">
           <span></span><i class="ri-flower-line"></i><span></span>
         </div>
@@ -22,73 +40,73 @@
       </div>
 
       <div class="kategori-section__grid">
-        <NuxtLink to="/kategori/bunga-papan?sub=congratulations" class="kategori-card animate-on-scroll" style="animation-delay: 50ms;">
+        <NuxtLink :to="getLink('/kategori/bunga-papan?sub=congratulations')" class="kategori-card animate-on-scroll" style="animation-delay: 50ms;">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-congratulation 1.png" class="kategori-card__img" alt="Congratulations" />
           </div>
           <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Congratulation</h3>
+            <h3 class="kategori-card__title">Congratulation{{ cityName ? ' ' + cityName : '' }}</h3>
           </div>
         </NuxtLink>
 
-        <NuxtLink to="/kategori/bunga-papan?sub=duka-cita" class="kategori-card animate-on-scroll" style="animation-delay: 100ms;">
+        <NuxtLink :to="getLink('/kategori/bunga-papan?sub=duka-cita')" class="kategori-card animate-on-scroll" style="animation-delay: 100ms;">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-dukacita 1.png" class="kategori-card__img" alt="Duka Cita" />
           </div>
           <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Duka Cita</h3>
+            <h3 class="kategori-card__title">Duka Cita{{ cityName ? ' ' + cityName : '' }}</h3>
           </div>
         </NuxtLink>
 
-        <NuxtLink to="/kategori/bunga-papan?sub=wedding" class="kategori-card animate-on-scroll" style="animation-delay: 150ms;">
+        <NuxtLink :to="getLink('/kategori/bunga-papan?sub=wedding')" class="kategori-card animate-on-scroll" style="animation-delay: 150ms;">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-wedding 1.png" class="kategori-card__img" alt="Wedding" />
           </div>
           <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Wedding</h3>
+            <h3 class="kategori-card__title">Wedding{{ cityName ? ' ' + cityName : '' }}</h3>
           </div>
         </NuxtLink>
 
-        <NuxtLink to="/kategori/bucket-bunga" class="kategori-card animate-on-scroll" style="animation-delay: 200ms;">
+        <NuxtLink :to="getLink('/kategori/bucket-bunga')" class="kategori-card animate-on-scroll" style="animation-delay: 200ms;">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-bucket 1.png" class="kategori-card__img" alt="Hand Bouquet" />
           </div>
           <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Hand Bouquet</h3>
+            <h3 class="kategori-card__title">Hand Bouquet{{ cityName ? ' ' + cityName : '' }}</h3>
           </div>
         </NuxtLink>
 
-        <NuxtLink to="/kategori/standing-flower" class="kategori-card animate-on-scroll" style="animation-delay: 250ms;">
+        <NuxtLink :to="getLink('/kategori/standing-flower')" class="kategori-card animate-on-scroll" style="animation-delay: 250ms;">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-standing 1.png" class="kategori-card__img" alt="Standing Flower" />
           </div>
           <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Standing Flower</h3>
+            <h3 class="kategori-card__title">Standing Flower{{ cityName ? ' ' + cityName : '' }}</h3>
           </div>
         </NuxtLink>
 
-        <NuxtLink to="/kategori/bunga-meja" class="kategori-card animate-on-scroll" style="animation-delay: 300ms;">
+        <NuxtLink :to="getLink('/kategori/bunga-meja')" class="kategori-card animate-on-scroll" style="animation-delay: 300ms;">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-meja 1.png" class="kategori-card__img" alt="Bunga Meja" />
           </div>
           <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Bunga Meja</h3>
+            <h3 class="kategori-card__title">Bunga Meja{{ cityName ? ' ' + cityName : '' }}</h3>
           </div>
         </NuxtLink>
 
-        <NuxtLink to="/kategori/paper-flower" class="kategori-card animate-on-scroll" style="animation-delay: 350ms;">
+        <NuxtLink :to="getLink('/kategori/paper-flower')" class="kategori-card animate-on-scroll" style="animation-delay: 350ms;">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-paper 1.png" class="kategori-card__img" alt="Paper Flower" />
           </div>
           <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Paper Flower</h3>
+            <h3 class="kategori-card__title">Paper Flower{{ cityName ? ' ' + cityName : '' }}</h3>
           </div>
         </NuxtLink>
       </div>

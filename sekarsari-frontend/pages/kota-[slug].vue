@@ -2,6 +2,7 @@
 import { onMounted, watch, nextTick } from 'vue'
 import HomeProductCatalog from '~/components/HomeProductCatalog.vue'
 import CityHeroBanner from '~/components/CityHeroBanner.vue'
+import HomeCityShowcase from '~/components/HomeCityShowcase.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -11,9 +12,52 @@ const endpoint = computed(() => {
 })
 
 const { data, pending, error } = await useApi(endpoint)
+const { data: citiesData } = await useApi('/cities')
+const allCities = computed(() => citiesData.value?.cities || [])
+
+const enrichedBestSellers = computed(() => {
+  if (!data.value?.best_sellers) return []
+  const city = data.value?.city?.name
+  if (!city) return data.value.best_sellers
+  
+  return data.value.best_sellers.map(p => ({
+    ...p,
+    name: `${p.name} ${city}`
+  }))
+})
+
+const enrichedHomeCatalog = computed(() => {
+  if (!data.value?.home_catalog) return []
+  const city = data.value?.city?.name
+  if (!city) return data.value.home_catalog
+  
+  return data.value.home_catalog.map(section => {
+    if (section.type === 'regular') {
+      return {
+        ...section,
+        name: `${section.name} ${city}`,
+        items: section.items.map(item => ({ ...item, name: `${item.name} ${city}` }))
+      }
+    } else if (section.type === 'subcategorized') {
+      return {
+        ...section,
+        name: `${section.name} ${city}`,
+        subcategories: section.subcategories.map(sub => ({
+          ...sub,
+          name: `${sub.name} ${city}`,
+          items: sub.items.map(item => ({ ...item, name: `${item.name} ${city}` }))
+        }))
+      }
+    }
+    return section
+  })
+})
 
 onMounted(() => {
   if (import.meta.client) {
+    // Memastikan halaman selalu termuat di posisi paling atas
+    window.scrollTo({ top: 0, behavior: 'instant' })
+
     // Fade-in on scroll
     const fadeObserver = new IntersectionObserver(
       (entries) => {
@@ -89,14 +133,17 @@ watch(data, (newData) => {
       />
 
       <!-- KATEGORI PRODUK -->
-      <HomeKategori />
+      <HomeKategori :cityName="data.city.name" :citySlug="data.city.slug" />
 
-      <BestSeller :products="data.best_sellers" />
+      <BestSeller :products="enrichedBestSellers" />
 
-      <HomeProductCatalog :sections="data.home_catalog" :pending="pending" :error="error" />
+      <HomeProductCatalog :sections="enrichedHomeCatalog" :citySlug="data.city.slug" :pending="pending" :error="error" />
 
       <HomeWhyChoose />
       <HomeCaraOrder />
+      
+      <HomeCityShowcase :cities="allCities" />
+      
       <HomeFaq />
       <Testimonials />
       <GallerySection />
