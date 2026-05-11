@@ -112,22 +112,18 @@ function stopAutoSlide() {
                 <p class="price-promo">
                   Rp {{ Number(item.promo_price).toLocaleString("id-ID") }}
                 </p>
-
                 <p class="price-original">
                   Rp {{ Number(item.original_price ?? item.price).toLocaleString("id-ID") }}
                 </p>
               </template>
-
               <template v-else-if="item.original_price">
                 <p class="price-promo">
                   Rp {{ Number(item.price).toLocaleString("id-ID") }}
                 </p>
-
                 <p class="price-original">
                   Rp {{ Number(item.original_price).toLocaleString("id-ID") }}
                 </p>
               </template>
-
               <template v-else>
                 <p class="price-normal">
                   Rp {{ Number(item.price).toLocaleString("id-ID") }}
@@ -135,6 +131,7 @@ function stopAutoSlide() {
                 <p class="price-placeholder">&nbsp;</p>
               </template>
             </div>
+
 
             <a
               :href="getWhatsAppLink(item)"
@@ -246,6 +243,8 @@ function stopAutoSlide() {
   font-weight: 800;
   color: #7A324E;
 }
+
+
 
 .price-placeholder {
   font-size: 12px;

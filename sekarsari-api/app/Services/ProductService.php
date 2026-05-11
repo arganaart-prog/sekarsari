@@ -133,6 +133,81 @@ class ProductService
         });
     }
 
+    public function getHomeDataByCity(string $citySlug)
+    {
+        return $this->cacheService->rememberHomeCity($citySlug, function () use ($citySlug) {
+            $categories = Category::with('subcategories')
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get();
+
+            $result = [
+                'categories' => $categories->map(fn($c) => [
+                    'id'            => $c->id,
+                    'name'          => $c->name,
+                    'slug'          => $c->slug,
+                    'subcategories' => $c->subcategories->map(fn($s) => [
+                        'id'   => $s->id,
+                        'name' => $s->name,
+                        'slug' => $s->slug,
+                    ]),
+                ]),
+                'products' => [],
+            ];
+
+            foreach ($categories as $cat) {
+                // Sorting logic: Popularity first, then latest
+                $queryBase = Product::with(['category', 'subcategory', 'cities'])
+                    ->where('category_id', $cat->id)
+                    ->whereHas('cities', function($q) use ($citySlug) {
+                        $q->where('slug', $citySlug);
+                    })
+                    ->orderBy('views_count', 'desc')
+                    ->orderBy('created_at', 'desc');
+
+                $hasSubs = $cat->subcategories->isNotEmpty();
+
+                if ($hasSubs) {
+                    $allProducts = $queryBase->get();
+                    $grouped = [];
+
+                    foreach ($cat->subcategories as $sub) {
+                        $grouped[] = [
+                            'id'   => $sub->id,
+                            'name' => $sub->name,
+                            'slug' => $sub->slug,
+                            'items' => $allProducts
+                                ->where('subcategory_id', $sub->id)
+                                ->take(10)
+                                ->values()
+                                ->toArray()
+                        ];
+                    }
+
+                    $result['products'][] = [
+                        'id'            => $cat->id,
+                        'type'          => 'subcategorized',
+                        'name'          => $cat->name,
+                        'slug'          => $cat->slug,
+                        'subcategories' => $grouped,
+                    ];
+                } else {
+                    $items = $queryBase->limit(10)->get()->toArray();
+
+                    $result['products'][] = [
+                        'id'    => $cat->id,
+                        'type'  => 'regular',
+                        'name'  => $cat->name,
+                        'slug'  => $cat->slug,
+                        'items' => $items,
+                    ];
+                }
+            }
+
+            return $result;
+        });
+    }
+
     /* ===============================================
      * CATEGORY PAGE
      * =============================================== */
@@ -150,21 +225,73 @@ class ProductService
             }
 
             $hasSubs = $category->subcategories()->exists();
+            
+            $sections = [];
+            if (!$sub && $hasSubs && empty($filters['search'])) {
+                foreach ($category->subcategories as $subcategory) {
+                    $subQuery = Product::with(['category', 'subcategory', 'cities'])
+                        ->where('subcategory_id', $subcategory->id);
+                    
+                    $this->applyProductFilters($subQuery, $filters);
+                    
+                    $items = $subQuery->take(8)->get()->toArray();
+                    
+                    if (!empty($items)) {
+                        $sections[] = [
+                            'id' => $subcategory->id,
+                            'name' => $subcategory->name,
+                            'slug' => $subcategory->slug,
+                            'items' => $items
+                        ];
+                    }
+                }
+            }
 
             $query = Product::with(['category', 'subcategory', 'cities'])
                 ->where('category_id', $category->id);
 
             if ($sub && $hasSubs) {
-                $subcategory = Subcategory::where('category_id', $category->id)
+                $foundSub = Subcategory::where('category_id', $category->id)
                     ->where('slug', $sub)
                     ->first();
 
-                if ($subcategory) {
-                    $query->where('subcategory_id', $subcategory->id);
+                if ($foundSub) {
+                    $query->where('subcategory_id', $foundSub->id);
                 }
             }
 
             $this->applyProductFilters($query, $filters);
+
+            // Generate dynamic FAQs based on city
+            $cityName = $filters['city'] ? (City::where('slug', $filters['city'])->value('name') ?: ucfirst($filters['city'])) : 'Seluruh Indonesia';
+            $faqs = [
+                [
+                    'q' => "Apakah bisa kirim {$category->name} di {$cityName} hari ini?",
+                    'a' => "Ya, kami melayani pengiriman sameday untuk {$category->name} di {$cityName}. Pesanan sebelum jam 14:00 akan dikirim di hari yang sama."
+                ],
+                [
+                    'q' => "Berapa biaya ongkos kirim ke {$cityName}?",
+                    'a' => "Biaya ongkos kirim ke {$cityName} bervariasi tergantung jarak. Kami sering mengadakan promo gratis ongkir untuk area pusat kota."
+                ],
+                [
+                    'q' => "Apakah saya akan menerima foto hasil rangkaian sebelum dikirim?",
+                    'a' => "Tentu! Kami akan mengirimkan foto real-pict produk Anda sebelum kurir kami berangkat ke lokasi di {$cityName}."
+                ]
+            ];
+
+            // Get some recommended products (excluding current category)
+            $recQuery = Product::with(['category', 'cities'])
+                ->where('category_id', '!=', $category->id);
+            
+            if ($filters['city']) {
+                $recQuery->whereHas('cities', function($q) use ($filters) {
+                    $q->where('slug', $filters['city']);
+                });
+            }
+
+            $recommended = $recQuery->inRandomOrder()
+                ->take(4)
+                ->get();
 
             return [
                 'found'          => true,
@@ -176,8 +303,11 @@ class ProductService
                 'subcategories'  => $hasSubs
                     ? $category->subcategories->map(fn($s) => ['slug' => $s->slug, 'name' => $s->name])
                     : [],
+                'sections'       => $sections,
+                'faqs'           => $faqs,
+                'recommended'    => $recommended,
                 'filters'        => $filters,
-                'products'       => $query->paginate(20),
+                'products'       => $query->paginate(40),
             ];
         });
     }
@@ -240,84 +370,50 @@ class ProductService
                 return ['found' => false, 'message' => 'City not found'];
             }
 
-            $products = Product::with(['category', 'subcategory', 'cities'])
-                ->whereHas('cities', function ($query) use ($city) {
-                    $query->where('cities.id', $city->id);
+            $query = Product::with(['category', 'subcategory', 'cities'])
+                ->whereHas('cities', function ($q) use ($city) {
+                    $q->where('cities.id', $city->id);
                 });
 
-            $this->applyProductFilters($products, $filters);
+            $this->applyProductFilters($query, $filters);
 
-            $best_sellers = Product::where('best_seller', true)
-                ->with(['category', 'subcategory', 'cities'])
-                ->whereHas('cities', function ($query) use ($city) {
-                    $query->where('cities.id', $city->id);
+            // FAQ khusus kota
+            $faqs = [
+                [
+                    'q' => "Apakah Sekarsari Florist bisa kirim ke {$city->name}?",
+                    'a' => "Ya, kami melayani pengiriman rangkaian bunga premium ke seluruh wilayah {$city->name} dan sekitarnya."
+                ],
+                [
+                    'q' => "Berapa lama waktu pengiriman di {$city->name}?",
+                    'a' => "Untuk area {$city->name}, kami melayani pengiriman sameday (3-5 jam) serta pengiriman terjadwal sesuai keinginan Anda."
+                ],
+                [
+                    'q' => "Bagaimana cara memesan bunga di Sekarsari {$city->name}?",
+                    'a' => "Anda bisa memesan langsung melalui website ini atau menghubungi WhatsApp admin kami yang stand-by 24 jam."
+                ]
+            ];
+
+            // Recommended (produk dari kategori lain tapi tetap di kota tersebut)
+            $recommended = Product::with(['category', 'cities'])
+                ->whereHas('cities', function ($q) use ($city) {
+                    $q->where('cities.id', $city->id);
                 })
-                ->orderBy('id', 'desc')
-                ->take(8)
+                ->inRandomOrder()
+                ->take(4)
                 ->get();
-
-            $categories = Category::with('subcategories')
-                ->orderBy('sort_order')
-                ->orderBy('name')
-                ->get();
-
-            $home_catalog = [];
-
-            foreach ($categories as $cat) {
-                $queryBase = Product::with(['category', 'subcategory', 'cities'])
-                    ->where('category_id', $cat->id)
-                    ->whereHas('cities', function ($query) use ($city) {
-                        $query->where('cities.id', $city->id);
-                    })
-                    ->orderBy('views_count', 'desc')
-                    ->orderBy('created_at', 'desc');
-
-                $hasSubs = $cat->subcategories->isNotEmpty();
-
-                if ($hasSubs) {
-                    $allProducts = $queryBase->get();
-                    $grouped = [];
-
-                    foreach ($cat->subcategories as $sub) {
-                        $grouped[] = [
-                            'id'   => $sub->id,
-                            'name' => $sub->name,
-                            'slug' => $sub->slug,
-                            'items' => $allProducts
-                                ->where('subcategory_id', $sub->id)
-                                ->take(10)
-                                ->values()
-                                ->toArray()
-                        ];
-                    }
-
-                    $home_catalog[] = [
-                        'id'            => $cat->id,
-                        'type'          => 'subcategorized',
-                        'name'          => $cat->name,
-                        'slug'          => $cat->slug,
-                        'subcategories' => $grouped,
-                    ];
-                } else {
-                    $items = $queryBase->limit(10)->get()->toArray();
-
-                    $home_catalog[] = [
-                        'id'    => $cat->id,
-                        'type'  => 'regular',
-                        'name'  => $cat->name,
-                        'slug'  => $cat->slug,
-                        'items' => $items,
-                    ];
-                }
-            }
 
             return [
-                'found' => true,
-                'city' => $city,
-                'filters' => $filters,
-                'best_sellers' => $best_sellers,
-                'home_catalog' => $home_catalog,
-                'products' => $products->paginate(20),
+                'found'        => true,
+                'city'         => $city,
+                'home_catalog' => $this->getHomeDataByCity($city->slug)['products'],
+                'best_sellers' => Product::where('best_seller', true)
+                    ->whereHas('cities', fn($q) => $q->where('cities.id', $city->id))
+                    ->take(8)
+                    ->get(),
+                'products'     => $query->paginate(40),
+                'faqs'         => $faqs,
+                'recommended'  => $recommended,
+                'filters'      => $filters,
             ];
         });
     }
@@ -367,10 +463,21 @@ class ProductService
     {
         $product = Product::with(['category', 'subcategory', 'cities'])->findOrFail($id);
         
-        // Non-blocking increment (optional: you could use a job for performance)
+        // Non-blocking increment
         $product->increment('views_count');
+
+        // Fetch Related Products
+        $related = Product::with(['category', 'cities'])
+            ->where('category_id', $product->category_id)
+            ->where('id', '!=', $id)
+            ->inRandomOrder()
+            ->take(4)
+            ->get();
         
-        return $product;
+        return [
+            'product' => $product,
+            'related' => $related
+        ];
     }
 
     /* ===============================================

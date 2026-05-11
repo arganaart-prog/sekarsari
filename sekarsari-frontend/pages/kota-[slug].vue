@@ -3,6 +3,9 @@ import { onMounted, watch, nextTick } from 'vue'
 import HomeProductCatalog from '~/components/HomeProductCatalog.vue'
 import CityHeroBanner from '~/components/CityHeroBanner.vue'
 import HomeCityShowcase from '~/components/HomeCityShowcase.vue'
+import FaqSection from '~/components/FaqSection.vue'
+import ConsultantCTA from '~/components/ConsultantCTA.vue'
+import StaticGallery from '~/components/StaticGallery.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -20,10 +23,7 @@ const enrichedBestSellers = computed(() => {
   const city = data.value?.city?.name
   if (!city) return data.value.best_sellers
   
-  return data.value.best_sellers.map(p => ({
-    ...p,
-    name: `${p.name} ${city}`
-  }))
+  return data.value.best_sellers
 })
 
 const enrichedHomeCatalog = computed(() => {
@@ -144,9 +144,34 @@ watch(data, (newData) => {
       
       <HomeCityShowcase :cities="allCities" />
       
-      <HomeFaq />
+      <!-- FOOTER SECTIONS (Matching Catalog Design) -->
+      <div class="city-footer-content container mx-auto px-4 mt-20">
+        <!-- Recommended Products -->
+        <section v-if="data.recommended?.length" class="recommended-section mb-20">
+          <div class="section-head text-center mb-10">
+            <span class="section-badge inline-block px-3 py-1 bg-pink-50 text-pink-600 text-xs font-bold uppercase tracking-widest rounded-full mb-3">Rekomendasi</span>
+            <h2 class="text-3xl font-serif font-bold text-gray-800">Anda Mungkin Suka</h2>
+            <p class="text-gray-500 mt-2">Jelajahi koleksi unik lainnya di kota {{ data.city.name }} untuk menyempurnakan hadiah Anda.</p>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div v-for="product in data.recommended" :key="product.id">
+              <ProductCard :product="product" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Consultant CTA -->
+        <ConsultantCTA :cityName="data.city.name" />
+
+        <!-- FAQ Section -->
+        <FaqSection :faqs="data.faqs" />
+
+        <!-- Static Gallery -->
+        <StaticGallery />
+      </div>
+
+      <!-- Keep Testimonials as it adds value to city page -->
       <Testimonials />
-      <GallerySection />
     </template>
   </div>
 </template>

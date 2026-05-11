@@ -1,5 +1,12 @@
 export default defineNuxtConfig({
   devtools: { enabled: false },
+  app: {
+    head: {
+      link: [
+        { rel: 'icon', type: 'image/png', href: '/images/logo-sekarsari.png' }
+      ]
+    }
+  },
 
   modules: ["@nuxtjs/tailwindcss"],
 

@@ -1,5 +1,11 @@
 <script setup>
 import ProductCard from '~/components/ProductCard.vue'
+import ConsultantCTA from '~/components/ConsultantCTA.vue'
+import FaqSection from '~/components/FaqSection.vue'
+import StaticGallery from '~/components/StaticGallery.vue'
+import LocationPicker from '~/components/LocationPicker.vue'
+import CatalogEditorialHero from '~/components/CatalogEditorialHero.vue'
+import Header from '~/components/Header.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -9,6 +15,14 @@ const sub = ref(route.query.sub || '')
 const search = ref(route.query.search || '')
 const sort = ref(route.query.sort || 'latest')
 const city = ref(route.query.city || '')
+const refer = ref(route.query.refer || '')
+const isLocationModalOpen = ref(false)
+
+const cityName = computed(() => {
+  if (!city.value) return ''
+  // Try to find city name from cities list if available, or just capitalize slug
+  return city.value.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')
+})
 
 const endpoint = computed(() => {
   const params = new URLSearchParams({
@@ -23,14 +37,19 @@ const endpoint = computed(() => {
   return `/category/${route.params.slug}?${params.toString()}`
 })
 
-const { data, pending, error } = await useApi(endpoint)
+const { data, pending, error, refresh } = await useApi(endpoint)
 
-watch(() => route.query, (query) => {
+watch(() => route.query, async (query) => {
   page.value = Number.parseInt(query.page || '1', 10)
   sub.value = query.sub || ''
   search.value = query.search || ''
   sort.value = query.sort || 'latest'
   city.value = query.city || ''
+  refer.value = query.refer || ''
+  
+  // Force refresh when route query changes
+  await nextTick()
+  refresh()
 })
 
 function updateCatalog(overrides = {}) {
@@ -77,16 +96,71 @@ function resetFilters() {
 function goPage(nextPage) {
   updateCatalog({ page: nextPage })
 }
+
+
+const heroTitle = computed(() => {
+  if (search.value) return `Hasil Pencarian: ${search.value}`
+  
+  const categoryName = data.value?.name || ''
+  const subName = data.value?.subfilter 
+    ? data.value?.subcategories.find(item => item.slug === data.value.subfilter)?.name 
+    : ''
+  
+  let baseTitle = ''
+  if (categoryName && subName) {
+    baseTitle = `${categoryName} ${subName}`
+  } else {
+    baseTitle = subName || categoryName
+  }
+    
+  return baseTitle + (cityName.value ? ` di ${cityName.value}` : '')
+})
+
+const heroEyebrow = computed(() => {
+  if (search.value) return 'Pencarian Produk'
+  return data.value?.name || 'Koleksi Produk'
+})
+
+const heroImage = computed(() => {
+  const currentSlug = route.params.slug || ''
+  const currentSub = (sub.value || data.value?.subfilter || '').toLowerCase()
+  
+  if (currentSub.includes('duka')) {
+    return '/images/showcase/flower-boards-condolence.png'
+  }
+  
+  if (currentSlug.includes('papan')) {
+    return '/images/showcase/flower-boards-trio.png'
+  }
+
+  if (currentSlug.includes('bouquet') || currentSlug.includes('buket')) {
+    return '/images/showcase/hero-bouquet.png'
+  }
+  
+  return '/images/showcase/flower-boards-trio.png'
+})
+
+const heroDescription = computed(() => {
+  const categoryName = data.value?.name || 'karangan bunga'
+  const subName = data.value?.subfilter 
+    ? data.value?.subcategories.find(item => item.slug === data.value.subfilter)?.name 
+    : ''
+  const context = subName || categoryName
+  
+  if (context.toLowerCase().includes('duka')) {
+    return `Sampaikan rasa belasungkawa terdalam Anda dengan karangan bunga papan duka cita yang elegan and penuh makna. Melayani pengiriman cepat ke ${cityName.value || 'seluruh Indonesia'}.`
+  }
+  if (context.toLowerCase().includes('wedding') || context.toLowerCase().includes('pernikahan')) {
+    return `Rayakan kebahagiaan momen spesial dengan karangan bunga papan pernikahan yang indah dan meriah. Desain eksklusif untuk hari istimewa di ${cityName.value || 'kota Anda'}.`
+  }
+  return `Pesan karangan bunga segar pilihan terbaik untuk ${context}. Pengiriman cepat, tepat waktu, dan bergaransi kualitas premium ke ${cityName.value || 'seluruh Indonesia'}.`
+})
 </script>
 
 <template>
   <section class="catalog-page">
+    <Header />
     <div class="catalog-container">
-      <NuxtLink to="/" class="back-link">
-        <i class="ri-arrow-left-line"></i>
-        Kembali ke Beranda
-      </NuxtLink>
-
       <div v-if="pending" class="state-box">
         Memuat katalog produk...
       </div>
@@ -96,55 +170,78 @@ function goPage(nextPage) {
       </div>
 
       <template v-else>
-        <header class="catalog-hero">
-          <div>
-            <p class="catalog-eyebrow">Katalog Produk</p>
-            <h1>{{ data.subfilter ? data.subcategories.find(item => item.slug === data.subfilter)?.name : data.name }}</h1>
-            <p>
-              Pilih produk berdasarkan kategori, urutkan harga, dan gunakan pagination agar halaman tetap ringan.
-            </p>
+
+
+        <!-- Toolbar (Hanya tampil jika sedang filter subkat/search atau tidak ada sections) -->
+        <!-- Catalog Hero Section -->
+        <CatalogEditorialHero 
+          :title="heroTitle"
+          :eyebrow="heroEyebrow"
+          :image="heroImage"
+          :description="heroDescription"
+          :cityName="cityName"
+          @change-location="isLocationModalOpen = true"
+        />
+
+        <!-- Toolbar (Hanya tampil jika sedang filter subkat/search atau tidak ada sections) -->
+        <template v-if="!(data.sections?.length && !sub && !search)">
+          <div class="catalog-toolbar">
+            <div class="catalog-results-info">
+              <span class="results-dot"></span>
+              <span class="results-count">{{ data.products.total || 0 }}</span>
+              <span class="results-label">Pilihan Produk</span>
+            </div>
+
+            <div class="catalog-toolbar__filters">
+              <!-- Budget Filter Placeholder (as seen in screenshot) -->
+              <div class="filter-group">
+                <select>
+                  <option value="">- Pilihan Budget -</option>
+                  <option value="low">Di bawah 500rb</option>
+                  <option value="med">500rb - 1jt</option>
+                  <option value="high">Di atas 1jt</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <select :value="sort" @change="changeSort($event.target.value)">
+                  <option value="latest">- Urutkan -</option>
+                  <option value="latest">Terbaru</option>
+                  <option value="price_asc">Harga Terendah</option>
+                  <option value="price_desc">Harga Tertinggi</option>
+                  <option value="name_asc">Nama A-Z</option>
+                </select>
+              </div>
+            </div>
           </div>
-          <div class="catalog-count">
-            <strong>{{ data.products.total || 0 }}</strong>
-            <span>produk tersedia</span>
-          </div>
-        </header>
+        </template>
 
-        <div class="catalog-toolbar">
-          <form class="catalog-search" @submit.prevent="submitSearch">
-            <i class="ri-search-line"></i>
-            <input v-model="search" type="search" placeholder="Cari nama atau kode produk..." />
-            <button type="submit">Cari</button>
-          </form>
 
-          <div class="catalog-controls">
-            <label v-if="data.type === 'subcategorized'">
-              <span>Subkategori</span>
-              <select :value="sub" @change="changeSub($event.target.value)">
-                <option value="">Semua</option>
-                <option v-for="item in data.subcategories" :key="item.slug" :value="item.slug">
-                  {{ item.name }}
-                </option>
-              </select>
-            </label>
 
-            <label>
-              <span>Urutkan</span>
-              <select :value="sort" @change="changeSort($event.target.value)">
-                <option value="latest">Terbaru</option>
-                <option value="price_asc">Harga terendah</option>
-                <option value="price_desc">Harga tertinggi</option>
-                <option value="name_asc">Nama A-Z</option>
-              </select>
-            </label>
+        <!-- GRUP SUBKATEGORI (Tampil jika tidak ada filter subkat/search dan ada data sections) -->
+        <div v-if="data.sections?.length && !sub && !search" class="subcategory-sections">
+          <div v-for="section in data.sections" :key="section.id" class="subcategory-section">
+            <header class="section-head">
+              <div class="section-title-box">
+                <div class="section-badge">{{ data.name }}</div>
+                <h2>{{ section.name }}</h2>
+              </div>
+              <button class="section-link" @click="changeSub(section.slug)">
+                <span>Lihat Semua</span>
+                <i class="ri-arrow-right-line"></i>
+              </button>
+            </header>
 
-            <button type="button" class="reset-btn" @click="resetFilters">
-              Reset
-            </button>
+            <div class="product-grid">
+              <div v-for="product in section.items" :key="product.id" class="product-slot">
+                <ProductCard :product="product" />
+              </div>
+            </div>
           </div>
         </div>
 
-        <div v-if="data.products.data.length" class="product-grid">
+        <!-- GRID PRODUK STANDAR (Tampil jika sedang filter subkat, cari, atau tidak ada sections) -->
+        <div v-else-if="data.products.data.length" class="product-grid">
           <div v-for="product in data.products.data" :key="product.id" class="product-slot">
             <ProductCard :product="product" />
           </div>
@@ -154,7 +251,8 @@ function goPage(nextPage) {
           Produk tidak ditemukan untuk filter ini.
         </div>
 
-        <nav v-if="data.products.last_page > 1" class="pagination" aria-label="Navigasi halaman katalog">
+        <!-- Pagination hanya tampil jika tidak sedang dalam mode sections -->
+        <nav v-if="data.products.last_page > 1 && (sub || search || !data.sections?.length)" class="pagination" aria-label="Navigasi halaman katalog">
           <button
             :disabled="!data.products.prev_page_url"
             class="page-btn"
@@ -175,174 +273,233 @@ function goPage(nextPage) {
             <i class="ri-arrow-right-s-line"></i>
           </button>
         </nav>
+
+        <!-- FOOTER SECTIONS (Sekarang tampil di semua level kategori/subkategori) -->
+        <div class="catalog-footer-content">
+          
+          <!-- Recommended Products -->
+          <section v-if="!search" class="recommended-section">
+            <div class="section-head">
+              <span class="section-badge">Rekomendasi</span>
+              <h2>Anda Mungkin Suka</h2>
+              <p>Jelajahi koleksi unik lainnya di kota {{ data.filters.city || 'Anda' }} untuk menyempurnakan hadiah Anda.</p>
+            </div>
+            <div class="product-grid">
+              <div v-for="product in data.recommended" :key="product.id" class="product-slot">
+                <ProductCard :product="product" />
+              </div>
+            </div>
+          </section>
+
+          <!-- Consultant CTA -->
+          <ConsultantCTA :cityName="data.filters.city || 'Indonesia'" />
+
+          <!-- FAQ Section -->
+          <FaqSection :faqs="data.faqs" />
+
+          <!-- Static Gallery -->
+          <StaticGallery />
+        </div>
       </template>
     </div>
+
+    <!-- Location Modal -->
+    <LocationPicker 
+      :isOpen="isLocationModalOpen" 
+      @close="isLocationModalOpen = false"
+      @select="(c) => updateCatalog({ city: c.slug, page: 1 })"
+    />
   </section>
 </template>
 
 <style scoped>
 .catalog-page {
   min-height: 100vh;
-  padding: 34px 18px 72px;
-  background:
-    radial-gradient(circle at 10% 0%, rgba(180, 90, 114, 0.1), transparent 28%),
-    linear-gradient(180deg, #fff8fa 0%, #ffffff 42%);
+  background-color: #fffafb;
 }
 
 .catalog-container {
-  width: min(100%, 1200px);
+  width: min(100%, 1240px);
   margin: 0 auto;
+  padding: 40px 20px 100px;
 }
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 20px;
-  color: #843c52;
-  font-weight: 800;
-  text-decoration: none;
-}
-
+/* HERO REDESIGN */
 .catalog-hero {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 24px;
-  padding: 30px;
-  border: 1px solid rgba(232, 214, 218, 0.9);
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 18px 50px rgba(132, 60, 82, 0.09);
+  gap: 40px;
+  margin-bottom: 30px;
+  padding: 40px;
+  border-radius: 30px;
+  background: #fff;
+  border: 1px solid rgba(180, 90, 114, 0.1);
+  box-shadow: 0 15px 45px rgba(132, 60, 82, 0.05);
 }
 
 .catalog-eyebrow {
-  margin: 0 0 10px;
-  color: #b45a72;
-  font-size: 12px;
+  display: block;
+  font-size: 11px;
   font-weight: 900;
-  letter-spacing: 0.18em;
   text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #b45a72;
+  margin-bottom: 12px;
 }
 
 .catalog-hero h1 {
   margin: 0;
-  color: #843c52;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(32px, 4vw, 54px);
-  line-height: 1.05;
+  color: #5d2b38;
+  font-family: Georgia, serif;
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1.1;
+  font-weight: 800;
 }
 
 .catalog-hero p {
-  max-width: 680px;
-  margin: 12px 0 0;
-  color: #62666b;
-  line-height: 1.7;
+  max-width: 540px;
+  margin: 16px 0 0;
+  color: #7a7e83;
+  line-height: 1.6;
+  font-size: 16px;
 }
 
-.catalog-count {
-  display: grid;
-  place-items: center;
-  min-width: 138px;
-  padding: 18px;
-  border-radius: 18px;
+.catalog-count-badge {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  height: 140px;
   background: #843c52;
   color: #fff;
-  text-align: center;
+  border-radius: 24px;
+  transform: rotate(2deg);
+  box-shadow: 0 10px 30px rgba(132, 60, 82, 0.3);
 }
 
-.catalog-count strong {
-  font-size: 30px;
+.count-number {
+  font-size: 42px;
+  font-weight: 800;
   line-height: 1;
 }
 
-.catalog-count span {
-  margin-top: 6px;
-  font-size: 12px;
-  font-weight: 800;
+.count-label {
+  font-size: 10px;
+  font-weight: 900;
   text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 8px;
+  text-align: center;
 }
 
+/* TOOLBAR REDESIGN */
 .catalog-toolbar {
-  display: grid;
-  gap: 14px;
-  margin-bottom: 28px;
-  padding: 16px;
-  border: 1px solid rgba(232, 214, 218, 0.8);
-  border-radius: 20px;
-  background: #fff;
-  box-shadow: 0 12px 32px rgba(46, 35, 40, 0.06);
-}
-
-.catalog-search {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 8px 0 16px;
-  border: 1px solid #ead9d9;
-  border-radius: 14px;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 50px;
+  padding: 0 0 20px;
+  border-bottom: 1px solid #f1f1f1;
 }
 
-.catalog-search input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  outline: 0;
-  color: #34383b;
-}
-
-.catalog-search button,
-.reset-btn,
-.page-btn {
-  border: 0;
-  border-radius: 12px;
-  background: #843c52;
-  color: #fff;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.catalog-search button {
-  min-height: 36px;
-  padding: 0 16px;
-}
-
-.catalog-controls {
+.catalog-results-info {
   display: flex;
-  flex-wrap: wrap;
-  align-items: end;
+  align-items: center;
   gap: 12px;
 }
 
-.catalog-controls label {
-  display: grid;
-  gap: 6px;
-  min-width: min(100%, 190px);
-  color: #6f5a63;
-  font-size: 12px;
-  font-weight: 900;
-  text-transform: uppercase;
+.results-dot {
+  width: 6px;
+  height: 6px;
+  background: #333;
+  border-radius: 50%;
+}
+.results-count {
+  font-size: 20px;
+  font-weight: 800;
+  color: #333;
 }
 
-.catalog-controls select {
-  min-height: 42px;
-  border: 1px solid #ead9d9;
-  border-radius: 12px;
-  background: #fff;
-  color: #34383b;
-  padding: 0 12px;
-  font-weight: 700;
+.results-label {
+  font-size: 16px;
+  color: #666;
+  font-weight: 600;
 }
 
-.reset-btn {
-  min-height: 42px;
+.catalog-toolbar__filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.filter-group select {
+  height: 44px;
   padding: 0 16px;
-  background: #f4e5ea;
-  color: #843c52;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+  outline: none;
+  background-color: #f9f9f9;
+  cursor: pointer;
+  min-width: 160px;
 }
 
+.filter-reset-btn {
+  height: 44px;
+  padding: 0 20px;
+  border: none;
+  background: transparent;
+  color: #b45a72;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.filter-reset-btn:hover {
+  text-decoration: underline;
+}
+
+/* MASTER GALLERY */
+.master-gallery {
+  margin-bottom: 80px;
+}
+
+.gallery-head {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.gallery-label {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  color: #b45a72;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  margin-bottom: 12px;
+}
+
+.gallery-head h2 {
+  font-family: Georgia, serif;
+  font-size: 36px;
+  color: #5d2b38;
+  margin-bottom: 12px;
+}
+
+.gallery-head p {
+  color: #777;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* GRID & SLOTS */
 .product-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -353,12 +510,91 @@ function goPage(nextPage) {
   min-width: 0;
 }
 
+/* Subcategory Sections Styling */
+.subcategory-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 80px;
+  margin-bottom: 60px;
+}
+
+.subcategory-section {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(180, 90, 114, 0.1);
+}
+
+.section-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  background: #fdf2f5;
+  color: #b45a72;
+  font-size: 10px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.section-title-box h2 {
+  margin: 0;
+  color: #843c52;
+  font-family: Georgia, serif;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.section-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: #843c52;
+  color: #fff;
+  border: none;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.section-link:hover {
+  background: #b45a72;
+  transform: translateX(4px);
+  box-shadow: 0 4px 12px rgba(132, 60, 82, 0.2);
+}
+
+/* RECOMMENDED SECTION */
+.recommended-section {
+  margin-top: 80px;
+}
+
+.recommended-section .section-head {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  border: none;
+  margin-bottom: 40px;
+}
+
+/* PAGINATION */
 .pagination {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  margin-top: 34px;
+  gap: 20px;
+  margin: 60px 0;
   color: #6f5a63;
   font-weight: 800;
 }
@@ -366,21 +602,33 @@ function goPage(nextPage) {
 .page-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 42px;
-  padding: 0 16px;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 16px;
+  background: #843c52;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.3s;
 }
 
 .page-btn:disabled {
   cursor: not-allowed;
-  opacity: 0.42;
+  opacity: 0.4;
+  background: #e5cbd2;
 }
 
+/* STATE BOXES */
 .state-box {
-  padding: 50px 16px;
+  padding: 80px 20px;
   color: #6f5a63;
   text-align: center;
   font-weight: 800;
+  background: #fff;
+  border-radius: 24px;
+  margin: 40px 0;
 }
 
 .state-box--error {
@@ -388,11 +636,6 @@ function goPage(nextPage) {
 }
 
 @media (min-width: 768px) {
-  .catalog-toolbar {
-    grid-template-columns: minmax(260px, 1fr) auto;
-    align-items: center;
-  }
-
   .product-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 22px;
@@ -404,32 +647,41 @@ function goPage(nextPage) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 28px;
   }
+
+  .catalog-toolbar {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .catalog-toolbar__search {
+    flex: 1;
+  }
+
+  .catalog-toolbar__filters {
+    flex: 2;
+  }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .catalog-hero {
-    align-items: stretch;
     flex-direction: column;
-    padding: 22px 18px;
+    text-align: center;
+    padding: 30px 20px;
+    gap: 24px;
   }
 
-  .catalog-count {
-    width: 100%;
+  .catalog-count-badge {
+    width: 120px;
+    height: 120px;
+    transform: none;
   }
 
-  .catalog-search {
-    flex-wrap: wrap;
-    padding: 12px;
+  .catalog-hero h1 {
+    font-size: 32px;
   }
 
-  .catalog-search button,
-  .catalog-controls label,
-  .reset-btn {
-    width: 100%;
-  }
-
-  .pagination {
-    flex-wrap: wrap;
+  .section-title-box h2 {
+    font-size: 24px;
   }
 }
 </style>

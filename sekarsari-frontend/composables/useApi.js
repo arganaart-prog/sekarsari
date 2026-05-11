@@ -8,7 +8,6 @@ export const useApi = (path, options = {}) => {
   });
 
   return useFetch(url, {
-    key: options.key || (typeof path === 'function' ? undefined : unref(path)),
     ...options
   });
 };

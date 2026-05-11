@@ -105,6 +105,7 @@ class ProductController extends Controller
             'original_price' => 'nullable|numeric',
             'promo_price'    => 'nullable|numeric',
             'best_seller'    => 'nullable|boolean',
+            'size'           => 'nullable|string|max:255',
             'city_ids'       => 'nullable|array',
             'city_ids.*'     => 'exists:cities,id',
         ]);
@@ -134,6 +135,7 @@ class ProductController extends Controller
             'original_price' => 'nullable|numeric',
             'promo_price'    => 'nullable|numeric',
             'best_seller'    => 'nullable|boolean',
+            'size'           => 'nullable|string|max:255',
             'city_ids'       => 'nullable|array',
             'city_ids.*'     => 'exists:cities,id',
         ]);

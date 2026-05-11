@@ -1,9 +1,17 @@
 <script setup>
+import Header from '~/components/Header.vue'
+import GallerySection from '~/components/GallerySection.vue'
+import ProductCard from '~/components/ProductCard.vue'
+
 const route = useRoute()
 const config = useRuntimeConfig()
-const { data: product, pending, error } = await useAsyncData(`product-${route.params.id}`, () =>
+
+const { data: response, pending, error } = await useAsyncData(`product-${route.params.id}`, () =>
   $fetch(config.public.apiBase + `/products/${route.params.id}`)
 )
+
+const product = computed(() => response.value?.product)
+const relatedProducts = computed(() => response.value?.related || [])
 
 useHead({
   title: product.value ? `${product.value.name} - Sekarsari Florist` : 'Detail Produk',
@@ -14,117 +22,470 @@ useHead({
 
 const getWhatsAppLink = () => {
   if (!product.value) return '#'
-  const message = `Halo Kak, saya ingin pesan produk:\n*${product.value.name}*\nRp ${Number(product.value.promo_price || product.value.price).toLocaleString("id-ID")}\n\nLink: ${window.location.href}`;
+  
+  let url = ''
+  try {
+    url = useRequestURL().href
+  } catch (e) {
+    url = '#'
+  }
+  
+  const message = `Halo Kak, saya ingin pesan produk:\n*${product.value.name}*\nRp ${Number(product.value.promo_price || product.value.price).toLocaleString("id-ID")}\n\nLink: ${url}`;
   return `https://wa.me/6281234567890?text=${encodeURIComponent(message)}`;
+}
+
+const shareTo = (platform) => {
+  if (!import.meta.client) return
+  
+  const url = window.location.href
+  const text = `Cek produk cantik ini di Sekarsari Florist: ${product.value?.name}`
+  
+  const links = {
+    whatsapp: `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+    twitter: `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`,
+    pinterest: `https://pinterest.com/pin/create/button/?url=${encodeURIComponent(url)}&description=${encodeURIComponent(text)}`
+  }
+  
+  if (links[platform]) {
+    window.open(links[platform], '_blank')
+  }
 }
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#FFF5F8] pb-20">
-    <div class="container mx-auto px-6 py-10">
-      
-      <!-- Breadcrumb -->
-      <nav class="flex mb-8 text-sm text-gray-500 gap-2">
-        <NuxtLink to="/" class="hover:text-sekarsari transition">Home</NuxtLink>
-        <span>/</span>
-        <NuxtLink v-if="product?.category" :to="`/kategori/${product.category.slug}`" class="hover:text-sekarsari transition">
-          {{ product.category.name }}
-        </NuxtLink>
-        <span>/</span>
-        <span class="text-gray-800 font-medium line-clamp-1">{{ product?.name }}</span>
-      </nav>
+  <div class="min-h-screen bg-white">
+    <Header />
+    
+    <div class="product-preview-container">
+      <!-- Top Bar: Breadcrumb & Trust Badges -->
+      <div class="product-top-bar">
+        <nav class="breadcrumb">
+          <NuxtLink to="/">Home</NuxtLink>
+          <span class="sep">/</span>
+          <NuxtLink v-if="product?.category" :to="`/kategori/${product.category.slug}`">
+            {{ product.category.name }}
+          </NuxtLink>
+          <template v-if="product?.subcategory">
+            <span class="sep">/</span>
+            <NuxtLink :to="`/kategori/${product.category.slug}?sub=${product.subcategory.slug}`">
+              {{ product.subcategory.name }}
+            </NuxtLink>
+          </template>
+          <span class="sep">/</span>
+          <span class="active">{{ product?.name }}</span>
+        </nav>
 
-      <div v-if="pending" class="flex justify-center py-20">
-        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-sekarsari"></div>
+        <div class="trust-badges-top">
+          <div class="badge-item">
+            <i class="ri-truck-fill"></i>
+            <span>Gratis Ongkir</span>
+          </div>
+          <div class="badge-item">
+            <i class="ri-shield-check-fill"></i>
+            <span>Pembayaran Aman</span>
+          </div>
+          <div class="badge-item">
+            <i class="ri-verified-badge-fill"></i>
+            <span>Garansi Pasti Sampai</span>
+          </div>
+        </div>
       </div>
 
-      <div v-else-if="error" class="text-center py-20">
-        <h2 class="text-2xl font-bold text-gray-800">Ups! Produk tidak ditemukan</h2>
-        <NuxtLink to="/" class="mt-4 inline-block text-sekarsari hover:underline">Kembali ke Beranda</NuxtLink>
+      <div v-if="pending" class="loading-state">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-[#843C52]"></div>
       </div>
 
-      <div v-else-if="product" class="bg-white rounded-[32px] shadow-xl overflow-hidden border border-pink-100">
-        <div class="flex flex-col md:flex-row">
+      <div v-else-if="error" class="error-state">
+        <h2 class="text-xl font-bold">Produk tidak ditemukan</h2>
+      </div>
+
+      <div v-else-if="product" class="product-layout">
+        <!-- LEFT: Image & Promo -->
+        <div class="product-visual">
+          <div class="image-box">
+            <img :src="useImageUrl(product.image)" :alt="product.name" />
+          </div>
+          <div class="delivery-banner">
+            <i class="ri-truck-line"></i>
+            <span>Sameday Delivery Available</span>
+          </div>
+        </div>
+
+        <!-- RIGHT: Details -->
+        <div class="product-info">
+          <div v-if="product.best_seller" class="badge-best-seller">Best Seller</div>
           
-          <!-- IMAGE AREA -->
-          <div class="md:w-1/2 p-6 md:p-10 bg-gray-50">
-            <div class="aspect-square rounded-2xl overflow-hidden shadow-inner bg-white border border-gray-100">
-              <img 
-                :src="useImageUrl(product.image)" 
-                class="w-full h-full object-cover transition duration-500 hover:scale-110"
-                :alt="product.name"
-              />
+          <h1 class="product-name">{{ product.name }}</h1>
+          
+          <div class="price-row">
+            <span class="price">Rp {{ Number(product.promo_price || product.price).toLocaleString("id-ID") }}</span>
+            <span class="free-delivery-badge">🚚 Free Delivery</span>
+          </div>
+
+          <!-- Description Section (from screenshot) -->
+          <div class="rich-description">
+            <h3 class="section-title">Deskripsi Produk</h3>
+            <div class="description-content">
+              <p v-if="product.description" style="white-space: pre-line;">{{ product.description }}</p>
+              <div v-else class="placeholder-desc">
+                <p>Rangkaian {{ product.category?.name || 'bunga' }} premium khusus untuk momen spesial Anda.</p>
+                <p>Dengan rangkaian yang dirangkai oleh florist profesional, Anda dapat menunjukkan rasa perhatian dan apresiasi kepada orang tercinta.</p>
+                <p>Produk ini menggunakan material berkualitas tinggi dan bunga segar untuk memastikan tampilan terbaik dan ketahanan maksimal.</p>
+              </div>
+            </div>
+
+            <!-- Features as dynamic tags or simple list -->
+            <div class="feature-tags mt-6">
+              <span class="feat-tag" v-if="product.size"><i class="ri-ruler-2-line"></i> Ukuran: {{ product.size }}</span>
+              <span class="feat-tag"><i class="ri-award-line"></i> Kualitas Premium</span>
+              <span class="feat-tag"><i class="ri-focus-3-line"></i> Real Pict Guarantee</span>
             </div>
           </div>
 
-          <!-- INFO AREA -->
-          <div class="md:w-1/2 p-8 md:p-12 flex flex-col">
-            <div class="mb-6">
-              <span class="inline-block px-3 py-1 bg-pink-100 text-sekarsari text-xs font-bold rounded-full uppercase tracking-wider mb-3">
-                {{ product.category?.name }}
+          <div class="share-section mt-10">
+            <p class="share-title">Rekomendasikan Produk ini :</p>
+            <div class="share-icons">
+              <button @click="shareTo('whatsapp')" class="share-btn wa"><i class="ri-whatsapp-line"></i></button>
+              <button @click="shareTo('facebook')" class="share-btn fb"><i class="ri-facebook-fill"></i></button>
+              <button @click="shareTo('twitter')" class="share-btn tw"><i class="ri-twitter-x-fill"></i></button>
+              <button @click="shareTo('pinterest')" class="share-btn pt"><i class="ri-pinterest-fill"></i></button>
+            </div>
+          </div>
+
+          <div class="category-meta mt-6">
+            <p>Kategori : 
+              <NuxtLink :to="`/kategori/${product.category.slug}`" class="cat-link">{{ product.category.name }}</NuxtLink>
+              <span v-if="product.subcategory">, 
+                <NuxtLink :to="`/kategori/${product.category.slug}?sub=${product.subcategory.slug}`" class="cat-link">{{ product.subcategory.name }}</NuxtLink>
               </span>
-              <h1 class="text-3xl md:text-4xl font-extrabold text-[#7A324E] leading-tight mb-4">
-                {{ product.name }}
-              </h1>
-              <p class="text-gray-400 text-sm font-mono tracking-tighter">SKU: {{ product.product_code }}</p>
-            </div>
+            </p>
+          </div>
 
-            <div class="mb-8">
-              <div v-if="product.promo_price" class="flex flex-col">
-                <div class="flex items-center gap-3">
-                  <span class="text-4xl font-extrabold text-[#772948]">
-                    Rp {{ Number(product.promo_price).toLocaleString("id-ID") }}
-                  </span>
-                  <span class="px-2 py-1 bg-red-500 text-white text-xs font-bold rounded">PROMO</span>
-                </div>
-                <span class="text-lg text-gray-400 line-through mt-1">
-                  Rp {{ Number(product.original_price ?? product.price).toLocaleString("id-ID") }}
-                </span>
-              </div>
-              <div v-else class="flex flex-col">
-                <span class="text-4xl font-extrabold text-[#7A324E]">
-                  Rp {{ Number(product.price).toLocaleString("id-ID") }}
-                </span>
-                <span v-if="product.original_price" class="text-lg text-gray-400 line-through mt-1">
-                  Rp {{ Number(product.original_price).toLocaleString("id-ID") }}
-                </span>
-              </div>
-            </div>
-
-            <div class="prose prose-pink max-w-none mb-10 text-gray-700 leading-relaxed">
-              <h3 class="text-lg font-bold text-gray-800 mb-2">Deskripsi Produk</h3>
-              <p v-if="product.description">{{ product.description }}</p>
-              <p v-else class="text-gray-400 italic">Tidak ada deskripsi untuk produk ini.</p>
-            </div>
-
-            <!-- CTA -->
-            <div class="mt-auto pt-8 border-t border-gray-100 flex flex-col sm:flex-row gap-4">
-              <a 
-                :href="getWhatsAppLink()"
-                target="_blank"
-                class="flex-1 bg-green-500 text-white px-8 py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 shadow-lg hover:bg-green-600 transition duration-300 transform hover:scale-[1.02]"
-              >
-                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893-.001-3.189-1.248-6.189-3.515-8.452"/>
-                </svg>
-                Pesan lewat WhatsApp
-              </a>
-            </div>
+          <div class="action-row mt-10">
+            <a :href="getWhatsAppLink()" target="_blank" class="btn-whatsapp">
+              <i class="ri-whatsapp-line"></i>
+              Pesan Sekarang via WhatsApp
+            </a>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- RELATED PRODUCTS SECTION -->
+    <div v-if="relatedProducts.length > 0" class="related-products-section">
+      <div class="container-custom">
+        <div class="section-header">
+          <h2 class="title">Produk Terkait</h2>
+          <div class="accent-line"></div>
+        </div>
+        <div class="product-grid">
+          <ProductCard v-for="p in relatedProducts" :key="p.id" :product="p" />
+        </div>
+      </div>
+    </div>
+
+    <!-- GALLERY SECTION -->
+    <GallerySection />
   </div>
 </template>
 
 <style scoped>
-.text-sekarsari {
+.product-preview-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 20px 60px;
+}
+
+/* Top Bar Layout */
+.product-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  padding: 15px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+/* Trust Badges Top */
+.trust-badges-top {
+  display: flex;
+  gap: 25px;
+}
+
+.badge-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e63946;
+}
+
+.badge-item i {
+  font-size: 16px;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #888;
+}
+
+.breadcrumb a {
+  color: #555;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.breadcrumb a:hover {
   color: #843C52;
 }
-.bg-sekarsari {
-  background-color: #843C52;
+
+.breadcrumb .sep {
+  color: #ccc;
 }
-.border-sekarsari {
-  border-color: #843C52;
+
+.breadcrumb .active {
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+.product-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: start;
+}
+
+.product-visual {
+  position: sticky;
+  top: 100px;
+}
+
+.image-box {
+  background: #f8f8f8;
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 1/1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  border: 1px solid #f0f0f0;
+}
+
+.image-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 40px rgba(0,0,0,0.1));
+}
+
+.delivery-banner {
+  background: #e63946;
+  color: white;
+  padding: 14px 20px;
+  border-radius: 12px;
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.product-info {
+  padding-top: 10px;
+}
+
+.badge-best-seller {
+  display: inline-block;
+  background: #2d6a4f;
+  color: white;
+  padding: 5px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  text-transform: uppercase;
+}
+
+.product-name {
+  font-size: 36px;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin-bottom: 16px;
+  font-family: 'Playfair Display', serif;
+}
+
+.price-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 40px;
+}
+
+.price {
+  font-size: 28px;
+  font-weight: 700;
+  color: #333;
+}
+
+.free-delivery-badge {
+  font-size: 13px;
+  color: #2d6a4f;
+  font-weight: 600;
+  background: #f1f8f5;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+
+/* Rich Description */
+.section-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #1a1a1a;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.description-content {
+  color: #555;
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+.feature-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.feat-tag {
+  background: #fdf2f4;
+  color: #843c52;
+  padding: 6px 14px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Share Section */
+.share-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 15px;
+}
+
+.share-icons {
+  display: flex;
+  gap: 12px;
+}
+
+.share-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  transition: all 0.2s;
+  background: white;
+  color: #555;
+}
+
+.share-btn:hover {
+  transform: translateY(-3px);
+  color: white;
+}
+
+.share-btn.wa:hover { background: #25d366; border-color: #25d366; }
+.share-btn.fb:hover { background: #1877f2; border-color: #1877f2; }
+.share-btn.tw:hover { background: #000000; border-color: #000000; }
+.share-btn.pt:hover { background: #bd081c; border-color: #bd081c; }
+
+.category-meta {
+  font-size: 14px;
+  color: #777;
+}
+
+.cat-link {
+  color: #2d6a4f;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.btn-whatsapp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #25d366;
+  color: white;
+  padding: 20px 32px;
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 25px rgba(37, 211, 102, 0.2);
+}
+
+/* Related Products */
+.related-products-section {
+  padding: 80px 0;
+  background: #fdfdfd;
+  border-top: 1px solid #f0f0f0;
+}
+
+.container-custom {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.section-header .title {
+  font-size: 32px;
+  font-weight: 800;
+  color: #3a1a24;
+  margin-bottom: 15px;
+  font-family: 'Playfair Display', serif;
+}
+
+.accent-line {
+  width: 60px;
+  height: 3px;
+  background: #843c52;
+  margin: 0 auto;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30px;
+}
+
+@media (max-width: 1024px) {
+  .product-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .product-layout { grid-template-columns: 1fr; }
+  .product-visual { position: static; }
+  .product-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; }
+  .trust-badges-top { justify-content: center; gap: 15px; overflow-x: auto; }
 }
 </style>

@@ -17,6 +17,11 @@ class CacheService
         return Cache::remember(self::PREFIX . 'home_v4', self::TTL, $callback);
     }
 
+    public function rememberHomeCity(string $citySlug, callable $callback): mixed
+    {
+        return Cache::remember(self::PREFIX . "home_city_{$citySlug}_v4", self::TTL, $callback);
+    }
+
     /* ===============================================
      * CATEGORY PAGE
      * =============================================== */
@@ -92,6 +97,7 @@ class CacheService
         $knownSlugs = \App\Models\City::pluck('slug')->toArray();
 
         foreach ($knownSlugs as $slug) {
+            Cache::forget(self::PREFIX . "home_city_{$slug}_v4");
             for ($page = 1; $page <= 10; $page++) {
                 Cache::forget(self::PREFIX . "city_{$slug}_p{$page}");
             }

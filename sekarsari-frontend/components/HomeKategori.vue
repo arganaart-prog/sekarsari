@@ -11,8 +11,9 @@ const props = defineProps({
 })
 
 function getLink(base) {
-  if (!props.citySlug) return base;
-  return base.includes('?') ? `${base}&city=${props.citySlug}` : `${base}?city=${props.citySlug}`;
+  const separator = base.includes('?') ? '&' : '?';
+  if (!props.citySlug) return `${base}${separator}refer=home`;
+  return `${base}${separator}city=${props.citySlug}&refer=city`;
 }
 </script>
 

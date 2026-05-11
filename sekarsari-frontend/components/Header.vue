@@ -90,8 +90,8 @@
             Home
           </NuxtLink>
 
-          <!-- PRODUCTS DROPDOWN -->
-          <div class="relative group">
+          <!-- PRODUCTS DROPDOWN (Hidden on catalog) -->
+          <div v-if="!$route.path.startsWith('/kategori')" class="relative group">
             <div class="flex items-center gap-1 cursor-pointer py-2">
               <span class="nav-link font-semibold" :class="{ 'nav-link-active': $route.path.includes('/kategori') }">
                 Produk
@@ -149,8 +149,9 @@
             Blog
           </NuxtLink>
 
-          <!-- GALLERY -->
+          <!-- GALLERY (Hidden on catalog) -->
           <button 
+            v-if="!$route.path.startsWith('/kategori')"
             @click="scrollToGallery" 
             class="nav-link cursor-pointer flex items-center gap-1"
           >
@@ -240,10 +241,10 @@
       >
         <div class="flex flex-col py-4 px-6 space-y-4">
           <NuxtLink to="/" class="text-gray-800 font-semibold" @click="closeDropdowns">Home</NuxtLink>
-          <NuxtLink to="/kategori/bunga-papan" class="text-gray-800 font-semibold" @click="closeDropdowns">Produk</NuxtLink>
+          <NuxtLink v-if="!$route.path.startsWith('/kategori')" to="/kategori/bunga-papan" class="text-gray-800 font-semibold" @click="closeDropdowns">Produk</NuxtLink>
           <NuxtLink to="/testimoni" class="text-gray-800 font-semibold" @click="closeDropdowns">Testimonial</NuxtLink>
           <NuxtLink to="/blog" class="text-gray-800 font-semibold" @click="closeDropdowns">Blog</NuxtLink>
-          <button @click="scrollToGallery" class="text-left text-gray-800 font-semibold">Gallery</button>
+          <button v-if="!$route.path.startsWith('/kategori')" @click="scrollToGallery" class="text-left text-gray-800 font-semibold">Gallery</button>
           <NuxtLink to="/tentang-kami" class="text-gray-800 font-semibold" @click="closeDropdowns">Tentang Kami</NuxtLink>
           <NuxtLink to="/faq" class="text-gray-800 font-semibold" @click="closeDropdowns">FAQ</NuxtLink>
           
@@ -273,7 +274,7 @@ if (route.path === '/' || route.path.startsWith('/kota-')) {
     script: [
       {
         key: 'scroll-fix',
-        innerHTML: `if(location.pathname==='/' || location.pathname.startsWith('/kota-')){history.scrollRestoration='manual';document.documentElement.style.visibility='hidden';}`,
+        innerHTML: `if(window.location.pathname==='/' || window.location.pathname.startsWith('/kota-')){history.scrollRestoration='manual';document.documentElement.style.visibility='hidden';}`,
       }
     ]
   });
@@ -357,50 +358,59 @@ const closeDropdowns = () => {
 /* LOGO SEMI-CIRCLE SMALL (NAVBAR) */
 .logo-box-sm {
   background: white;
-  border-radius: 0 0 50% 50%;
-  padding: 4px 8px;
+  border-radius: 12px;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
 }
 
 /* SEARCH BAR */
 .search-bar {
-  background: rgba(255,255,255,0.18);
-  backdrop-filter: blur(8px);
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
   border-radius: 30px;
-  border: 1px solid rgba(255,255,255,0.25);
-  transition: all 0.3s ease;
+  border: 1px solid rgba(255,255,255,0.2);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   width: 100%;
-  max-width: 400px;
+  max-width: 360px;
 }
 
 .search-bar:focus-within {
   background: rgba(255,255,255,0.25);
-  border-color: rgba(255,255,255,0.4);
+  border-color: rgba(255,255,255,0.5);
+  max-width: 400px;
 }
 
 /* NAVBAR */
 .navbar {
-  background: #C18098;
-  border-top: 1px solid rgba(255,255,255,0.4);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  background: #AA617C;
+  background: linear-gradient(90deg, #AA617C 0%, #B47189 100%);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  height: 72px;
+  display: flex;
+  align-items: center;
 }
 
 .nav-link {
-  @apply text-white/90 hover:text-white transition-all duration-200 relative;
+  @apply text-white/85 hover:text-white transition-all duration-300 relative text-sm tracking-wide;
 }
 
-.nav-link.router-link-active {
-  @apply text-white font-semibold;
+.nav-link.nav-link-active {
+  @apply text-white font-bold;
 }
 
-.nav-link.router-link-active::after {
+.nav-link.nav-link-active::after {
   content: '';
   position: absolute;
-  bottom: -8px;
-  left: 0;
-  width: 100%;
-  height: 2px;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
   background: white;
-  border-radius: 2px;
+  border-radius: 50%;
 }
 
 /* DROPDOWN CONTAINER - FIXED GAP */

@@ -522,6 +522,14 @@
                                 </div>
                             </div>
 
+                            <!-- UKURAN -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold fs-6">Ukuran (Optional)</label>
+                                <input type="text" class="form-control" name="size" value="{{ $product->size }}" 
+                                       placeholder="Contoh: 1.5 x 2m"
+                                       id="productSize">
+                            </div>
+
                             <div class="col-12">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <label class="form-label fw-semibold fs-6 mb-0">Kota Tujuan</label>

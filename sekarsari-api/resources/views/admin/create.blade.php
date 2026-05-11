@@ -135,6 +135,14 @@
                     </div>
                 </div>
 
+                <!-- Ukuran -->
+                <div class="col-md-6">
+                    <label class="form-label">Ukuran (Optional)</label>
+                    <div class="input-group">
+                        <input type="text" name="size" id="productSize" class="form-control" placeholder="Contoh: 1.5 x 2m">
+                    </div>
+                </div>
+
                 <div class="col-12">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <label class="form-label mb-0">Kota Tujuan</label>

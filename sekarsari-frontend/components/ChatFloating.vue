@@ -350,31 +350,38 @@ const fetchMessages = async () => {
       params: { session_id: sessionId.value }
     })
     
-    const prevServerCount = messages.value.filter(m => !m._local).length
-    const hasNew = data.length > prevServerCount
+    let hasNew = false
+    let hasAIReply = false
     
-    if (hasNew) {
-      setTimeout(() => { isTyping.value = false }, 500)
+    for (const serverMsg of data) {
+      const existing = messages.value.find(m => m.id === serverMsg.id)
+      if (!existing) {
+        const localMatch = messages.value.find(m => m._local && m.message === serverMsg.message && !m.is_admin)
+        if (localMatch) {
+          // Timpa pesan lokal dengan ID server agar tidak berkedip
+          localMatch.id = serverMsg.id
+          localMatch._local = false
+          localMatch.created_at = serverMsg.created_at
+        } else {
+          messages.value.push(serverMsg)
+          hasNew = true
+          if (serverMsg.is_admin) hasAIReply = true
+        }
+      }
     }
     
-    // Gabungkan: pakai data server + tambahkan pesan lokal yang belum ada di server
-    const serverIds = new Set(data.map(m => m.id))
-    const pendingLocal = messages.value.filter(m => m._local && !serverIds.has(m.id))
-    const merged = [...data, ...pendingLocal]
-    
-    // PENTING: Jangan pernah menyusutkan jumlah pesan (never shrink)
-    // Ini mencegah balasan AI menghilang karena race condition atau network hiccup
-    if (merged.length >= messages.value.filter(m => !m._local).length) {
-      messages.value = merged
+    if (hasAIReply) {
+      isTyping.value = false
     }
     
-    // Auto-scroll HANYA jika ada pesan baru & user dekat bawah
     if (hasNew) {
-      scrollToBottom(false, 'smooth')
+      nextTick(() => {
+        scrollToBottom(true, 'smooth')
+        setTimeout(() => scrollToBottom(true, 'smooth'), 300)
+        setTimeout(() => scrollToBottom(true, 'smooth'), 800)
+      })
     }
   } catch (err) {
-    // PENTING: Jangan modifikasi messages.value saat error!
-    // Ini mencegah balasan AI yang sudah tampil menghilang
     console.error('Gagal memuat pesan:', err)
   }
 }
@@ -436,8 +443,7 @@ const sendMessage = async (msg) => {
       method: 'POST',
       body: payload
     })
-    // Hapus semua pesan lokal karena server sudah menyimpannya
-    messages.value = messages.value.filter(m => !m._local)
+    // Jangan hapus pesan lokal di sini agar tidak berkedip
     isSending.value = false // Buka guard sebelum fetch
     await fetchMessages()
   } catch (err) {

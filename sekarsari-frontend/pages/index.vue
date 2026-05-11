@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import GallerySection from '~/components/GallerySection.vue'
 import Header from '~/components/Header.vue'
 import BestSeller from '~/components/BestSeller.vue'

@@ -21,6 +21,7 @@ class Product extends Model
         'image',
         'sort_order',
         'best_seller',
+        'size',
     ];
 
     protected $appends = ['image_url'];
