@@ -2,11 +2,16 @@
 import { computed, ref } from 'vue'
 import Header from '~/components/Header.vue'
 
-useHead({
-  title: 'Area Pengiriman | Sekarsari Florist',
-  meta: [
-    { name: 'description', content: 'Daftar kota dan area jangkauan pengiriman Sekarsari Florist di seluruh Indonesia.' }
-  ]
+useSeo({
+  title: 'Area Pengiriman Bunga Indonesia | Sekarsari Florist Malang',
+  description: 'Lihat daftar kota jangkauan pengiriman Sekarsari Florist Malang untuk pesan bunga online, karangan bunga, buket, dan bunga papan di Indonesia.',
+  path: '/kota',
+  schema: {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Area Pengiriman Sekarsari Florist Malang',
+    description: 'Daftar kota tujuan pengiriman bunga Sekarsari Florist Malang.'
+  }
 })
 
 const search = ref('')

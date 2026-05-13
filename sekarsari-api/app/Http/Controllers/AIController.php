@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use App\Models\Product;
 
 class AIController extends Controller
@@ -86,8 +87,8 @@ class AIController extends Controller
 
         try {
             $models = array_unique(array_filter([
-                config('services.gemini.model', 'gemini-2.5-flash'),
-                config('services.gemini.fallback_model', 'gemini-2.5-flash-lite'),
+                config('services.gemini.model', 'gemini-1.5-flash'),
+                config('services.gemini.fallback_model', 'gemini-1.5-flash-lite'),
             ]));
 
             $response = null;
@@ -142,6 +143,11 @@ class AIController extends Controller
     {
         $request->validate([
             'image' => 'required|string',
+            'category' => 'nullable|string|max:120',
+            'occasion' => 'nullable|string|max:120',
+            'city' => 'nullable|string|max:160',
+            'product_code' => 'nullable|string|max:80',
+            'price' => 'nullable|string|max:80',
         ]);
 
         $apiKey = config('services.gemini.key') ?? env('GEMINI_API_KEY');
@@ -152,21 +158,130 @@ class AIController extends Controller
         $base64Image = preg_replace('/^data:image\/\w+;base64,/', '', $request->image);
         $mimeType = mime_content_type('data://application/octet-stream;base64,' . $base64Image) ?: 'image/jpeg';
 
-        $prompt = "Anda adalah pakar merangkai bunga dan copywriter handal. Analisis gambar buket bunga ini.
-        Tugas Anda:
-        1. Berikan 5 pilihan nama produk (bisa bahasa Inggris atau campuran) yang sangat elegan, eksklusif, dan sesuai dengan visual di gambar (misalnya warna bunga, jenis bunga, atau nuansa wadahnya). Contoh: Crimson Royal Bouquet, Velvet Rose Harmony. Nama tidak boleh pasaran.
-        2. Buatkan deskripsi produk 1 paragraf (bahasa Indonesia) yang memikat (soft-selling), mendeskripsikan secara detail keindahan bunga yang ada di gambar, dan cocok untuk toko Sekarsari Florist.
-        
-        WAJIB kembalikan dalam format JSON murni:
-        {
-            \"names\": [\"Nama 1\", \"Nama 2\", \"Nama 3\", \"Nama 4\", \"Nama 5\"],
-            \"description\": \"Teks deskripsi...\"
-        }";
+        $category = trim((string) $request->input('category', 'Tidak diketahui'));
+        $occasion = trim((string) $request->input('occasion', 'Tidak ditentukan'));
+        $city = trim((string) $request->input('city', 'Malang'));
+        $productCode = trim((string) $request->input('product_code', 'Akan dibuat otomatis'));
+        $price = trim((string) $request->input('price', 'Tidak dicantumkan'));
+
+        $prompt = <<<PROMPT
+Kamu adalah asisten SEO untuk website florist Indonesia bernama Sekarsari Florist Malang.
+
+Tugasmu adalah menganalisis gambar produk bunga yang diupload admin, lalu membuat nama produk, slug, deskripsi, dan meta SEO yang relevan dengan gambar, kategori, dan kota target.
+
+Gunakan bahasa Indonesia yang natural, jelas, dan cocok untuk pembeli florist di Indonesia.
+
+Data produk:
+- Brand: Sekarsari Florist Malang
+- Kategori: {$category}
+- Subkategori/tema acara: {$occasion}
+- Kota target: {$city}
+- Kode produk: {$productCode}
+- Harga: {$price}
+
+Aturan umum:
+1. Jangan gunakan nama puitis berbahasa Inggris seperti "Azure Ascend Garland", "Ethereal Bloom Serenade", atau "Crimson Rose Reverie".
+2. Nama produk harus mengandung keyword yang dicari orang Indonesia.
+3. Nama produk harus sesuai dengan kategori dan gambar.
+4. Jangan menyebut duka cita jika gambar tidak menunjukkan produk duka cita.
+5. Jangan menyebut wedding jika gambar tidak menunjukkan produk wedding.
+6. Jangan mengarang kota selain kota target yang diberikan admin.
+7. Jangan membuat klaim seperti termurah, gratis ongkir, pengiriman 24 jam, ready stock, atau garansi kecuali data tersebut diberikan.
+8. Deskripsi harus jelas, membantu pembeli, dan SEO-friendly.
+9. Deskripsi jangan terlalu puitis.
+10. Panjang deskripsi utama 80-130 kata.
+11. Jika produk bisa custom tulisan, sebutkan secara natural khusus untuk produk yang memang lazim memakai tulisan seperti bunga papan, standing flower, atau dekorasi custom.
+12. Jika pemesanan diarahkan ke WhatsApp, sebutkan secara natural.
+13. Kode produk jangan dimasukkan ke nama produk, cukup gunakan sebagai referensi internal.
+14. Output harus JSON valid tanpa markdown.
+15. Berikan 5 pilihan nama produk dalam field "names"; pilihan pertama harus paling SEO-friendly dan paling aman.
+16. Slug harus huruf kecil, pakai tanda hubung, tanpa karakter khusus, dan dibuat dari nama produk pilihan pertama.
+17. SEO title maksimal 60 karakter jika memungkinkan.
+18. SEO description 120-155 karakter jika memungkinkan.
+
+Panduan nama berdasarkan kategori:
+
+Jika kategori adalah "Bunga Papan":
+Gunakan pola seperti:
+- Bunga Papan Duka Cita {$city}
+- Bunga Papan Ucapan Selamat {$city}
+- Bunga Papan Wedding {$city}
+- Bunga Papan Grand Opening {$city}
+- Papan Bunga Belasungkawa {$city}
+Tambahkan pembeda seperti Elegan, Premium, Minimalis, Putih Ungu, Pink Pastel, Merah Kuning, atau Eksklusif jika sesuai gambar.
+
+Jika kategori adalah "Standing Flower":
+Gunakan pola seperti:
+- Standing Flower Congratulations {$city}
+- Standing Flower Duka Cita {$city}
+- Standing Flower Pembukaan Toko {$city}
+- Standing Flower Ucapan Selamat {$city}
+- Standing Flower Premium {$city}
+Tambahkan pembeda berdasarkan warna, bentuk, atau tema acara.
+
+Jika kategori adalah "Hand Bouquet" atau "Buket Bunga":
+Gunakan pola seperti:
+- Buket Bunga Mawar {$city}
+- Buket Bunga Wisuda {$city}
+- Hand Bouquet Anniversary
+- Buket Bunga Romantis
+- Buket Bunga Mawar Pink
+- Buket Bunga Graduation
+Tambahkan pembeda seperti Pink Pastel, Mawar Merah, Putih Elegan, Premium, atau Minimalis jika sesuai gambar.
+
+Jika kategori adalah "Bunga Meja":
+Gunakan pola seperti:
+- Bunga Meja Dekorasi Elegan
+- Bunga Meja Pernikahan
+- Bunga Meja Kantor
+- Bunga Meja Mawar
+- Rangkaian Bunga Meja Premium
+Tambahkan pembeda berdasarkan warna dan fungsi.
+
+Jika kategori adalah "Paper Flower":
+Gunakan pola seperti:
+- Paper Flower Dekorasi
+- Paper Flower Backdrop
+- Paper Flower Wedding
+- Paper Flower Ulang Tahun
+- Dekorasi Paper Flower Custom
+Tambahkan pembeda berdasarkan tema, warna, atau acara.
+
+Jika kategori adalah "Wedding":
+Gunakan pola seperti:
+- Dekorasi Bunga Wedding {$city}
+- Bunga Pernikahan Elegan
+- Rangkaian Bunga Wedding Premium
+- Bunga Papan Wedding {$city}
+- Hand Bouquet Pengantin
+Sesuaikan dengan produk pada gambar.
+
+Jika kategori tidak dikenal atau kategori baru:
+Buat nama produk dengan pola:
+[Jenis produk yang terdeteksi] + [kegunaan/acara] + [kota jika relevan] + [ciri pembeda]
+Jika tidak yakin, jangan menebak terlalu spesifik. Gunakan nama yang aman dan beri confidence_note.
+
+Output JSON:
+{
+  "names": ["", "", "", "", ""],
+  "name": "",
+  "slug": "",
+  "short_description": "",
+  "description": "",
+  "seo_title": "",
+  "seo_description": "",
+  "alt_text": "",
+  "detected_product_type": "",
+  "detected_occasion": "",
+  "suggested_category": "",
+  "confidence_note": ""
+}
+PROMPT;
 
         try {
             $models = array_unique(array_filter([
-                config('services.gemini.model', 'gemini-2.5-flash'),
-                config('services.gemini.fallback_model', 'gemini-2.5-flash-lite'),
+                config('services.gemini.model', 'gemini-1.5-flash'),
+                config('services.gemini.fallback_model', 'gemini-1.5-flash-lite'),
             ]));
 
             $response = null;
@@ -204,7 +319,33 @@ class AIController extends Controller
                 $rawContent = str_replace(['```json', '```'], '', $rawContent);
                 $decoded = json_decode(trim($rawContent), true);
                 
-                if ($decoded && isset($decoded['names']) && isset($decoded['description'])) {
+                if ($decoded && (isset($decoded['names']) || isset($decoded['name'])) && isset($decoded['description'])) {
+                    $name = trim((string) ($decoded['name'] ?? ($decoded['names'][0] ?? 'Produk Bunga Sekarsari Florist Malang')));
+                    $names = $decoded['names'] ?? [$name];
+
+                    if (!is_array($names)) {
+                        $names = [$name];
+                    }
+
+                    $names = array_values(array_unique(array_filter(array_map('trim', $names))));
+
+                    if (!in_array($name, $names, true)) {
+                        array_unshift($names, $name);
+                    }
+
+                    $decoded['name'] = $name;
+                    $decoded['names'] = array_slice($names, 0, 5);
+                    $decoded['slug'] = $decoded['slug'] ?? Str::slug($name);
+                    $decoded['short_description'] = $decoded['short_description'] ?? Str::limit(strip_tags($decoded['description']), 120, '');
+                    $decoded['seo_title'] = $decoded['seo_title'] ?? Str::limit($name . ' | Sekarsari Florist Malang', 60, '');
+                    $decoded['seo_description'] = $decoded['seo_description'] ?? Str::limit(strip_tags($decoded['description']), 155, '');
+                    $decoded['alt_text'] = $decoded['alt_text'] ?? $name . ' dari Sekarsari Florist Malang';
+                    $decoded['image_alt'] = $decoded['image_alt'] ?? $decoded['alt_text'];
+                    $decoded['detected_product_type'] = $decoded['detected_product_type'] ?? '';
+                    $decoded['detected_occasion'] = $decoded['detected_occasion'] ?? '';
+                    $decoded['suggested_category'] = $decoded['suggested_category'] ?? $category;
+                    $decoded['confidence_note'] = $decoded['confidence_note'] ?? '';
+
                     return response()->json($decoded);
                 }
                 return response()->json(['error' => 'Format AI tidak sesuai: ' . $rawContent], 500);

@@ -275,5 +275,25 @@ const emit = defineEmits(['change-location'])
   .editorial-hero__title {
     font-size: 32px;
   }
+
+  .editorial-hero__btn {
+    width: 100%;
+    padding: 14px 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .editorial-hero {
+    padding: 24px 16px;
+    border-radius: 18px;
+  }
+
+  .editorial-hero__title {
+    font-size: 28px;
+  }
+
+  .editorial-hero__desc {
+    font-size: 14px;
+  }
 }
 </style>

@@ -56,7 +56,7 @@ Route::post('/admin/logout', [AuthController::class, 'logout'])->name('admin.log
 | PROTECTED ADMIN ROUTES
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'admin'])->group(function () {
 
     /* DASHBOARD */
     Route::get('/admin/dashboard', [AdminController::class, 'index'])->name('admin.dashboard');

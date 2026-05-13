@@ -47,6 +47,7 @@
             cursor: pointer;
             transition: .3s;
             background: #fafafa;
+            overflow: hidden;
         }
 
         .image-upload-container:hover {
@@ -57,9 +58,95 @@
         .image-preview {
             width: 100%;
             height: 260px;
-            object-fit: cover;
+            object-fit: contain;
             border-radius: 12px;
             display: none;
+            transform-origin: center;
+            cursor: grab;
+            user-select: none;
+        }
+
+        .image-upload-container.has-image {
+            width: min(100%, 420px);
+            aspect-ratio: 1 / 1;
+            min-height: 320px;
+            margin: 0 auto;
+            padding: 0;
+            background: #111827;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .image-upload-container.has-image .image-preview {
+            height: 100%;
+            border-radius: 0;
+        }
+
+        .product-card-frame {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            pointer-events: none;
+            border: 3px solid #fbbf24;
+            box-shadow: inset 0 0 0 999px rgba(15, 23, 42, 0.18);
+        }
+
+        .image-upload-container.has-image .product-card-frame {
+            display: block;
+        }
+
+        .product-card-frame::before,
+        .product-card-frame::after {
+            content: '';
+            position: absolute;
+            inset: 33.333%;
+            border-color: rgba(255, 255, 255, 0.55);
+            border-style: solid;
+        }
+
+        .product-card-frame::before {
+            left: 33.333%;
+            right: 33.333%;
+            top: 0;
+            bottom: 0;
+            border-width: 0 1px;
+        }
+
+        .product-card-frame::after {
+            top: 33.333%;
+            bottom: 33.333%;
+            left: 0;
+            right: 0;
+            border-width: 1px 0;
+        }
+
+        .product-card-frame-label {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            z-index: 6;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #fbbf24;
+            color: #111827;
+            font-size: 12px;
+            font-weight: 800;
+            pointer-events: none;
+        }
+
+        .crop-controls {
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 14px;
+            background: #f8fafc;
+        }
+
+        .crop-help {
+            font-size: 12px;
+            color: #64748b;
         }
 
         .city-picker {
@@ -201,13 +288,62 @@
                         </div>
 
                         <img id="imagePreview" class="image-preview">
+                        <div class="product-card-frame"></div>
+                        <div class="product-card-frame-label">Frame ProductCard 1:1</div>
+                    </div>
+                    <div id="cropControls" class="crop-controls mt-3" style="display:none;">
+                        <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                            <div class="flex-grow-1">
+                                <label class="form-label small fw-semibold mb-1">Zoom gambar</label>
+                                <input type="range" id="imageZoom" class="form-range" min="1" max="2.5" step="0.05" value="1">
+                                <div class="crop-help">Area kotak kuning adalah bagian yang akan terlihat di ProductCard. Geser gambar untuk mengatur posisi.</div>
+                            </div>
+                            <button type="button" id="resetCropBtn" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-compress-arrows-alt me-1"></i>Reset
+                            </button>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Deskripsi -->
                 <div class="col-12">
                     <label class="form-label">Deskripsi</label>
-                    <textarea name="description" id="productDescription" rows="4" maxlength="500" class="form-control"></textarea>
+                    <textarea name="description" id="productDescription" rows="4" maxlength="1200" class="form-control"></textarea>
+                </div>
+
+                <div class="col-12">
+                    <div class="border rounded-4 p-3 bg-light">
+                        <h6 class="fw-bold mb-3"><i class="fas fa-search me-2"></i>SEO Produk</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Slug URL</label>
+                                <input type="text" name="slug" id="productSlug" class="form-control" placeholder="otomatis dari nama produk">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Status</label>
+                                <select name="status" id="productStatus" class="form-select">
+                                    <option value="active" selected>Aktif / tampil di website</option>
+                                    <option value="inactive">Nonaktif / sembunyikan dari website</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Deskripsi Singkat</label>
+                                <textarea name="short_description" id="shortDescription" rows="2" maxlength="500" class="form-control" placeholder="Ringkasan singkat untuk kartu produk dan meta fallback"></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">SEO Title</label>
+                                <input type="text" name="seo_title" id="seoTitle" maxlength="255" class="form-control" placeholder="maksimal ideal 60 karakter">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Alt Gambar</label>
+                                <input type="text" name="image_alt" id="imageAlt" maxlength="255" class="form-control" placeholder="teks alternatif gambar produk">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">SEO Description</label>
+                                <textarea name="seo_description" id="seoDescription" rows="2" maxlength="500" class="form-control" placeholder="ringkasan 120-155 karakter untuk Google"></textarea>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- BEST SELLER -->
@@ -292,21 +428,70 @@ document.addEventListener("DOMContentLoaded", () => {
     const preview = document.getElementById("imagePreview");
     const placeholder = document.getElementById("uploadPlaceholder");
     const upload = document.getElementById("uploadArea");
+    const cropControls = document.getElementById("cropControls");
+    const imageZoom = document.getElementById("imageZoom");
+    const resetCropBtn = document.getElementById("resetCropBtn");
+    let selectedImageFile = null;
+    const cropState = { zoom: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0, baseX: 0, baseY: 0 };
 
-    upload.addEventListener("click", () => input.click());
+    function ensureProductContextSelected() {
+        if (!categorySelect.value) {
+            Swal.fire('Pilih kategori dulu', 'Kategori membantu AI mengenali apakah produk ini bunga papan, standing flower, buket, atau jenis lain.', 'warning');
+            return false;
+        }
 
-    input.addEventListener("change", () => {
-        const file = input.files[0];
+        if (selectedCityNames().length === 0) {
+            Swal.fire('Pilih kota tujuan dulu', 'Kota target wajib dipilih sebelum upload gambar agar AI tidak salah menyebut kota, misalnya Malang padahal produknya untuk Surabaya.', 'warning');
+            return false;
+        }
+
+        return true;
+    }
+
+    function resetCropState() {
+        cropState.zoom = 1;
+        cropState.x = 0;
+        cropState.y = 0;
+        imageZoom.value = '1';
+        applyCropPreview();
+    }
+
+    function applyCropPreview() {
+        preview.style.transform = `translate(${cropState.x}px, ${cropState.y}px) scale(${cropState.zoom})`;
+    }
+
+    function handleImageFile(file) {
         if (!file) return;
+        if (!ensureProductContextSelected()) {
+            input.value = '';
+            return;
+        }
+        if (!file.type.startsWith('image/')) {
+            Swal.fire('Format tidak didukung', 'File harus berupa gambar JPG, PNG, atau JPEG.', 'error');
+            input.value = '';
+            return;
+        }
 
+        selectedImageFile = file;
         const reader = new FileReader();
         reader.onload = e => {
             preview.src = e.target.result;
             preview.style.display = "block";
             placeholder.style.display = "none";
+            upload.classList.add('has-image');
+            cropControls.style.display = 'block';
             document.getElementById('btnScanAI').style.display = 'block';
+            resetCropState();
         };
         reader.readAsDataURL(file);
+    }
+
+    upload.addEventListener("click", () => {
+        if (ensureProductContextSelected()) input.click();
+    });
+
+    input.addEventListener("change", () => {
+        handleImageFile(input.files[0]);
     });
 
     upload.addEventListener("dragover", e => {
@@ -320,26 +505,108 @@ document.addEventListener("DOMContentLoaded", () => {
 
     upload.addEventListener("drop", e => {
         e.preventDefault();
-        input.files = e.dataTransfer.files;
+        if (!ensureProductContextSelected()) return;
 
         const file = e.dataTransfer.files[0];
         if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = e => {
-            preview.src = e.target.result;
-            preview.style.display = "block";
-            placeholder.style.display = "none";
-            document.getElementById('btnScanAI').style.display = 'block';
-        };
-        reader.readAsDataURL(file);
+        input.files = e.dataTransfer.files;
+        handleImageFile(file);
     });
+
+    imageZoom.addEventListener('input', () => {
+        cropState.zoom = Number(imageZoom.value);
+        applyCropPreview();
+    });
+
+    resetCropBtn.addEventListener('click', resetCropState);
+
+    preview.addEventListener('mousedown', (e) => {
+        cropState.dragging = true;
+        cropState.startX = e.clientX;
+        cropState.startY = e.clientY;
+        cropState.baseX = cropState.x;
+        cropState.baseY = cropState.y;
+        preview.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (!cropState.dragging) return;
+        cropState.x = cropState.baseX + (e.clientX - cropState.startX);
+        cropState.y = cropState.baseY + (e.clientY - cropState.startY);
+        applyCropPreview();
+    });
+
+    window.addEventListener('mouseup', () => {
+        cropState.dragging = false;
+        preview.style.cursor = 'grab';
+    });
+
+    function getCroppedImageBlob() {
+        return new Promise(resolve => {
+            if (!selectedImageFile || !preview.naturalWidth) {
+                resolve(null);
+                return;
+            }
+
+            const canvasSize = 1200;
+            const canvas = document.createElement('canvas');
+            canvas.width = canvasSize;
+            canvas.height = canvasSize;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+            const box = upload.getBoundingClientRect();
+            const baseScale = Math.min(box.width / preview.naturalWidth, box.height / preview.naturalHeight);
+            const displayW = preview.naturalWidth * baseScale * cropState.zoom;
+            const displayH = preview.naturalHeight * baseScale * cropState.zoom;
+            const ratio = canvasSize / Math.min(box.width, box.height);
+            const dx = ((canvasSize - displayW * ratio) / 2) + (cropState.x * ratio);
+            const dy = ((canvasSize - displayH * ratio) / 2) + (cropState.y * ratio);
+
+            ctx.drawImage(preview, dx, dy, displayW * ratio, displayH * ratio);
+            canvas.toBlob(blob => resolve(blob), 'image/jpeg', 0.9);
+        });
+    }
+
+    async function applyCropToInput() {
+        const blob = await getCroppedImageBlob();
+        if (!blob || !selectedImageFile) return;
+
+        const croppedFile = new File([blob], selectedImageFile.name.replace(/\.[^.]+$/, '') + '-cropped.jpg', { type: 'image/jpeg' });
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(croppedFile);
+        input.files = dataTransfer.files;
+    }
 
     // Handle AI Image Scan
     const btnScanAI = document.getElementById('btnScanAI');
     let aiGeneratedNames = [];
     let aiGeneratedDesc = '';
+    let aiGeneratedSeo = {};
     let selectedAiName = '';
+
+    function selectedOptionText(select) {
+        if (!select || !select.value) return '';
+        return select.options[select.selectedIndex]?.textContent.trim() || '';
+    }
+
+    function selectedCityNames() {
+        return Array.from(document.querySelectorAll('input[name="city_ids[]"]:checked'))
+            .map(input => input.closest('label')?.querySelector('span')?.textContent.trim())
+            .filter(Boolean);
+    }
+
+    function getAiProductContext() {
+        const cities = selectedCityNames();
+        return {
+            category: selectedOptionText(categorySelect),
+            occasion: selectedOptionText(subSelect),
+            city: cities.length ? cities[0] : 'Malang',
+            product_code: 'Akan dibuat otomatis',
+            price: document.getElementById('priceInput')?.value || ''
+        };
+    }
 
     btnScanAI.addEventListener('click', async () => {
         const imgSrc = preview.src;
@@ -359,7 +626,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
-                body: JSON.stringify({ image: imgSrc })
+                body: JSON.stringify({
+                    image: imgSrc,
+                    ...getAiProductContext()
+                })
             });
 
             const data = await response.json();
@@ -367,7 +637,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             aiGeneratedNames = data.names || [];
             aiGeneratedDesc = data.description || '';
-            selectedAiName = aiGeneratedNames[0] || '';
+            aiGeneratedSeo = data || {};
+            selectedAiName = data.name || aiGeneratedNames[0] || '';
 
             // Populate Modal
             const listContainer = document.getElementById('aiNamesList');
@@ -411,6 +682,11 @@ document.addEventListener("DOMContentLoaded", () => {
         if (aiGeneratedDesc) {
             document.getElementById('productDescription').value = aiGeneratedDesc;
         }
+        if (aiGeneratedSeo.slug) document.getElementById('productSlug').value = aiGeneratedSeo.slug;
+        if (aiGeneratedSeo.short_description) document.getElementById('shortDescription').value = aiGeneratedSeo.short_description;
+        if (aiGeneratedSeo.seo_title) document.getElementById('seoTitle').value = aiGeneratedSeo.seo_title;
+        if (aiGeneratedSeo.seo_description) document.getElementById('seoDescription').value = aiGeneratedSeo.seo_description;
+        if (aiGeneratedSeo.image_alt || aiGeneratedSeo.alt_text) document.getElementById('imageAlt').value = aiGeneratedSeo.image_alt || aiGeneratedSeo.alt_text;
         const modalEl = document.getElementById('aiOptionsModal');
         const modal = bootstrap.Modal.getInstance(modalEl);
         modal.hide();
@@ -433,13 +709,23 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    document.getElementById("productForm").addEventListener("submit", () => {
+    document.getElementById("productForm").addEventListener("submit", async (e) => {
+        const form = e.currentTarget;
+        if (form.dataset.cropReady !== '1') {
+            e.preventDefault();
+            await applyCropToInput();
+            form.dataset.cropReady = '1';
+            form.requestSubmit();
+            return;
+        }
+
         ["priceInput", "originalPriceInput", "promoPriceInput"].forEach(id => {
             let el = document.getElementById(id);
             if (!el) return;
 
             el.value = el.value.replace(/\./g, "");
         });
+
     });
 
 });

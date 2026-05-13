@@ -299,11 +299,17 @@ import Header from '~/components/Header.vue'
 import GallerySection from '~/components/GallerySection.vue'
 import Testimonials from '~/components/Testimonials.vue'
 
-useHead({
-  title: 'Tentang Kami | Sekarsari Florist Malang',
-  meta: [
-    { name: 'description', content: 'Kenali lebih dekat Sekarsari Florist Malang. Temukan cerita di balik dedikasi kami dalam menghadirkan bunga premium dan sentuhan elegan untuk setiap perayaan Anda.' }
-  ]
+useSeo({
+  title: 'Tentang Sekarsari Florist Malang | Toko Bunga Premium',
+  description: 'Kenali Sekarsari Florist Malang, toko bunga premium untuk buket, karangan bunga, bunga papan, dekorasi acara, dan pengiriman bunga berkualitas.',
+  path: '/tentang-kami',
+  image: '/images/about-hero-bouquet.png',
+  schema: {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: 'Tentang Sekarsari Florist Malang',
+    description: 'Profil toko bunga Sekarsari Florist Malang dan layanan rangkaian bunga premium.'
+  }
 })
 
 const values = [

@@ -518,9 +518,17 @@
   .order-steps__cta-text small { font-size: 12px; }
   .order-panel { padding: 16px 14px; border-radius: 20px; }
   .order-panel h3 { font-size: 28px; white-space: normal; }
-  .order-panel__visual img { max-width: 320px; transform: translateY(10px); }
+  .order-panel__visual {
+    padding: 0;
+  }
+  .order-panel__visual img { max-width: 320px; margin: 0 auto; transform: translateY(10px); }
   .order-panel__visual::after { left: 46%; bottom: 2px; width: 200px; height: 30px; }
-  .order-panel__benefits { grid-template-columns: 1fr; }
+  .order-panel__benefits {
+    position: relative;
+    inset: auto;
+    margin-top: 18px;
+    grid-template-columns: 1fr;
+  }
   .order-panel__benefit { width: 100%; }
 }
 </style>

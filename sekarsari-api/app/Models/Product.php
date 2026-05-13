@@ -13,14 +13,20 @@ class Product extends Model
         'category_id',
         'subcategory_id',
         'name',
+        'slug',
         'product_code',
         'description',
+        'short_description',
+        'seo_title',
+        'seo_description',
         'price',
         'original_price',
         'promo_price',
         'image',
+        'image_alt',
         'sort_order',
         'best_seller',
+        'status',
         'size',
     ];
 
@@ -32,6 +38,11 @@ class Product extends Model
         'promo_price'    => 'decimal:2',
         'best_seller'    => 'boolean',
     ];
+
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'active');
+    }
 
     public function category()
     {

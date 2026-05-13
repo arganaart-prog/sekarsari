@@ -190,12 +190,36 @@ const { data: response, pending, error } = await useFetch(`${config.public.apiBa
 
 const article = computed(() => response.value?.article)
 const relatedArticles = computed(() => response.value?.related || [])
+const { trimText } = useSeoUtils()
 
-useHead({
-  title: article.value ? `${article.value.title} | Sekarsari Blog` : 'Artikel Tidak Ditemukan',
-  meta: [
-    { name: 'description', content: article.value ? article.value.title : 'Blog Sekarsari Florist' }
-  ]
+const articleDescription = computed(() => article.value
+  ? trimText(article.value.excerpt || article.value.content || article.value.title, 155)
+  : 'Artikel inspirasi bunga dari Sekarsari Florist Malang.')
+const articleSchema = computed(() => article.value && ({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: article.value.title,
+  description: articleDescription.value,
+  image: article.value.image_url || article.value.image,
+  author: {
+    '@type': 'Person',
+    name: article.value.author || 'Tim Sekarsari Florist Malang'
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Sekarsari Florist Malang'
+  },
+  datePublished: article.value.created_at,
+  dateModified: article.value.updated_at || article.value.created_at
+}))
+
+useSeo({
+  title: computed(() => article.value ? `${article.value.title} | Sekarsari Florist Malang` : 'Artikel Tidak Ditemukan | Sekarsari Florist Malang'),
+  description: articleDescription,
+  path: computed(() => `/blog/${route.params.slug}`),
+  image: computed(() => article.value?.image_url || article.value?.image || '/images/logo-sekarsari.png'),
+  type: 'article',
+  schema: articleSchema
 })
 </script>
 <style scoped>
@@ -282,4 +306,3 @@ useHead({
   animation: fadeInUp 1.2s ease-out forwards;
 }
 </style>
-

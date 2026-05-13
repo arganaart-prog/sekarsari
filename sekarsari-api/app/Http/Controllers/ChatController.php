@@ -136,8 +136,9 @@ PROMPT;
         try {
             \Log::info("Chat AI: Mengirim prompt ke Gemini", ['session_id' => $guestMessage->session_id]);
             $models = array_unique(array_filter([
-                config('services.gemini.model', 'gemini-2.5-flash'),
-                config('services.gemini.fallback_model', 'gemini-2.5-flash-lite'),
+                config('services.gemini.model', 'gemini-1.5-flash'),
+                config('services.gemini.fallback_model', 'gemini-1.5-flash-lite'),
+                'gemini-1.5-flash',
             ]));
 
             $response = null;
@@ -212,17 +213,28 @@ PROMPT;
                         'is_read'    => false
                     ]);
                 }
-            } else {
                 \Log::error("Chat AI Error: API Gemini gagal", [
                     'status' => $response?->status(),
                     'body' => $response?->body()
                 ]);
+                
+                // Kirim pesan error ke user agar tidak menunggu selamanya
+                $this->sendErrorMessage($guestMessage->session_id);
             }
         } catch (\Exception $e) {
-            \Log::error("Chat AI Exception: " . $e->getMessage(), [
-                'file' => $e->getFile(),
-                'line' => $e->getLine()
-            ]);
+            \Log::error("Chat AI Exception: " . $e->getMessage());
+            $this->sendErrorMessage($guestMessage->session_id);
         }
+    }
+
+    private function sendErrorMessage($sessionId)
+    {
+        ChatMessage::create([
+            'session_id' => $sessionId,
+            'name'       => 'Sekar',
+            'message'    => 'Maaf Kak, sepertinya Sekar sedang sedikit sibuk. Coba kirim pesan lagi dalam beberapa saat ya 🙏',
+            'is_admin'   => true,
+            'is_read'    => false
+        ]);
     }
 }

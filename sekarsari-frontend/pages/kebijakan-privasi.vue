@@ -90,11 +90,11 @@
 <script setup>
 import Header from '~/components/Header.vue'
 
-useHead({
+useSeo({
   title: 'Kebijakan Privasi | Sekarsari Florist Malang',
-  meta: [
-    { name: 'description', content: 'Kebijakan privasi Sekarsari Florist Malang menjelaskan bagaimana kami melindungi data pribadi dan pesanan Anda secara rahasia dan aman.' }
-  ]
+  description: 'Kebijakan privasi Sekarsari Florist Malang menjelaskan perlindungan data pelanggan, detail pesanan, alamat penerima, dan komunikasi WhatsApp.',
+  path: '/kebijakan-privasi',
+  robots: 'index, follow'
 })
 </script>
 

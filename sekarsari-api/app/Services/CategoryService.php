@@ -24,7 +24,7 @@ class CategoryService
         return $this->cacheService->rememberCategories(function () {
             return Category::with('subcategories')
                 ->orderBy('sort_order')
-                ->orderBy('name')
+                ->orderBy('id')
                 ->get();
         });
     }
@@ -34,7 +34,7 @@ class CategoryService
      */
     public function getAll()
     {
-        return Category::orderBy('sort_order')->orderBy('name')->get();
+        return Category::orderBy('sort_order')->orderBy('id')->get();
     }
 
     /**

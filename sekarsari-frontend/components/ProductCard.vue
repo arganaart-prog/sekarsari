@@ -10,6 +10,7 @@ const props = defineProps({
 
 const isLoaded = ref(false)
 const imageRef = ref(null)
+const { productPath } = useSeoUtils()
 
 onMounted(() => {
   if (imageRef.value && imageRef.value.complete) {
@@ -28,7 +29,7 @@ const getWhatsAppLink = (product) => {
 <template>
   <div class="product-card">
     <NuxtLink
-      :to="`/produk/${product.id}`"
+      :to="productPath(product)"
       class="product-card__image-wrapper"
     >
       <div
@@ -42,7 +43,7 @@ const getWhatsAppLink = (product) => {
         v-if="useImageUrl(product.image || product.image_url)"
         ref="imageRef"
         :src="useImageUrl(product.image || product.image_url)"
-        :alt="product.name || 'Produk'"
+        :alt="product.image_alt || product.name || 'Produk bunga Sekarsari Florist Malang'"
         loading="lazy"
         class="product-card__image"
         @load="isLoaded = true"
@@ -51,7 +52,7 @@ const getWhatsAppLink = (product) => {
     </NuxtLink>
 
     <div class="product-card__body">
-      <NuxtLink :to="`/produk/${product.id}`" class="product-card__name-link">
+      <NuxtLink :to="productPath(product)" class="product-card__name-link">
         <h2 class="product-card__name">
           {{ product.name || 'Produk' }}
         </h2>
@@ -211,7 +212,7 @@ const getWhatsAppLink = (product) => {
 }
 
 .product-card__price {
-  font-size: 20px;
+  font-size: clamp(16px, 4vw, 20px);
   font-weight: 800;
   line-height: 1.2;
   color: #812940;
@@ -258,8 +259,36 @@ const getWhatsAppLink = (product) => {
 
 /* ── Responsive ── */
 @media (max-width: 640px) {
+  .product-card {
+    border-radius: 16px;
+  }
+
   .product-card__body {
     padding: 8px 10px 10px;
+  }
+
+  .product-card__name {
+    font-size: 14px;
+  }
+
+  .product-card__price-original {
+    font-size: 12px;
+  }
+
+  .product-card__cta {
+    padding: 10px 8px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .product-card__cta span {
+    display: none;
+  }
+
+  .product-card__cta-icon {
+    width: 18px;
+    height: 18px;
   }
 }
 </style>

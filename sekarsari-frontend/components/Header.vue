@@ -82,7 +82,7 @@
           </div>
         </div>
 
-        <!-- CENTERED NAVIGATION (DESKTOP) -->
+        <!-- CENTERED NAVIGATION -->
         <div class="hidden lg:flex items-center justify-center gap-8 w-auto">
           
           <!-- HOME -->
@@ -149,18 +149,6 @@
             Blog
           </NuxtLink>
 
-          <!-- GALLERY (Hidden on catalog) -->
-          <button 
-            v-if="!$route.path.startsWith('/kategori')"
-            @click="scrollToGallery" 
-            class="nav-link cursor-pointer flex items-center gap-1"
-          >
-            Gallery
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-            </svg>
-          </button>
-
           <!-- TENTANG KAMI DROPDOWN -->
           <div class="relative group">
             <div class="flex items-center gap-1 cursor-pointer py-2">
@@ -221,7 +209,7 @@
         </div>
 
         <!-- MOBILE HAMBURGER ICON -->
-        <div class="lg:hidden flex items-center pr-2">
+        <div class="lg:hidden flex items-center">
           <button @click="toggleMobileMenu" class="text-white hover:text-pink-200 transition focus:outline-none">
             <svg v-if="!isMobileMenuOpen" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
@@ -244,9 +232,7 @@
           <NuxtLink v-if="!$route.path.startsWith('/kategori')" to="/kategori/bunga-papan" class="text-gray-800 font-semibold" @click="closeDropdowns">Produk</NuxtLink>
           <NuxtLink to="/testimoni" class="text-gray-800 font-semibold" @click="closeDropdowns">Testimonial</NuxtLink>
           <NuxtLink to="/blog" class="text-gray-800 font-semibold" @click="closeDropdowns">Blog</NuxtLink>
-          <button v-if="!$route.path.startsWith('/kategori')" @click="scrollToGallery" class="text-left text-gray-800 font-semibold">Gallery</button>
           <NuxtLink to="/tentang-kami" class="text-gray-800 font-semibold" @click="closeDropdowns">Tentang Kami</NuxtLink>
-          <NuxtLink to="/faq" class="text-gray-800 font-semibold" @click="closeDropdowns">FAQ</NuxtLink>
           
           <a 
             href="https://wa.me/6281234567890"
@@ -269,7 +255,7 @@ const isScrolled = ref(!isLargeHeaderRoute.value);
 const navbarEl = ref(null);
 
 // Inject inline script agar halaman tersembunyi SEBELUM render (mencegah flash)
-if (route.path === '/' || route.path.startsWith('/kota-')) {
+if (isLargeHeaderRoute.value) {
   useHead({
     script: [
       {
@@ -287,11 +273,10 @@ const handleScroll = () => {
 onMounted(() => {
   window.addEventListener('scroll', handleScroll);
   
-  if (route.path === '/' || route.path.startsWith('/kota-')) {
+  if (isLargeHeaderRoute.value) {
     // Scroll ke posisi navbar + offset
     const navTop = navbarEl.value?.offsetTop || 120;
     
-    // Gunakan setTimeout agar tidak tertimpa auto-scroll to top dari Nuxt Router
     setTimeout(() => {
       window.scrollTo(0, navTop + 60);
       handleScroll();
@@ -319,15 +304,6 @@ const toggleMobileMenu = () => {
 // Fetch categories for dynamic navbar
 const { data: categoriesData } = await useApi('/categories');
 const categories = computed(() => categoriesData.value || []);
-
-// Function untuk scroll ke gallery
-const scrollToGallery = () => {
-  const gallerySection = document.getElementById('customer-gallery');
-  if (gallerySection) {
-    gallerySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    isMobileMenuOpen.value = false;
-  }
-}
 
 // Function untuk close dropdowns
 const closeDropdowns = () => {
@@ -358,59 +334,50 @@ const closeDropdowns = () => {
 /* LOGO SEMI-CIRCLE SMALL (NAVBAR) */
 .logo-box-sm {
   background: white;
-  border-radius: 12px;
-  padding: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  border-radius: 0 0 50% 50%;
+  padding: 4px 8px;
 }
 
 /* SEARCH BAR */
 .search-bar {
-  background: rgba(255,255,255,0.15);
-  backdrop-filter: blur(10px);
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(8px);
   border-radius: 30px;
-  border: 1px solid rgba(255,255,255,0.2);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255,255,255,0.25);
+  transition: all 0.3s ease;
   width: 100%;
-  max-width: 360px;
+  max-width: 400px;
 }
 
 .search-bar:focus-within {
   background: rgba(255,255,255,0.25);
-  border-color: rgba(255,255,255,0.5);
-  max-width: 400px;
+  border-color: rgba(255,255,255,0.4);
 }
 
 /* NAVBAR */
 .navbar {
-  background: #AA617C;
-  background: linear-gradient(90deg, #AA617C 0%, #B47189 100%);
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-  height: 72px;
-  display: flex;
-  align-items: center;
+  background: #C18098;
+  border-top: 1px solid rgba(255,255,255,0.4);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 
 .nav-link {
-  @apply text-white/85 hover:text-white transition-all duration-300 relative text-sm tracking-wide;
+  @apply text-white/90 hover:text-white transition-all duration-200 relative;
 }
 
-.nav-link.nav-link-active {
-  @apply text-white font-bold;
+.nav-link.router-link-active {
+  @apply text-white font-semibold;
 }
 
-.nav-link.nav-link-active::after {
+.nav-link.router-link-active::after {
   content: '';
   position: absolute;
-  bottom: -6px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 4px;
-  height: 4px;
+  bottom: -8px;
+  left: 0;
+  width: 100%;
+  height: 2px;
   background: white;
-  border-radius: 50%;
+  border-radius: 2px;
 }
 
 /* DROPDOWN CONTAINER - FIXED GAP */

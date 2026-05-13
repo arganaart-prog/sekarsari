@@ -108,12 +108,13 @@ const testimonials = computed(() => {
       rating: 5
     },
     {
-      name: 'Sabrina auliya sari',
+      name: 'sabrina auliya sari',
       job: 'Customer Sidoarjo',
       time: 'Feb 2026',
       text: 'Pelayanannya cepat banget! Bunganya fresh semua dan hasilnya lebih bagus dari foto.',
       rating: 5
     }
+    
   ]
 })
 

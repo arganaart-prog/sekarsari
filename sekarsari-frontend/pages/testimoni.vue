@@ -169,11 +169,27 @@ const closeLightbox = () => {
   document.body.style.overflow = 'auto'
 }
 
-useHead({
-  title: 'Testimoni | Sekarsari Florist Malang',
-  meta: [
-    { name: 'description', content: 'Kumpulan ulasan dan testimoni pelanggan yang telah mempercayakan rangkaian bunga mereka kepada Sekarsari Florist Malang.' }
-  ]
+useSeo({
+  title: 'Testimoni Pelanggan | Sekarsari Florist Malang',
+  description: 'Baca ulasan pelanggan Sekarsari Florist Malang yang mempercayakan buket bunga, karangan bunga, dan rangkaian bunga untuk momen spesial.',
+  path: '/testimoni',
+  schema: {
+    '@context': 'https://schema.org',
+    '@type': 'Review',
+    itemReviewed: {
+      '@type': 'Florist',
+      name: 'Sekarsari Florist Malang'
+    },
+    reviewRating: {
+      '@type': 'Rating',
+      ratingValue: '5',
+      bestRating: '5'
+    },
+    author: {
+      '@type': 'Organization',
+      name: 'Pelanggan Sekarsari Florist Malang'
+    }
+  }
 })
 
 // --- DATA FETCHING ---

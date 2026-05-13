@@ -16,6 +16,7 @@ import { ref, computed, onMounted } from 'vue'
 
 const { data, pending, error } = await useApi('/home')
 const { data: citiesData } = await useApi('/cities')
+const config = useRuntimeConfig()
 
 const findCat = (name) => {
   return data.value?.categories.find(
@@ -33,6 +34,31 @@ const allCities = computed(() => {
 
 const popularCities = computed(() => {
   return allCities.value.filter(city => city.is_popular).slice(0, 6)
+})
+
+const homeSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'Florist',
+  name: config.public.siteName,
+  url: config.public.siteUrl,
+  image: `${String(config.public.siteUrl).replace(/\/+$/, '')}/images/logo-sekarsari.png`,
+  description: config.public.defaultDescription,
+  areaServed: 'Indonesia',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Malang',
+    addressRegion: 'Jawa Timur',
+    addressCountry: 'ID'
+  },
+  sameAs: []
+}))
+
+useSeo({
+  title: 'Toko Bunga Online Indonesia | Sekarsari Florist Malang',
+  description: 'Pesan bunga online di Sekarsari Florist Malang. Tersedia karangan bunga, hand bouquet, bunga papan, wedding flower, dan pengiriman ke seluruh Indonesia.',
+  path: '/',
+  image: '/images/logo-sekarsari.png',
+  schema: homeSchema
 })
 
 const isClient = ref(false)
@@ -301,8 +327,31 @@ onMounted(() => {
 
 .product-section__grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(140px, 1fr));
   gap: 18px;
+}
+
+@media (max-width: 420px) {
+  .product-catalog {
+    padding: 56px 14px 60px;
+  }
+
+  .product-section__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .product-section__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .product-catalog__main-link {
+    width: 100%;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+  }
 }
 
 @media (min-width: 768px) {

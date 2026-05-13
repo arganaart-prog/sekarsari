@@ -157,11 +157,22 @@
 <script setup>
 import Header from '~/components/Header.vue'
 
-useHead({
-  title: 'Cara Pemesanan | Sekarsari Florist Malang',
-  meta: [
-    { name: 'description', content: 'Panduan lengkap cara memesan bunga di Sekarsari Florist Malang. Melayani pengiriman dalam kota dan luar kota melalui jaringan mitra terpercaya.' }
-  ]
+useSeo({
+  title: 'Cara Pesan Bunga Online | Sekarsari Florist Malang',
+  description: 'Panduan cara memesan bunga online di Sekarsari Florist Malang melalui WhatsApp, mulai dari pilih desain, konsultasi CS, pembayaran, hingga pengiriman.',
+  path: '/cara-pemesanan',
+  schema: {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: 'Cara Memesan Bunga di Sekarsari Florist Malang',
+    description: 'Panduan pemesanan bunga online melalui WhatsApp.',
+    step: [
+      { '@type': 'HowToStep', name: 'Pilih Desain', text: 'Pilih rangkaian bunga dari katalog Sekarsari Florist Malang.' },
+      { '@type': 'HowToStep', name: 'Hubungi CS', text: 'Hubungi layanan pelanggan via WhatsApp untuk konsultasi dan detail pesanan.' },
+      { '@type': 'HowToStep', name: 'Detail & Bayar', text: 'Konfirmasi alamat, kartu ucapan, jadwal pengiriman, dan pembayaran.' },
+      { '@type': 'HowToStep', name: 'Bunga Dikirim', text: 'Pesanan dirangkai dan dikirim ke penerima sesuai jadwal.' }
+    ]
+  }
 })
 </script>
 

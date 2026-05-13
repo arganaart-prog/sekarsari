@@ -258,16 +258,105 @@
             width: 100%;
             max-width: 300px;
             height: 200px;
-            object-fit: cover;
+            object-fit: contain;
             border-radius: 12px;
             transition: all 0.3s ease;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
             display: none;
+            transform-origin: center;
+            cursor: grab;
+            user-select: none;
         }
 
         .image-preview.loaded {
             display: block;
             animation: zoomIn 0.5s ease;
+        }
+
+        .image-upload-container.has-image {
+            width: min(100%, 420px);
+            aspect-ratio: 1 / 1;
+            min-height: 320px;
+            margin: 0 auto;
+            padding: 0;
+            background: #111827;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .image-upload-container.has-image .image-preview {
+            max-width: none;
+            width: 100%;
+            height: 100%;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .product-card-frame {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            pointer-events: none;
+            border: 3px solid #fbbf24;
+            box-shadow: inset 0 0 0 999px rgba(15, 23, 42, 0.18);
+        }
+
+        .image-upload-container.has-image .product-card-frame {
+            display: block;
+        }
+
+        .product-card-frame::before,
+        .product-card-frame::after {
+            content: '';
+            position: absolute;
+            inset: 33.333%;
+            border-color: rgba(255, 255, 255, 0.55);
+            border-style: solid;
+        }
+
+        .product-card-frame::before {
+            left: 33.333%;
+            right: 33.333%;
+            top: 0;
+            bottom: 0;
+            border-width: 0 1px;
+        }
+
+        .product-card-frame::after {
+            top: 33.333%;
+            bottom: 33.333%;
+            left: 0;
+            right: 0;
+            border-width: 1px 0;
+        }
+
+        .product-card-frame-label {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            z-index: 6;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #fbbf24;
+            color: #111827;
+            font-size: 12px;
+            font-weight: 800;
+            pointer-events: none;
+        }
+
+        .crop-controls {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            background: #f8fafc;
+        }
+
+        .crop-help {
+            font-size: 12px;
+            color: var(--text-light);
         }
 
         .upload-placeholder {
@@ -622,6 +711,20 @@
                                         <small class="text-muted">Format: JPG, PNG, JPEG | Maksimal: 2MB</small>
                                     </div>
                                     <img id="imagePreview" class="image-preview" alt="Preview gambar baru">
+                                    <div class="product-card-frame"></div>
+                                    <div class="product-card-frame-label">Frame ProductCard 1:1</div>
+                                </div>
+                                <div id="cropControls" class="crop-controls mt-3" style="display:none;">
+                                    <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                                        <div class="flex-grow-1">
+                                            <label class="form-label small fw-semibold mb-1">Zoom gambar</label>
+                                            <input type="range" id="imageZoom" class="form-range" min="1" max="2.5" step="0.05" value="1">
+                                            <div class="crop-help">Area kotak kuning adalah bagian yang akan terlihat di ProductCard. Geser gambar untuk mengatur posisi.</div>
+                                        </div>
+                                        <button type="button" id="resetCropBtn" class="btn btn-outline-secondary btn-sm">
+                                            <i class="fas fa-compress-arrows-alt me-1"></i>Reset
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div class="form-text text-muted mt-2">
@@ -637,10 +740,53 @@
                                 </h5>
                                 <textarea class="form-control" name="description" rows="5" 
                                           placeholder="Deskripsikan produk secara detail, termasuk bahan, ukuran, dan keunggulan..."
-                                          maxlength="500"
+                                          maxlength="1200"
                                           id="productDescription">{{ $product->description }}</textarea>
                                 <div class="char-counter">
-                                    <span id="descCounter">{{ strlen($product->description) }}</span>/500 karakter
+                                    <span id="descCounter">{{ strlen($product->description) }}</span>/1200 karakter
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <h5 class="section-header mt-4">
+                                    <i class="fas fa-search me-2 text-warning"></i>SEO Produk
+                                </h5>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold fs-6">Slug URL</label>
+                                        <input type="text" class="form-control" name="slug" id="productSlug"
+                                               value="{{ old('slug', $product->slug) }}"
+                                               placeholder="otomatis dari nama produk">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold fs-6">Status</label>
+                                        <select name="status" id="productStatus" class="form-select">
+                                            <option value="active" {{ old('status', $product->status ?? 'active') === 'active' ? 'selected' : '' }}>Aktif / tampil di website</option>
+                                            <option value="inactive" {{ old('status', $product->status ?? 'active') === 'inactive' ? 'selected' : '' }}>Nonaktif / sembunyikan dari website</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold fs-6">Deskripsi Singkat</label>
+                                        <textarea class="form-control" name="short_description" id="shortDescription" rows="2" maxlength="500"
+                                                  placeholder="Ringkasan singkat untuk kartu produk dan meta fallback">{{ old('short_description', $product->short_description) }}</textarea>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold fs-6">SEO Title</label>
+                                        <input type="text" class="form-control" name="seo_title" id="seoTitle"
+                                               value="{{ old('seo_title', $product->seo_title) }}" maxlength="255"
+                                               placeholder="maksimal ideal 60 karakter">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold fs-6">Alt Gambar</label>
+                                        <input type="text" class="form-control" name="image_alt" id="imageAlt"
+                                               value="{{ old('image_alt', $product->image_alt) }}" maxlength="255"
+                                               placeholder="teks alternatif gambar produk">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold fs-6">SEO Description</label>
+                                        <textarea class="form-control" name="seo_description" id="seoDescription" rows="2" maxlength="500"
+                                                  placeholder="ringkasan 120-155 karakter untuk Google">{{ old('seo_description', $product->seo_description) }}</textarea>
+                                    </div>
                                 </div>
                             </div>
 
@@ -732,6 +878,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const uploadArea = document.getElementById("uploadArea");
     const uploadPlaceholder = document.getElementById("uploadPlaceholder");
     const imagePreview = document.getElementById("imagePreview");
+    const cropControls = document.getElementById("cropControls");
+    const imageZoom = document.getElementById("imageZoom");
+    const resetCropBtn = document.getElementById("resetCropBtn");
     const editProductForm = document.getElementById("editProductForm");
     const submitBtn = document.getElementById("submitBtn");
     const productName = document.getElementById("productName");
@@ -741,6 +890,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const subSelect = document.getElementById("subcategorySelect");
     const currentSubcategoryId = "{{ $product->subcategory_id }}";
+    let selectedImageFile = null;
+    const cropState = { zoom: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0, baseX: 0, baseY: 0 };
 
     function updateSubcategoryDropdown(animate = true) {
         const option = categorySelect.options[categorySelect.selectedIndex];
@@ -802,11 +953,39 @@ document.addEventListener('DOMContentLoaded', function() {
     productDescription.addEventListener('input', function() {
         const count = this.value.length;
         descCounter.textContent = count;
-        descCounter.className = `char-counter ${count > 400 ? (count > 480 ? 'danger' : 'warning') : ''}`;
+        descCounter.className = `char-counter ${count > 950 ? (count > 1150 ? 'danger' : 'warning') : ''}`;
     });
 
+    function ensureProductContextSelected() {
+        if (!categorySelect.value) {
+            Swal.fire('Pilih kategori dulu', 'Kategori membantu AI mengenali apakah produk ini bunga papan, standing flower, buket, atau jenis lain.', 'warning');
+            return false;
+        }
+
+        if (selectedCityNames().length === 0) {
+            Swal.fire('Pilih kota tujuan dulu', 'Kota target wajib dipilih sebelum upload gambar agar AI tidak salah menyebut kota, misalnya Malang padahal produknya untuk Surabaya.', 'warning');
+            return false;
+        }
+
+        return true;
+    }
+
+    function resetCropState() {
+        cropState.zoom = 1;
+        cropState.x = 0;
+        cropState.y = 0;
+        imageZoom.value = '1';
+        applyCropPreview();
+    }
+
+    function applyCropPreview() {
+        imagePreview.style.transform = `translate(${cropState.x}px, ${cropState.y}px) scale(${cropState.zoom})`;
+    }
+
     // Drag and drop functionality
-    uploadArea.addEventListener('click', () => imageInput.click());
+    uploadArea.addEventListener('click', () => {
+        if (ensureProductContextSelected()) imageInput.click();
+    });
 
     uploadArea.addEventListener('dragover', (e) => {
         e.preventDefault();
@@ -820,6 +999,7 @@ document.addEventListener('DOMContentLoaded', function() {
     uploadArea.addEventListener('drop', (e) => {
         e.preventDefault();
         uploadArea.classList.remove('dragover');
+        if (!ensureProductContextSelected()) return;
         const files = e.dataTransfer.files;
         if (files.length > 0) {
             imageInput.files = files;
@@ -835,6 +1015,10 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     function handleImageSelection(file) {
+        if (!ensureProductContextSelected()) {
+            imageInput.value = '';
+            return;
+        }
         // File validation
         if (!file.type.startsWith('image/')) {
             Swal.fire({
@@ -856,13 +1040,18 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
+        selectedImageFile = file;
+
         // Show preview
         const reader = new FileReader();
         reader.onload = (e) => {
             imagePreview.src = e.target.result;
             imagePreview.classList.add('loaded');
             uploadPlaceholder.style.display = 'none';
+            uploadArea.classList.add('has-image');
+            cropControls.style.display = 'block';
             document.getElementById('btnScanAI').style.display = 'block';
+            resetCropState();
             
             // Add success animation
             uploadArea.style.animation = 'pulse 0.6s ease';
@@ -873,11 +1062,100 @@ document.addEventListener('DOMContentLoaded', function() {
         reader.readAsDataURL(file);
     }
 
+    imageZoom.addEventListener('input', () => {
+        cropState.zoom = Number(imageZoom.value);
+        applyCropPreview();
+    });
+
+    resetCropBtn.addEventListener('click', resetCropState);
+
+    imagePreview.addEventListener('mousedown', (e) => {
+        cropState.dragging = true;
+        cropState.startX = e.clientX;
+        cropState.startY = e.clientY;
+        cropState.baseX = cropState.x;
+        cropState.baseY = cropState.y;
+        imagePreview.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (!cropState.dragging) return;
+        cropState.x = cropState.baseX + (e.clientX - cropState.startX);
+        cropState.y = cropState.baseY + (e.clientY - cropState.startY);
+        applyCropPreview();
+    });
+
+    window.addEventListener('mouseup', () => {
+        cropState.dragging = false;
+        imagePreview.style.cursor = 'grab';
+    });
+
+    function getCroppedImageBlob() {
+        return new Promise(resolve => {
+            if (!selectedImageFile || !imagePreview.naturalWidth) {
+                resolve(null);
+                return;
+            }
+
+            const canvasSize = 1200;
+            const canvas = document.createElement('canvas');
+            canvas.width = canvasSize;
+            canvas.height = canvasSize;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+            const box = uploadArea.getBoundingClientRect();
+            const baseScale = Math.min(box.width / imagePreview.naturalWidth, box.height / imagePreview.naturalHeight);
+            const displayW = imagePreview.naturalWidth * baseScale * cropState.zoom;
+            const displayH = imagePreview.naturalHeight * baseScale * cropState.zoom;
+            const ratio = canvasSize / Math.min(box.width, box.height);
+            const dx = ((canvasSize - displayW * ratio) / 2) + (cropState.x * ratio);
+            const dy = ((canvasSize - displayH * ratio) / 2) + (cropState.y * ratio);
+
+            ctx.drawImage(imagePreview, dx, dy, displayW * ratio, displayH * ratio);
+            canvas.toBlob(blob => resolve(blob), 'image/jpeg', 0.9);
+        });
+    }
+
+    async function applyCropToInput() {
+        const blob = await getCroppedImageBlob();
+        if (!blob || !selectedImageFile) return;
+
+        const croppedFile = new File([blob], selectedImageFile.name.replace(/\.[^.]+$/, '') + '-cropped.jpg', { type: 'image/jpeg' });
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(croppedFile);
+        imageInput.files = dataTransfer.files;
+    }
+
     // Handle AI Image Scan
     const btnScanAI = document.getElementById('btnScanAI');
     let aiGeneratedNames = [];
     let aiGeneratedDesc = '';
+    let aiGeneratedSeo = {};
     let selectedAiName = '';
+
+    function selectedOptionText(select) {
+        if (!select || !select.value) return '';
+        return select.options[select.selectedIndex]?.textContent.trim() || '';
+    }
+
+    function selectedCityNames() {
+        return Array.from(document.querySelectorAll('input[name="city_ids[]"]:checked'))
+            .map(input => input.closest('label')?.querySelector('span')?.textContent.trim())
+            .filter(Boolean);
+    }
+
+    function getAiProductContext() {
+        const cities = selectedCityNames();
+        return {
+            category: selectedOptionText(categorySelect),
+            occasion: selectedOptionText(subSelect),
+            city: cities.length ? cities[0] : 'Malang',
+            product_code: @json($product->product_code),
+            price: document.getElementById('productPrice')?.value || ''
+        };
+    }
 
     btnScanAI.addEventListener('click', async () => {
         const imgSrc = imagePreview.src;
@@ -897,7 +1175,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
-                body: JSON.stringify({ image: imgSrc })
+                body: JSON.stringify({
+                    image: imgSrc,
+                    ...getAiProductContext()
+                })
             });
 
             const data = await response.json();
@@ -905,7 +1186,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             aiGeneratedNames = data.names || [];
             aiGeneratedDesc = data.description || '';
-            selectedAiName = aiGeneratedNames[0] || '';
+            aiGeneratedSeo = data || {};
+            selectedAiName = data.name || aiGeneratedNames[0] || '';
 
             // Populate Modal
             const listContainer = document.getElementById('aiNamesList');
@@ -951,6 +1233,11 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('productDescription').value = aiGeneratedDesc;
             document.getElementById('descCounter').textContent = aiGeneratedDesc.length;
         }
+        if (aiGeneratedSeo.slug) document.getElementById('productSlug').value = aiGeneratedSeo.slug;
+        if (aiGeneratedSeo.short_description) document.getElementById('shortDescription').value = aiGeneratedSeo.short_description;
+        if (aiGeneratedSeo.seo_title) document.getElementById('seoTitle').value = aiGeneratedSeo.seo_title;
+        if (aiGeneratedSeo.seo_description) document.getElementById('seoDescription').value = aiGeneratedSeo.seo_description;
+        if (aiGeneratedSeo.image_alt || aiGeneratedSeo.alt_text) document.getElementById('imageAlt').value = aiGeneratedSeo.image_alt || aiGeneratedSeo.alt_text;
         const modalEl = document.getElementById('aiOptionsModal');
         const modal = bootstrap.Modal.getInstance(modalEl);
         modal.hide();
@@ -958,7 +1245,15 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Form submission
-    editProductForm.addEventListener('submit', function(e) {
+    editProductForm.addEventListener('submit', async function(e) {
+        if (editProductForm.dataset.cropReady !== '1') {
+            e.preventDefault();
+            await applyCropToInput();
+            editProductForm.dataset.cropReady = '1';
+            editProductForm.requestSubmit();
+            return;
+        }
+
         const originalText = submitBtn.innerHTML;
         submitBtn.innerHTML = '<div class="loading-spinner"></div>Memperbarui Produk...';
         submitBtn.disabled = true;

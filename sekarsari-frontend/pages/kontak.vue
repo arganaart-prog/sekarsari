@@ -250,11 +250,33 @@
 <script setup>
 import Header from '~/components/Header.vue'
 
-useHead({
-  title: 'Kontak | Sekarsari Florist Malang',
-  meta: [
-    { name: 'description', content: 'Hubungi Sekarsari Florist Malang untuk pemesanan buket bunga custom, dekorasi pernikahan, atau konsultasi. Lokasi strategis di Kota Malang.' }
-  ]
+const config = useRuntimeConfig()
+
+useSeo({
+  title: 'Kontak Toko Bunga | Sekarsari Florist Malang',
+  description: 'Hubungi Sekarsari Florist Malang untuk pesan buket bunga, karangan bunga, bunga papan, dekorasi pernikahan, dan konsultasi florist via WhatsApp.',
+  path: '/kontak',
+  schema: {
+    '@context': 'https://schema.org',
+    '@type': 'Florist',
+    name: config.public.siteName,
+    url: config.public.siteUrl,
+    telephone: '+6281111111111',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'RT.10/RW.03, Petungsewu, Wagir',
+      addressLocality: 'Malang',
+      addressRegion: 'Jawa Timur',
+      postalCode: '65158',
+      addressCountry: 'ID'
+    },
+    openingHoursSpecification: [{
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      opens: '01:30',
+      closes: '00:59'
+    }]
+  }
 })
 
 const submitForm = () => {

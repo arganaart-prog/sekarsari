@@ -98,11 +98,11 @@
 <script setup>
 import Header from '~/components/Header.vue'
 
-useHead({
-  title: 'Syarat & Ketentuan | Sekarsari Florist Malang',
-  meta: [
-    { name: 'description', content: 'Baca syarat dan ketentuan pemesanan di Sekarsari Florist, termasuk kebijakan substitusi bunga, pengiriman, dan garansi layanan kami.' }
-  ]
+useSeo({
+  title: 'Syarat & Ketentuan Pemesanan | Sekarsari Florist Malang',
+  description: 'Baca syarat dan ketentuan pemesanan Sekarsari Florist Malang, termasuk pembayaran, substitusi bunga, pengiriman, pembatalan, dan garansi kesegaran.',
+  path: '/syarat-ketentuan',
+  robots: 'index, follow'
 })
 </script>
 

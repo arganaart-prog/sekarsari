@@ -22,7 +22,7 @@ class ProductService
 
     public function listProducts(array $filters)
     {
-        $query = Product::with(['category', 'subcategory', 'cities']);
+        $query = Product::active()->with(['category', 'subcategory', 'cities']);
 
         if (!empty($filters['category'])) {
             $query->whereHas('category', function ($q) use ($filters) {
@@ -41,6 +41,8 @@ class ProductService
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('short_description', 'LIKE', "%{$search}%")
+                  ->orWhere('seo_description', 'LIKE', "%{$search}%")
                   ->orWhere('product_code', 'LIKE', "%{$search}%");
             });
         }
@@ -66,7 +68,7 @@ class ProductService
 
             $categories = Category::with('subcategories')
                 ->orderBy('sort_order')
-                ->orderBy('name')
+                ->orderBy('id')
                 ->get();
 
             $result = [
@@ -85,7 +87,7 @@ class ProductService
 
             foreach ($categories as $cat) {
                 // Sorting logic: Popularity first, then latest
-                $queryBase = Product::with(['category', 'subcategory', 'cities'])
+                $queryBase = Product::active()->with(['category', 'subcategory', 'cities'])
                     ->where('category_id', $cat->id)
                     ->orderBy('views_count', 'desc')
                     ->orderBy('created_at', 'desc');
@@ -138,7 +140,7 @@ class ProductService
         return $this->cacheService->rememberHomeCity($citySlug, function () use ($citySlug) {
             $categories = Category::with('subcategories')
                 ->orderBy('sort_order')
-                ->orderBy('name')
+                ->orderBy('id')
                 ->get();
 
             $result = [
@@ -157,7 +159,7 @@ class ProductService
 
             foreach ($categories as $cat) {
                 // Sorting logic: Popularity first, then latest
-                $queryBase = Product::with(['category', 'subcategory', 'cities'])
+                $queryBase = Product::active()->with(['category', 'subcategory', 'cities'])
                     ->where('category_id', $cat->id)
                     ->whereHas('cities', function($q) use ($citySlug) {
                         $q->where('slug', $citySlug);
@@ -229,7 +231,7 @@ class ProductService
             $sections = [];
             if (!$sub && $hasSubs && empty($filters['search'])) {
                 foreach ($category->subcategories as $subcategory) {
-                    $subQuery = Product::with(['category', 'subcategory', 'cities'])
+                    $subQuery = Product::active()->with(['category', 'subcategory', 'cities'])
                         ->where('subcategory_id', $subcategory->id);
                     
                     $this->applyProductFilters($subQuery, $filters);
@@ -247,7 +249,7 @@ class ProductService
                 }
             }
 
-            $query = Product::with(['category', 'subcategory', 'cities'])
+            $query = Product::active()->with(['category', 'subcategory', 'cities'])
                 ->where('category_id', $category->id);
 
             if ($sub && $hasSubs) {
@@ -280,7 +282,7 @@ class ProductService
             ];
 
             // Get some recommended products (excluding current category)
-            $recQuery = Product::with(['category', 'cities'])
+            $recQuery = Product::active()->with(['category', 'cities'])
                 ->where('category_id', '!=', $category->id);
             
             if ($filters['city']) {
@@ -319,7 +321,8 @@ class ProductService
     public function getBestSellers()
     {
         return $this->cacheService->rememberBestSellers(function () {
-            $products = Product::where('best_seller', true)
+            $products = Product::active()
+                ->where('best_seller', true)
                 ->with(['category', 'subcategory', 'cities'])
                 ->orderBy('id', 'desc')
                 ->take(8)
@@ -370,7 +373,7 @@ class ProductService
                 return ['found' => false, 'message' => 'City not found'];
             }
 
-            $query = Product::with(['category', 'subcategory', 'cities'])
+            $query = Product::active()->with(['category', 'subcategory', 'cities'])
                 ->whereHas('cities', function ($q) use ($city) {
                     $q->where('cities.id', $city->id);
                 });
@@ -394,7 +397,7 @@ class ProductService
             ];
 
             // Recommended (produk dari kategori lain tapi tetap di kota tersebut)
-            $recommended = Product::with(['category', 'cities'])
+            $recommended = Product::active()->with(['category', 'cities'])
                 ->whereHas('cities', function ($q) use ($city) {
                     $q->where('cities.id', $city->id);
                 })
@@ -406,7 +409,8 @@ class ProductService
                 'found'        => true,
                 'city'         => $city,
                 'home_catalog' => $this->getHomeDataByCity($city->slug)['products'],
-                'best_sellers' => Product::where('best_seller', true)
+                'best_sellers' => Product::active()
+                    ->where('best_seller', true)
                     ->whereHas('cities', fn($q) => $q->where('cities.id', $city->id))
                     ->take(8)
                     ->get(),
@@ -436,6 +440,8 @@ class ProductService
             $search = $filters['search'];
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('short_description', 'LIKE', "%{$search}%")
+                  ->orWhere('seo_description', 'LIKE', "%{$search}%")
                   ->orWhere('product_code', 'LIKE', "%{$search}%");
             });
         }
@@ -461,13 +467,13 @@ class ProductService
 
     public function show(int $id)
     {
-        $product = Product::with(['category', 'subcategory', 'cities'])->findOrFail($id);
+        $product = Product::active()->with(['category', 'subcategory', 'cities'])->findOrFail($id);
         
         // Non-blocking increment
         $product->increment('views_count');
 
         // Fetch Related Products
-        $related = Product::with(['category', 'cities'])
+        $related = Product::active()->with(['category', 'cities'])
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $id)
             ->inRandomOrder()
@@ -495,6 +501,7 @@ class ProductService
 
         $data['product_code'] = $this->generateProductCode($data['subcategory_id'] ?? null, $cityIds);
         $data['best_seller']  = !empty($data['best_seller']) ? 1 : 0;
+        $data = $this->prepareSeoFields($data);
 
         $product = Product::create($data);
         $product->cities()->sync($cityIds);
@@ -521,6 +528,8 @@ class ProductService
         if (array_key_exists('best_seller', $data)) {
             $data['best_seller'] = !empty($data['best_seller']) ? 1 : 0;
         }
+
+        $data = $this->prepareSeoFields($data, $product);
 
         $product->update($data);
         $product->cities()->sync($cityIds);
@@ -554,7 +563,9 @@ class ProductService
         $cloneCityIds = $product->cities()->pluck('cities.id')->all();
         $clone->product_code = $this->generateProductCode($product->subcategory_id, $cloneCityIds);
         $clone->best_seller  = false;
+        $clone->status       = 'active';
         $clone->image        = $this->imageService->duplicate($product->image);
+        $clone->slug         = $this->uniqueSlug($product->name, null);
 
         $clone->save();
         $clone->cities()->sync($product->cities()->pluck('cities.id')->all());
@@ -576,6 +587,59 @@ class ProductService
         event(new ProductChanged($product));
 
         return $product;
+    }
+
+    private function prepareSeoFields(array $data, ?Product $product = null): array
+    {
+        $name = trim((string) ($data['name'] ?? $product?->name ?? 'Produk Bunga Sekarsari Florist Malang'));
+        $description = $this->plainText($data['description'] ?? $product?->description ?? '');
+
+        if (array_key_exists('slug', $data) || !$product || empty($product->slug)) {
+            $data['slug'] = $this->uniqueSlug($data['slug'] ?? $name, $product?->id);
+        }
+
+        if (empty($data['short_description'])) {
+            $data['short_description'] = Str::limit($description, 160, '');
+        }
+
+        if (empty($data['seo_title'])) {
+            $data['seo_title'] = Str::limit($name . ' | Sekarsari Florist Malang', 60, '');
+        }
+
+        if (empty($data['seo_description'])) {
+            $fallback = "Pesan {$name} di Sekarsari Florist Malang untuk berbagai kebutuhan acara dan ucapan.";
+            $data['seo_description'] = Str::limit($description ?: $fallback, 155, '');
+        }
+
+        if (empty($data['image_alt'])) {
+            $data['image_alt'] = "{$name} Sekarsari Florist Malang";
+        }
+
+        $data['status'] = in_array(($data['status'] ?? $product?->status ?? 'active'), ['active', 'inactive'], true)
+            ? ($data['status'] ?? $product?->status ?? 'active')
+            : 'active';
+
+        return $data;
+    }
+
+    private function uniqueSlug(string $value, ?int $ignoreId = null): string
+    {
+        $baseSlug = Str::slug($value) ?: 'produk-sekarsari';
+        $slug = $baseSlug;
+        $suffix = 1;
+
+        while (Product::where('slug', $slug)
+            ->when($ignoreId, fn($query) => $query->where('id', '!=', $ignoreId))
+            ->exists()) {
+            $slug = $baseSlug . '-' . $suffix++;
+        }
+
+        return $slug;
+    }
+
+    private function plainText(?string $value): string
+    {
+        return trim(preg_replace('/\s+/', ' ', strip_tags((string) $value)));
     }
 
     /* ===============================================

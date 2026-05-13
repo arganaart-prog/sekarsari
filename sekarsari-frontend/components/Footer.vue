@@ -11,16 +11,16 @@
         <div class="md:ml-[10px]">
           <div class="flex items-center gap-4 mb-4">
             <div class="w-20 h-20 rounded-xl bg-white shadow flex items-center justify-center">
-              <img src="/images/logo-sekarsari 1.png" class="w-16 h-16 object-contain" alt="Sekarsari Florist Logo" />
+              <img src="/images/logo-sekarsari 1.png" class="w-16 h-16 object-contain" alt="Sekarsari Florist Malang Logo" />
             </div>
             <div class="flex-1">
-              <h3 class="text-3xl font-bold leading-tight">Sekarsari Florist</h3>
+              <h3 class="text-3xl font-bold leading-tight">Sekarsari Florist Malang</h3>
               <p class="text-lg text-white/85 -mt-1 leading-tight">Fresh Flower Everyday</p>
             </div>
           </div>
 
           <p class="text-base text-white/90 leading-relaxed max-w-sm mb-6">
-            Sekarsari Florist menyediakan bucket bunga, bunga papan, dan rangkaian premium
+            Sekarsari Florist Malang menyediakan bucket bunga, bunga papan, dan rangkaian premium
             dengan pengerjaan cepat & kualitas terbaik.
           </p>
 

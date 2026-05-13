@@ -155,6 +155,31 @@ const heroDescription = computed(() => {
   }
   return `Pesan karangan bunga segar pilihan terbaik untuk ${context}. Pengiriman cepat, tepat waktu, dan bergaransi kualitas premium ke ${cityName.value || 'seluruh Indonesia'}.`
 })
+
+const hasLowValueQuery = computed(() => Boolean(search.value || sort.value !== 'latest' || page.value > 1))
+const categorySeoTitle = computed(() => {
+  const title = heroTitle.value || 'Katalog Bunga'
+  return `${title} | Toko Bunga Online Sekarsari Florist Malang`
+})
+const categorySeoDescription = computed(() => {
+  return heroDescription.value || 'Jelajahi katalog bunga Sekarsari Florist Malang untuk karangan bunga, buket, dan bunga papan dengan pengiriman ke seluruh Indonesia.'
+})
+const categorySchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: categorySeoTitle.value,
+  description: categorySeoDescription.value,
+  url: `${useRuntimeConfig().public.siteUrl}/kategori/${route.params.slug}`
+}))
+
+useSeo({
+  title: categorySeoTitle,
+  description: categorySeoDescription,
+  path: computed(() => `/kategori/${route.params.slug}`),
+  image: heroImage,
+  robots: computed(() => hasLowValueQuery.value ? 'noindex, follow' : 'index, follow'),
+  schema: categorySchema
+})
 </script>
 
 <template>
@@ -502,7 +527,7 @@ const heroDescription = computed(() => {
 /* GRID & SLOTS */
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(140px, 1fr));
   gap: 16px;
 }
 
@@ -663,6 +688,10 @@ const heroDescription = computed(() => {
 }
 
 @media (max-width: 768px) {
+  .catalog-container {
+    padding: 28px 16px 72px;
+  }
+
   .catalog-hero {
     flex-direction: column;
     text-align: center;
@@ -682,6 +711,55 @@ const heroDescription = computed(() => {
 
   .section-title-box h2 {
     font-size: 24px;
+  }
+
+  .catalog-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .catalog-toolbar__filters {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .filter-group {
+    flex: 1 1 180px;
+  }
+
+  .filter-group select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pagination {
+    flex-wrap: wrap;
+    gap: 12px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .catalog-container {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-link,
+  .page-btn {
+    width: 100%;
+    justify-content: center;
   }
 }
 </style>

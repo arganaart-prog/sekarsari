@@ -235,7 +235,7 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
-  max-width: 1280px;
+  max-width: 1360px;
   width: 100%;
   margin: 0 auto;
   padding: clamp(80px, 10vh, 120px) clamp(24px, 4vw, 64px) clamp(40px, 6vh, 80px);
@@ -432,11 +432,30 @@ onBeforeUnmount(() => {
 }
 @media (max-width: 640px) {
   .hero { min-height: auto; padding-bottom: 40px; }
+  .hero__container { padding: 72px 16px 40px; }
   .hero__bg::before, .hero__bg::after { display: none; }
   .hero__title { font-size: clamp(30px, 8vw, 42px); }
+  .hero__subtitle { font-size: 15px; }
+  .hero__city {
+    flex-wrap: wrap;
+    height: auto;
+    font-size: 16px;
+  }
+  .hero__city-name { font-size: 20px; }
   .hero__bouquet { max-width: 260px; }
-  .hero__cta-btn--dark { width: 100%; }
+  .hero__actions { gap: 8px; }
+  .hero__cta-btn { width: 100%; padding: 14px 18px; }
   .hero__deco-petal, .hero__deco-leaf { display: none; }
   .hero__fade-bottom { height: 80px; }
+}
+
+@media (min-width: 1600px) {
+  .hero {
+    min-height: 860px;
+  }
+
+  .hero__title {
+    font-size: 68px;
+  }
 }
 </style>

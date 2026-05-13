@@ -5,20 +5,59 @@ import ProductCard from '~/components/ProductCard.vue'
 
 const route = useRoute()
 const config = useRuntimeConfig()
+const { routeId, productPath, trimText } = useSeoUtils()
+const productId = computed(() => routeId(route.params.id))
 
-const { data: response, pending, error } = await useAsyncData(`product-${route.params.id}`, () =>
-  $fetch(config.public.apiBase + `/products/${route.params.id}`)
+const { data: response, pending, error } = await useAsyncData(`product-${productId.value}`, () =>
+  $fetch(config.public.apiBase + `/products/${productId.value}`)
 )
 
 const product = computed(() => response.value?.product)
 const relatedProducts = computed(() => response.value?.related || [])
 
-useHead({
-  title: product.value ? `${product.value.name} - Sekarsari Florist` : 'Detail Produk',
-  meta: [
-    { name: 'description', content: product.value?.description || 'Detail produk Sekarsari Florist Malang' }
-  ]
+const productCanonical = computed(() => product.value ? productPath(product.value) : `/produk/${route.params.id}`)
+const productTitle = computed(() => product.value ? (product.value.seo_title || `${product.value.name} | Sekarsari Florist Malang`) : 'Detail Produk | Sekarsari Florist Malang')
+const productDescription = computed(() => {
+  if (!product.value) return 'Detail produk bunga Sekarsari Florist Malang untuk pemesanan online dan pengiriman bunga.'
+  return product.value.seo_description || product.value.short_description || product.value.description
+    ? trimText(product.value.seo_description || product.value.short_description || product.value.description, 155)
+    : `Pesan ${product.value.name} di Sekarsari Florist Malang. Rangkaian bunga premium dengan pengiriman cepat dan layanan pemesanan via WhatsApp.`
 })
+const productAlt = computed(() => product.value?.image_alt || product.value?.name || 'Produk bunga Sekarsari Florist Malang')
+const productImage = computed(() => product.value?.image_url || useImageUrl(product.value?.image) || '/images/logo-sekarsari.png')
+const productSchema = computed(() => product.value && ({
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: product.value.name,
+  image: [productImage.value],
+  description: product.value.seo_description || product.value.short_description || productDescription.value,
+  sku: product.value.product_code || String(product.value.id),
+  brand: {
+    '@type': 'Brand',
+    name: config.public.siteName
+  },
+  category: product.value.category?.name,
+  offers: {
+    '@type': 'Offer',
+    priceCurrency: 'IDR',
+    price: Number(product.value.promo_price || product.value.price || 0),
+    availability: 'https://schema.org/InStock',
+    url: `${String(config.public.siteUrl).replace(/\/+$/, '')}${productCanonical.value}`
+  }
+}))
+
+useSeo({
+  title: productTitle,
+  description: productDescription,
+  path: productCanonical,
+  image: productImage,
+  type: 'product',
+  schema: productSchema
+})
+
+if (product.value && route.path !== productCanonical.value) {
+  await navigateTo(productCanonical.value, { redirectCode: 301 })
+}
 
 const getWhatsAppLink = () => {
   if (!product.value) return '#'
@@ -38,7 +77,7 @@ const shareTo = (platform) => {
   if (!import.meta.client) return
   
   const url = window.location.href
-  const text = `Cek produk cantik ini di Sekarsari Florist: ${product.value?.name}`
+  const text = `Cek produk cantik ini di Sekarsari Florist Malang: ${product.value?.name}`
   
   const links = {
     whatsapp: `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`,
@@ -104,7 +143,7 @@ const shareTo = (platform) => {
         <!-- LEFT: Image & Promo -->
         <div class="product-visual">
           <div class="image-box">
-            <img :src="useImageUrl(product.image)" :alt="product.name" />
+            <img :src="useImageUrl(product.image)" :alt="productAlt" />
           </div>
           <div class="delivery-banner">
             <i class="ri-truck-line"></i>
@@ -192,7 +231,7 @@ const shareTo = (platform) => {
 
 <style scoped>
 .product-preview-container {
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 20px 20px 60px;
 }
@@ -229,6 +268,7 @@ const shareTo = (platform) => {
 .breadcrumb {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   font-size: 13px;
   color: #888;
@@ -314,7 +354,7 @@ const shareTo = (platform) => {
 }
 
 .product-name {
-  font-size: 36px;
+  font-size: clamp(28px, 4vw, 36px);
   font-weight: 800;
   color: #1a1a1a;
   margin-bottom: 16px;
@@ -324,6 +364,7 @@ const shareTo = (platform) => {
 .price-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 15px;
   margin-bottom: 40px;
 }
@@ -474,18 +515,50 @@ const shareTo = (platform) => {
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 30px;
 }
 
 @media (max-width: 1024px) {
-  .product-grid { grid-template-columns: repeat(3, 1fr); }
+  .product-top-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .trust-badges-top {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 768px) {
+  .product-preview-container {
+    padding: 16px 16px 48px;
+  }
+
   .product-layout { grid-template-columns: 1fr; }
   .product-visual { position: static; }
-  .product-grid { grid-template-columns: repeat(2, 1fr); gap: 15px; }
-  .trust-badges-top { justify-content: center; gap: 15px; overflow-x: auto; }
+  .image-box { padding: 20px; }
+  .product-grid { grid-template-columns: repeat(2, minmax(140px, 1fr)); gap: 15px; }
+  .trust-badges-top { justify-content: flex-start; overflow-x: visible; }
+  .btn-whatsapp {
+    width: 100%;
+    padding: 16px 18px;
+    font-size: 16px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .product-grid { grid-template-columns: 1fr; }
+  .price { font-size: 23px; }
+  .delivery-banner {
+    align-items: flex-start;
+    font-size: 14px;
+  }
 }
 </style>

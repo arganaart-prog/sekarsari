@@ -77,13 +77,6 @@
 import { ref } from 'vue'
 import Header from '~/components/Header.vue'
 
-useHead({
-  title: 'FAQ | Sekarsari Florist Malang',
-  meta: [
-    { name: 'description', content: 'Pertanyaan yang sering diajukan mengenai layanan Sekarsari Florist Malang, proses pemesanan, dan pengiriman.' }
-  ]
-})
-
 const activeIndex = ref(0) // Secara default, pertanyaan pertama terbuka
 
 const toggleFaq = (index) => {
@@ -132,6 +125,24 @@ const faqs = [
     answer: "Secara standar, kami akan mengirimkan dokumen tagihan digital (e-invoice) melalui email atau WhatsApp. Namun, jika instansi/perusahaan Anda membutuhkan dokumen fisik (kuitansi asli/faktur pajak), kami dapat mengirimkannya ke alamat kantor Anda menggunakan layanan ekspedisi reguler (estimasi 2-5 hari kerja) dengan biaya ongkir dokumen ditanggung oleh pemesan."
   }
 ]
+
+useSeo({
+  title: 'FAQ Toko Bunga Online | Sekarsari Florist Malang',
+  description: 'Jawaban pertanyaan umum tentang pemesanan bunga, pengiriman sameday, bukti foto, desain custom, refund, dan layanan Sekarsari Florist Malang.',
+  path: '/faq',
+  schema: {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer
+      }
+    }))
+  }
+})
 </script>
 
 <style scoped>

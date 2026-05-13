@@ -37,7 +37,7 @@
       <div 
         v-if="isOpen" 
         ref="chatWindow"
-        class="fixed right-0 top-0 bottom-0 w-80 md:w-[400px] bg-white shadow-[-10px_0_40px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col pointer-events-auto z-[10001] transition-all duration-300 ease-in-out"
+        class="chat-window fixed right-0 top-0 bottom-0 w-80 md:w-[400px] bg-white shadow-[-10px_0_40px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col pointer-events-auto z-[10001] transition-all duration-300 ease-in-out"
       >
         <!-- Header -->
         <div class="chat-header bg-gradient-to-r from-[#B45A72] to-[#8a3d52] px-5 py-4 flex items-center justify-between select-none">
@@ -124,7 +124,7 @@
                               <span class="text-[14px] font-extrabold text-[#B45A72]">{{ formatPrice(msg.payload.products[0].promo_price || msg.payload.products[0].price) }}</span>
                               <span v-if="msg.payload.products[0].promo_price" class="text-[11px] text-gray-400 line-through">{{ formatPrice(msg.payload.products[0].price) }}</span>
                             </div>
-                            <a :href="`/produk/${msg.payload.products[0].id}`" class="block w-full bg-gradient-to-r from-[#B45A72] to-[#8a3d52] text-white text-center py-2.5 rounded-xl text-[12px] font-bold shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                            <a :href="productPath(msg.payload.products[0])" class="block w-full bg-gradient-to-r from-[#B45A72] to-[#8a3d52] text-white text-center py-2.5 rounded-xl text-[12px] font-bold shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2">
                               <i class="ri-shopping-bag-3-line"></i> Lihat Detail Produk
                             </a>
                           </div>
@@ -141,7 +141,7 @@
                                 <div class="p-2 flex flex-col flex-1">
                                   <h5 class="text-[10px] font-bold text-gray-800 line-clamp-2 mb-1 h-7 leading-tight">{{ prod.name }}</h5>
                                   <span class="text-[11px] font-extrabold text-[#B45A72] mb-2">{{ formatPrice(prod.promo_price || prod.price) }}</span>
-                                  <a :href="`/produk/${prod.id}`" class="mt-auto block w-full bg-[#B45A72]/10 text-[#B45A72] text-center py-1.5 rounded-lg text-[9px] font-bold hover:bg-[#B45A72] hover:text-white transition-all">
+                                  <a :href="productPath(prod)" class="mt-auto block w-full bg-[#B45A72]/10 text-[#B45A72] text-center py-1.5 rounded-lg text-[9px] font-bold hover:bg-[#B45A72] hover:text-white transition-all">
                                     Beli Sekarang
                                   </a>
                                 </div>
@@ -226,7 +226,7 @@
               <i class="ri-send-plane-2-fill text-lg"></i>
             </button>
           </div>
-          <p class="text-center text-[9px] text-gray-400 mt-2">Didukung AI · Sekarsari Florist</p>
+          <p class="text-center text-[9px] text-gray-400 mt-2">Didukung AI · Sekarsari Florist Malang</p>
         </div>
       </div>
     </Transition>
@@ -251,6 +251,7 @@
 </template>
 
 <script setup>
+const { productPath } = useSeoUtils()
 const isOpen = ref(false)
 const sessionStarted = ref(false)
 const messages = ref([])
@@ -530,6 +531,10 @@ watch(isOpen, (newVal) => {
     top: auto;
     bottom: 100px;
     transform: none;
+  }
+
+  .chat-window {
+    width: min(100vw, 400px);
   }
 }
 </style>

@@ -227,8 +227,8 @@ onUnmounted(() => {
 
 /* ===== DESKTOP CARD ===== */
 .desk-card {
-  width: 310px;          /* lebih besar, pas 4 per baris */
-  height: 310px;
+  width: clamp(220px, 22vw, 310px);
+  height: clamp(220px, 22vw, 310px);
   border-radius: 14px;
   overflow: hidden;
   flex-shrink: 0;
@@ -250,7 +250,7 @@ onUnmounted(() => {
 
 /* ===== MOBILE CARD (TIDAK DIUBAH) ===== */
 .mob-card {
-  min-width: 180px;
+  min-width: clamp(140px, 48vw, 180px);
   aspect-ratio: 1;
   border-radius: 14px;
   overflow: hidden;

@@ -91,11 +91,16 @@
 <script setup>
 import Header from '~/components/Header.vue'
 
-useHead({
-  title: 'Blog & Inspirasi | Sekarsari Florist Malang',
-  meta: [
-    { name: 'description', content: 'Temukan tips merawat bunga, inspirasi kado, dan tren florist terbaru dari Sekarsari Florist.' }
-  ]
+useSeo({
+  title: 'Blog Florist & Inspirasi Bunga | Sekarsari Florist Malang',
+  description: 'Temukan tips merawat bunga, inspirasi hadiah, panduan memilih karangan bunga, dan tren florist terbaru dari Sekarsari Florist Malang.',
+  path: '/blog',
+  schema: {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: 'Blog Sekarsari Florist Malang',
+    description: 'Inspirasi dan panduan seputar bunga, florist, hadiah, dan pemesanan karangan bunga.'
+  }
 })
 
 const config = useRuntimeConfig()

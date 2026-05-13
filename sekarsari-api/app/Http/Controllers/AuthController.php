@@ -22,6 +22,14 @@ class AuthController extends Controller
     ]);
 
     if (Auth::attempt($credentials)) {
+        if (!Auth::user()?->is_admin) {
+            Auth::logout();
+
+            return back()
+                ->withErrors(['login_error' => 'Akun ini tidak memiliki akses admin.'])
+                ->withInput();
+        }
+
         $request->session()->regenerate();
         return redirect()->route('admin.dashboard')->with('success', 'Berhasil login!');
     }

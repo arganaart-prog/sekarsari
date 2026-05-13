@@ -76,6 +76,17 @@ const scrollRight = () => {
   min-width: calc(50% - 9px);
 }
 
+@media (max-width: 420px) {
+  .product-slider {
+    gap: 14px;
+  }
+
+  .slider-item {
+    width: 82%;
+    min-width: 82%;
+  }
+}
+
 @media (min-width: 768px) {
   .product-slider {
     gap: 22px;
