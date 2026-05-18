@@ -17,6 +17,72 @@ const sort = ref(route.query.sort || 'latest')
 const city = ref(route.query.city || '')
 const refer = ref(route.query.refer || '')
 const isLocationModalOpen = ref(false)
+const activeBoardSub = ref('')
+const BOARD_CATEGORY_LIMIT = 12
+
+const boardTabs = [
+  {
+    key: 'duka-cita',
+    label: 'Duka Cita',
+    matches: ['duka']
+  },
+  {
+    key: 'congratulations',
+    label: 'Congratulations',
+    matches: ['congrat', 'selamat']
+  },
+  {
+    key: 'wedding',
+    label: 'Wedding',
+    matches: ['wedding', 'nikah', 'pernikahan']
+  }
+]
+
+const normalizeText = (value) => String(value || '').toLowerCase()
+
+const isBungaPapanCategory = computed(() => {
+  const slug = normalizeText(route.params.slug)
+  const name = normalizeText(data.value?.name)
+  return slug.includes('papan') || name.includes('bunga papan')
+})
+
+function findBoardSection(tab) {
+  return (data.value?.sections || []).find((section) => {
+    const searchable = `${normalizeText(section.name)} ${normalizeText(section.slug)}`
+    return tab.matches.some((token) => searchable.includes(token))
+  })
+}
+
+const getBoardTabs = computed(() => {
+  return boardTabs
+    .map((tab) => {
+      const section = findBoardSection(tab)
+      if (!section) return null
+
+      return {
+        ...tab,
+        slug: section.slug,
+        items: section.items || []
+      }
+    })
+    .filter(Boolean)
+})
+
+const activeBoardTab = computed(() => {
+  const tabs = getBoardTabs.value
+  return tabs.find((tab) => tab.slug === activeBoardSub.value)
+    || tabs.find((tab) => tab.items.length)
+    || tabs[0]
+    || null
+})
+
+function setActiveBoardTab(slug) {
+  activeBoardSub.value = slug
+}
+
+const activeBoardItems = computed(() => {
+  return (activeBoardTab.value?.items || []).slice(0, BOARD_CATEGORY_LIMIT)
+})
 
 const cityName = computed(() => {
   if (!city.value) return ''
@@ -125,19 +191,44 @@ const heroImage = computed(() => {
   const currentSlug = route.params.slug || ''
   const currentSub = (sub.value || data.value?.subfilter || '').toLowerCase()
   
-  if (currentSub.includes('duka')) {
-    return '/images/showcase/flower-boards-condolence.png'
+  // 1. Duka Cita (Bisa untuk papan atau standing flower dll)
+  if (currentSub.includes('duka') || currentSlug.includes('duka')) {
+    return '/images/showcase/hero-boards-condolence.png'
   }
   
-  if (currentSlug.includes('papan')) {
-    return '/images/showcase/flower-boards-trio.png'
+  // 2. Bunga Papan Specifics
+  if (currentSlug.includes('papan') || currentSub.includes('papan')) {
+    if (currentSub.includes('wedding') || currentSub.includes('pernikahan') || currentSub.includes('nikah')) {
+      return '/images/showcase/hero-boards-wedding.png'
+    }
+    if (currentSub.includes('congratulations') || currentSub.includes('selamat') || currentSub.includes('opening')) {
+      return '/images/showcase/hero-boards-congratulations.png'
+    }
+    return '/images/showcase/hero-boards-congratulations.png' // Fallback papan
   }
 
-  if (currentSlug.includes('bouquet') || currentSlug.includes('buket')) {
-    return '/images/showcase/hero-bouquet.png'
+  // 3. Standing Flower
+  if (currentSlug.includes('standing') || currentSub.includes('standing')) {
+    return '/images/showcase/hero-standing-flower.png'
+  }
+
+  // 4. Paper Flower
+  if (currentSlug.includes('paper') || currentSub.includes('paper') || currentSlug.includes('kertas') || currentSub.includes('kertas')) {
+    return '/images/showcase/hero-paper-flower.png'
+  }
+
+  // 5. Bunga Meja
+  if (currentSlug.includes('meja') || currentSub.includes('meja') || currentSlug.includes('table') || currentSub.includes('table')) {
+    return '/images/showcase/hero-table-flower.png'
+  }
+
+  // 6. Buket / Bouquet
+  if (currentSlug.includes('bouquet') || currentSlug.includes('bouqet') || currentSlug.includes('buket') || currentSub.includes('buket')) {
+    return '/images/showcase/hero-bouquet-premium-v2.png' // Updated version without a person
   }
   
-  return '/images/showcase/flower-boards-trio.png'
+  // Default fallback
+  return '/images/showcase/hero-bouquet-premium-v2.png'
 })
 
 const heroDescription = computed(() => {
@@ -164,12 +255,13 @@ const categorySeoTitle = computed(() => {
 const categorySeoDescription = computed(() => {
   return heroDescription.value || 'Jelajahi katalog bunga Sekarsari Florist Malang untuk karangan bunga, buket, dan bunga papan dengan pengiriman ke seluruh Indonesia.'
 })
+const config = useRuntimeConfig()
 const categorySchema = computed(() => ({
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
   name: categorySeoTitle.value,
   description: categorySeoDescription.value,
-  url: `${useRuntimeConfig().public.siteUrl}/kategori/${route.params.slug}`
+  url: `${config.public.siteUrl}/kategori/${route.params.slug}`
 }))
 
 useSeo({
@@ -185,6 +277,19 @@ useSeo({
 <template>
   <section class="catalog-page">
     <Header />
+
+    <!-- Full-Bleed Catalog Hero Section -->
+    <template v-if="!pending && !error && data?.found">
+      <CatalogEditorialHero 
+        :title="heroTitle"
+        :eyebrow="heroEyebrow"
+        :image="heroImage"
+        :description="heroDescription"
+        :cityName="cityName"
+        @change-location="isLocationModalOpen = true"
+      />
+    </template>
+
     <div class="catalog-container">
       <div v-if="pending" class="state-box">
         Memuat katalog produk...
@@ -195,19 +300,6 @@ useSeo({
       </div>
 
       <template v-else>
-
-
-        <!-- Toolbar (Hanya tampil jika sedang filter subkat/search atau tidak ada sections) -->
-        <!-- Catalog Hero Section -->
-        <CatalogEditorialHero 
-          :title="heroTitle"
-          :eyebrow="heroEyebrow"
-          :image="heroImage"
-          :description="heroDescription"
-          :cityName="cityName"
-          @change-location="isLocationModalOpen = true"
-        />
-
         <!-- Toolbar (Hanya tampil jika sedang filter subkat/search atau tidak ada sections) -->
         <template v-if="!(data.sections?.length && !sub && !search)">
           <div class="catalog-toolbar">
@@ -245,24 +337,62 @@ useSeo({
 
         <!-- GRUP SUBKATEGORI (Tampil jika tidak ada filter subkat/search dan ada data sections) -->
         <div v-if="data.sections?.length && !sub && !search" class="subcategory-sections">
-          <div v-for="section in data.sections" :key="section.id" class="subcategory-section">
+          <div v-if="isBungaPapanCategory" class="subcategory-section subcategory-section--board">
             <header class="section-head">
               <div class="section-title-box">
-                <div class="section-badge">{{ data.name }}</div>
-                <h2>{{ section.name }}</h2>
+                <div class="section-badge">Pilih Subkategori</div>
+                <h2>{{ data.name }}</h2>
               </div>
-              <button class="section-link" @click="changeSub(section.slug)">
+              <button v-if="activeBoardTab" class="section-link" @click="changeSub(activeBoardTab.slug)">
                 <span>Lihat Semua</span>
                 <i class="ri-arrow-right-line"></i>
               </button>
             </header>
 
-            <div class="product-grid">
-              <div v-for="product in section.items" :key="product.id" class="product-slot">
+            <div class="board-subtabs">
+              <button
+                v-for="tab in getBoardTabs"
+                :key="tab.key"
+                type="button"
+                class="board-subtab"
+                :class="{ 'board-subtab--active': activeBoardTab?.slug === tab.slug }"
+                @click="setActiveBoardTab(tab.slug)"
+              >
+                {{ tab.label }}
+              </button>
+            </div>
+
+            <div v-if="activeBoardItems.length" class="product-grid">
+              <div v-for="product in activeBoardItems" :key="product.id" class="product-slot no-vertical-animation">
                 <ProductCard :product="product" />
               </div>
             </div>
+
+            <div v-else class="state-box state-box--compact">
+              Produk untuk subkategori ini belum tersedia.
+            </div>
           </div>
+
+          <template v-else>
+            <div v-for="section in data.sections" :key="section.id" class="subcategory-section">
+              <header class="section-head">
+                <div class="section-title-box">
+                  <div class="section-badge">{{ data.name }}</div>
+                  <h2>{{ section.name }}</h2>
+                </div>
+                <button class="section-link" @click="changeSub(section.slug)">
+                  <span>Lihat Semua</span>
+                  <i class="ri-arrow-right-line"></i>
+                </button>
+              </header>
+
+              <div class="product-grid">
+                <div v-for="product in section.items" :key="product.id" class="product-slot">
+                  <ProductCard :product="product" />
+                </div>
+              </div>
+            </div>
+          </template>
         </div>
 
         <!-- GRID PRODUK STANDAR (Tampil jika sedang filter subkat, cari, atau tidak ada sections) -->
@@ -600,6 +730,44 @@ useSeo({
   box-shadow: 0 4px 12px rgba(132, 60, 82, 0.2);
 }
 
+.subcategory-section--board {
+  gap: 24px;
+}
+
+.board-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.board-subtab {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border: 1px solid #e5c4ce;
+  border-radius: 999px;
+  background: #fff;
+  color: #843c52;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.board-subtab:hover,
+.board-subtab:focus-visible,
+.board-subtab--active {
+  border-color: #843c52;
+  background: #843c52;
+  color: #fff;
+}
+
+.board-subtab:hover {
+  transform: translateY(-1px);
+}
+
 /* RECOMMENDED SECTION */
 .recommended-section {
   margin-top: 80px;
@@ -658,6 +826,14 @@ useSeo({
 
 .state-box--error {
   color: #c0392b;
+}
+
+.state-box--compact {
+  margin: 0;
+  padding: 24px 20px;
+  border: 1px dashed rgba(180, 90, 114, 0.35);
+  border-radius: 12px;
+  color: #843c52;
 }
 
 @media (min-width: 768px) {
@@ -737,6 +913,14 @@ useSeo({
   .section-head {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .board-subtabs {
+    width: 100%;
+  }
+
+  .board-subtab {
+    flex: 1 1 150px;
   }
 
   .pagination {

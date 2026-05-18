@@ -15,10 +15,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->create([
-            'name' => 'Admin',
-            'email' => 'admin@sekarsari.com',
-            'password' => 'password',
-        ]);
+        if (!User::where('email', 'admin@sekarsari.com')->exists()) {
+            User::factory()->create([
+                'name' => 'Admin',
+                'email' => 'admin@sekarsari.com',
+                'password' => 'password',
+            ]);
+        }
+
+        $this->call(GallerySeeder::class);
     }
 }

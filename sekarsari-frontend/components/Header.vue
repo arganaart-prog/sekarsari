@@ -1,5 +1,5 @@
 <template>
-  <header v-if="$route.path === '/' || $route.path.startsWith('/kota-')" class="relative text-white header-bg">
+  <header v-if="$route.path === '/' || $route.path.startsWith('/kota-')" class="relative hidden text-white header-bg lg:block">
 
     <!-- COMPACT HEADER SECTION -->
     <div class="container mx-auto px-6 py-4 flex items-center justify-between">
@@ -65,12 +65,49 @@
     </header>
 
     <!-- MAIN NAVIGATION BAR - CENTERED -->
-    <nav ref="navbarEl" class="navbar sticky top-0 z-50 w-full transition-all duration-300" :class="{ 'shadow-md': isScrolled || ($route.path !== '/' && !$route.path.startsWith('/kota-')) }">
-      <div class="container mx-auto px-6 py-3 flex items-center justify-between">
+    <nav ref="navbarEl" class="navbar relative z-50 w-full transition-all duration-300" :class="{ 'shadow-md': isScrolled || ($route.path !== '/' && !$route.path.startsWith('/kota-')) }">
+      <div class="container mx-auto flex items-center justify-between px-3 py-2 lg:px-6 lg:py-3">
+
+        <!-- MOBILE LEFT BRAND -->
+        <NuxtLink to="/" class="mobile-brand-container lg:hidden" @click="closeDropdowns">
+          <span class="mobile-brand-logo-wrapper">
+            <img src="/images/logo-sekarsari 1.png" alt="Logo Sekarsari" />
+          </span>
+          <span class="flex flex-col">
+            <span class="mobile-brand-title-text">Sekarsari Florist</span>
+            <span class="mobile-brand-subtitle-text">Malang</span>
+          </span>
+        </NuxtLink>
+
+        <!-- MOBILE RIGHT CTA & MENU -->
+        <div class="lg:hidden flex items-center gap-2">
+          <a
+            href="https://wa.me/6281234567890"
+            target="_blank"
+            class="mobile-whatsapp-btn-modern"
+            aria-label="Order WhatsApp"
+          >
+            <i class="ri-whatsapp-line text-sm"></i>
+            <span>Order</span>
+          </a>
+          
+          <button
+            @click="toggleMobileMenu"
+            class="mobile-hamburger-btn-modern"
+            aria-label="Buka menu navigasi"
+          >
+            <svg v-if="!isMobileMenuOpen" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16m-16 6h16" />
+            </svg>
+            <svg v-else class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
         
         <!-- LEFT: Logo (Sticky) -->
         <div 
-          class="flex items-center gap-3 transition-all duration-500 ease-in-out w-1/4" 
+          class="hidden lg:flex items-center gap-3 transition-all duration-500 ease-in-out w-1/4"
           :class="isScrolled || ($route.path !== '/' && !$route.path.startsWith('/kota-')) ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 pointer-events-none'"
         >
           <div class="logo-box-sm shadow-sm">
@@ -207,43 +244,49 @@
             Order WhatsApp
           </a>
         </div>
-
-        <!-- MOBILE HAMBURGER ICON -->
-        <div class="lg:hidden flex items-center">
-          <button @click="toggleMobileMenu" class="text-white hover:text-pink-200 transition focus:outline-none">
-            <svg v-if="!isMobileMenuOpen" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
-            </svg>
-            <svg v-else class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
       </div>
 
       <!-- MOBILE MENU DROPDOWN -->
-      <div 
-        v-show="isMobileMenuOpen" 
-        class="lg:hidden absolute top-full left-0 w-full bg-white shadow-xl border-t border-gray-100"
-      >
-        <div class="flex flex-col py-4 px-6 space-y-4">
-          <NuxtLink to="/" class="text-gray-800 font-semibold" @click="closeDropdowns">Home</NuxtLink>
-          <NuxtLink v-if="!$route.path.startsWith('/kategori')" to="/kategori/bunga-papan" class="text-gray-800 font-semibold" @click="closeDropdowns">Produk</NuxtLink>
-          <NuxtLink to="/testimoni" class="text-gray-800 font-semibold" @click="closeDropdowns">Testimonial</NuxtLink>
-          <NuxtLink to="/blog" class="text-gray-800 font-semibold" @click="closeDropdowns">Blog</NuxtLink>
-          <NuxtLink to="/tentang-kami" class="text-gray-800 font-semibold" @click="closeDropdowns">Tentang Kami</NuxtLink>
-          
-          <a 
-            href="https://wa.me/6281234567890"
-            target="_blank"
-            class="bg-green-500 text-white px-4 py-2 rounded-full font-bold shadow text-center mt-4 flex items-center justify-center gap-2"
-          >
-            <i class="ri-whatsapp-line text-xl"></i>
-            WhatsApp
-          </a>
+      <Transition name="mobile-menu-slide">
+        <div 
+          v-if="isMobileMenuOpen" 
+          class="lg:hidden absolute top-full left-0 w-full bg-white/95 backdrop-filter backdrop-blur-lg shadow-2xl border-t border-gray-100/60 overflow-hidden"
+        >
+          <div class="flex flex-col py-4 px-6 space-y-1">
+            <NuxtLink to="/" class="mobile-menu__item" @click="closeDropdowns">
+              <i class="ri-home-4-line mobile-menu__icon"></i>
+              Home
+            </NuxtLink>
+            <NuxtLink v-if="!$route.path.startsWith('/kategori')" to="/kategori/bunga-papan" class="mobile-menu__item" @click="closeDropdowns">
+              <i class="ri-flower-line mobile-menu__icon"></i>
+              Produk
+            </NuxtLink>
+            <NuxtLink to="/testimoni" class="mobile-menu__item" @click="closeDropdowns">
+              <i class="ri-star-smile-line mobile-menu__icon"></i>
+              Testimonial
+            </NuxtLink>
+            <NuxtLink to="/blog" class="mobile-menu__item" @click="closeDropdowns">
+              <i class="ri-article-line mobile-menu__icon"></i>
+              Blog
+            </NuxtLink>
+            <NuxtLink to="/tentang-kami" class="mobile-menu__item" @click="closeDropdowns">
+              <i class="ri-information-line mobile-menu__icon"></i>
+              Tentang Kami
+            </NuxtLink>
+            
+            <div class="border-t border-gray-100/80 my-3"></div>
+            
+            <a 
+              href="https://wa.me/6281234567890"
+              target="_blank"
+              class="mobile-menu__wa-btn-premium"
+            >
+              <i class="ri-whatsapp-line text-lg"></i>
+              <span>Hubungi via WhatsApp</span>
+            </a>
+          </div>
         </div>
-      </div>
+      </Transition>
     </nav>
 </template>
 
@@ -254,16 +297,11 @@ const isLargeHeaderRoute = computed(() => route.path === '/' || route.path.start
 const isScrolled = ref(!isLargeHeaderRoute.value);
 const navbarEl = ref(null);
 
-// Inject inline script agar halaman tersembunyi SEBELUM render (mencegah flash)
-if (isLargeHeaderRoute.value) {
-  useHead({
-    script: [
-      {
-        key: 'scroll-fix',
-        innerHTML: `if(window.location.pathname==='/' || window.location.pathname.startsWith('/kota-')){history.scrollRestoration='manual';document.documentElement.style.visibility='hidden';}`,
-      }
-    ]
-  });
+// Scroll restoration manual untuk mencegah browser mengembalikan scroll ke atas
+if (isLargeHeaderRoute.value && import.meta.client) {
+  if ('scrollRestoration' in window.history) {
+    window.history.scrollRestoration = 'manual';
+  }
 }
 
 const handleScroll = () => {
@@ -272,24 +310,15 @@ const handleScroll = () => {
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll);
+  const useDesktopIntro = isLargeHeaderRoute.value && window.matchMedia('(min-width: 1024px)').matches;
   
-  if (isLargeHeaderRoute.value) {
+  if (useDesktopIntro) {
     // Scroll ke posisi navbar + offset
     const navTop = navbarEl.value?.offsetTop || 120;
-    
-    setTimeout(() => {
-      window.scrollTo(0, navTop + 60);
-      handleScroll();
-
-      // Tampilkan halaman setelah posisi scroll benar
-      requestAnimationFrame(() => {
-        document.documentElement.style.visibility = 'visible';
-      });
-    }, 50);
-  } else {
-    document.documentElement.style.visibility = 'visible';
-    handleScroll();
+    window.scrollTo(0, navTop + 60);
   }
+  
+  handleScroll();
 });
 
 onUnmounted(() => {
@@ -302,7 +331,8 @@ const toggleMobileMenu = () => {
 };
 
 // Fetch categories for dynamic navbar
-const { data: categoriesData } = await useApi('/categories');
+// Gunakan lazy: true agar API call tidak memblokir setup komponen
+const { data: categoriesData } = await useApi('/categories', { lazy: true });
 const categories = computed(() => categoriesData.value || []);
 
 // Function untuk close dropdowns
@@ -359,6 +389,124 @@ const closeDropdowns = () => {
   background: #C18098;
   border-top: 1px solid rgba(255,255,255,0.4);
   box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+/* MOBILE NAVBAR REDESIGN STYLE */
+@media (max-width: 1023px) {
+  .navbar {
+    background: rgba(193, 128, 152, 0.92) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-top: none !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
+  }
+
+  .mobile-brand-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mobile-brand-logo-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    width: 38px;
+    border-radius: 50%;
+    background: white;
+    padding: 4px;
+    box-shadow: 0 4px 12px rgba(132, 60, 82, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    transition: transform 0.25s ease;
+  }
+
+  .mobile-brand-logo-wrapper img {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+  }
+
+  .mobile-brand-title-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+
+  .mobile-brand-subtitle-text {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1;
+    margin-top: 1px;
+  }
+
+  .mobile-whatsapp-btn-modern {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.28);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    text-decoration: none;
+  }
+
+  .mobile-whatsapp-btn-modern:active {
+    transform: scale(0.96);
+    box-shadow: 0 2px 6px rgba(37, 211, 102, 0.15);
+  }
+
+  .mobile-hamburger-btn-modern {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    width: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .mobile-hamburger-btn-modern:active {
+    transform: scale(0.95);
+    background: rgba(255, 255, 255, 0.18);
+  }
+}
+
+@media (min-width: 1024px) {
+  .mobile-brand-container {
+    display: none !important;
+  }
+}
+
+.mobile-menu-slide-enter-active,
+.mobile-menu-slide-leave-active {
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  max-height: 450px;
+}
+
+.mobile-menu-slide-enter-from,
+.mobile-menu-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+  max-height: 0;
 }
 
 .nav-link {
@@ -451,5 +599,58 @@ const closeDropdowns = () => {
     opacity: 1; 
     transform: translateY(0); 
   }
+}
+
+/* MOBILE MENU ITEMS */
+.mobile-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: #374151;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.mobile-menu__item:hover,
+.mobile-menu__item:active {
+  background: #fef2f5;
+  color: #812940;
+}
+
+.mobile-menu__item.router-link-active {
+  background: #fef2f5;
+  color: #812940;
+}
+
+.mobile-menu__icon {
+  font-size: 18px;
+  color: #b45a72;
+  width: 22px;
+  text-align: center;
+}
+
+.mobile-menu__wa-btn-premium {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+  color: white;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 22px rgba(37, 211, 102, 0.3);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mobile-menu__wa-btn-premium:active {
+  transform: scale(0.97);
+  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
 }
 </style>

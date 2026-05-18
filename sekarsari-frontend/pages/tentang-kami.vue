@@ -3,75 +3,119 @@
     <Header />
 
     <!-- ═══ HERO SECTION ═══ -->
-    <section class="relative pt-8 pb-6 overflow-hidden h-[calc(100vh-64px)] flex items-center bg-[#fdfafb] border-b border-pink-50">
-      <div class="absolute inset-0 z-0 pointer-events-none mix-blend-multiply opacity-60">
-        <img src="/images/floating-petals.png" alt="" class="w-full h-full object-cover object-center transform scale-110" />
+    <section class="relative overflow-hidden bg-[#fdfafb] border-b border-pink-50">
+      <div class="absolute inset-0 z-0 pointer-events-none mix-blend-multiply opacity-50">
+        <img
+          src="/images/floating-petals.png"
+          alt=""
+          class="w-full h-full object-cover object-center scale-110"
+        />
       </div>
-      <div class="absolute top-0 left-0 w-[40rem] h-[40rem] bg-pink-100/40 rounded-full blur-[100px] -translate-x-1/2 -translate-y-1/2"></div>
-      <div class="absolute bottom-0 right-0 w-[50rem] h-[50rem] bg-pink-100/50 rounded-full blur-[120px] translate-x-1/3 translate-y-1/3"></div>
-      <div class="container mx-auto px-6 relative z-20">
-        <div class="flex flex-col lg:flex-row items-center gap-8 lg:gap-0">
-          <div class="w-full lg:w-[50%] pt-10 lg:pt-0 z-20">
-            <div class="inline-flex items-center gap-2 mb-3 animate-fade-in-up text-[#B45A72]">
-              <span class="text-lg">✿</span>
-              <span class="text-xs font-extrabold tracking-[0.2em] uppercase">Tentang Kami</span>
-            </div>
-            <h1 class="text-4xl md:text-5xl lg:text-6xl font-medium text-[#2d2d2d] mb-4 leading-[1.1] animate-fade-in-up" style="font-family: 'Playfair Display', serif;">
-              Merangkai Keindahan,<br/>
-              <span class="text-[#c16682] italic font-light tracking-tight">Menyampaikan Perasaan</span>
-            </h1>
-            <p class="text-sm text-gray-500 leading-relaxed mb-5 max-w-[380px] animate-fade-in-up font-light">
-              Setiap bunga yang kami rangkai bukan sekadar hadiah, tetapi pesan penuh makna untuk orang yang Anda sayangi.
-            </p>
-            <div class="flex flex-col sm:flex-row items-center gap-3 mb-5 animate-fade-in-up">
-              <NuxtLink to="/kategori" class="w-full sm:w-auto px-6 py-3 bg-[#B45A72] hover:bg-[#9a4a5f] text-white rounded-full transition-all flex items-center justify-center gap-3 font-medium text-sm shadow-md">
-                Lihat Koleksi <span class="text-xl leading-none font-light">→</span>
-              </NuxtLink>
-              <a href="https://wa.me/6281234567890" target="_blank" class="w-full sm:w-auto px-6 py-3 bg-white border-2 border-pink-100 text-[#B45A72] hover:bg-pink-50 hover:border-pink-200 rounded-full transition-all flex items-center justify-center gap-2 font-medium text-sm shadow-sm">
-                <i class="ri-whatsapp-line text-lg"></i> Pesan Sekarang
-              </a>
-            </div>
-            <div class="flex items-center gap-4 animate-fade-in-up">
-              <div class="flex -space-x-2">
-                <img src="https://ui-avatars.com/api/?name=A&background=F7DADA&color=A45F5F" alt="Customer" class="w-8 h-8 rounded-full border-[3px] border-[#fdfafb] shadow-sm" />
-                <img src="https://ui-avatars.com/api/?name=B&background=E9A6A6&color=ffffff" alt="Customer" class="w-8 h-8 rounded-full border-[3px] border-[#fdfafb] shadow-sm" />
-                <img src="https://ui-avatars.com/api/?name=C&background=e0d1d5&color=B45A72" alt="Customer" class="w-8 h-8 rounded-full border-[3px] border-[#fdfafb] shadow-sm" />
+
+      <div class="absolute top-0 left-0 w-[18rem] sm:w-[28rem] lg:w-[40rem] h-[18rem] sm:h-[28rem] lg:h-[40rem] bg-pink-100/40 rounded-full blur-[80px] lg:blur-[100px] -translate-x-1/2 -translate-y-1/2"></div>
+      <div class="absolute bottom-0 right-0 w-[20rem] sm:w-[32rem] lg:w-[50rem] h-[20rem] sm:h-[32rem] lg:h-[50rem] bg-pink-100/50 rounded-full blur-[90px] lg:blur-[120px] translate-x-1/3 translate-y-1/3"></div>
+
+      <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
+        <div class="min-h-[calc(100svh-64px)] lg:min-h-[720px] xl:min-h-[760px] 2xl:min-h-[820px] py-10 sm:py-14 lg:py-16 flex items-center">
+          <div class="grid grid-cols-1 lg:grid-cols-2 items-center gap-8 lg:gap-10 xl:gap-16 w-full">
+            
+            <!-- LEFT TEXT -->
+            <div class="relative z-20 text-center lg:text-left pt-4 lg:pt-0">
+              <div class="inline-flex items-center justify-center lg:justify-start gap-2 mb-3 animate-fade-in-up text-[#B45A72]">
+                <span class="text-lg">✿</span>
+                <span class="text-[11px] sm:text-xs font-extrabold tracking-[0.2em] uppercase">
+                  Tentang Kami
+                </span>
               </div>
-              <div class="text-[12px] text-gray-500 leading-tight">
-                <span class="font-bold text-gray-700">1000+ pelanggan puas</span><br/>
-                mempercayakan momen spesialnya kepada kami ✨
+
+              <h1
+                class="text-[2.45rem] sm:text-5xl md:text-6xl lg:text-[4.25rem] xl:text-[4.8rem] 2xl:text-[5.4rem] font-medium text-[#2d2d2d] mb-4 leading-[1.05] animate-fade-in-up"
+                style="font-family: 'Playfair Display', serif;"
+              >
+                Merangkai Keindahan,<br/>
+                <span class="text-[#c16682] italic font-light tracking-tight">
+                  Menyampaikan Perasaan
+                </span>
+              </h1>
+
+              <p class="text-sm sm:text-base text-gray-500 leading-relaxed mb-6 max-w-[420px] mx-auto lg:mx-0 animate-fade-in-up font-light">
+                Setiap bunga yang kami rangkai bukan sekadar hadiah, tetapi pesan penuh makna untuk orang yang Anda sayangi.
+              </p>
+
+              <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 mb-6 animate-fade-in-up">
+                <NuxtLink
+                  to="/kategori"
+                  class="w-full sm:w-auto px-6 py-3 bg-[#B45A72] hover:bg-[#9a4a5f] text-white rounded-full transition-all flex items-center justify-center gap-3 font-medium text-sm shadow-md"
+                >
+                  Lihat Koleksi <span class="text-xl leading-none font-light">→</span>
+                </NuxtLink>
+
+                <a
+                  href="https://wa.me/6281234567890"
+                  target="_blank"
+                  class="w-full sm:w-auto px-6 py-3 bg-white border-2 border-pink-100 text-[#B45A72] hover:bg-pink-50 hover:border-pink-200 rounded-full transition-all flex items-center justify-center gap-2 font-medium text-sm shadow-sm"
+                >
+                  <i class="ri-whatsapp-line text-lg"></i> Pesan Sekarang
+                </a>
+              </div>
+
+              <div class="flex items-center justify-center lg:justify-start gap-4 animate-fade-in-up">
+                <div class="flex -space-x-2">
+                  <img src="https://ui-avatars.com/api/?name=A&background=F7DADA&color=A45F5F" alt="Customer" class="w-8 h-8 rounded-full border-[3px] border-[#fdfafb] shadow-sm" />
+                  <img src="https://ui-avatars.com/api/?name=B&background=E9A6A6&color=ffffff" alt="Customer" class="w-8 h-8 rounded-full border-[3px] border-[#fdfafb] shadow-sm" />
+                  <img src="https://ui-avatars.com/api/?name=C&background=e0d1d5&color=B45A72" alt="Customer" class="w-8 h-8 rounded-full border-[3px] border-[#fdfafb] shadow-sm" />
+                </div>
+
+                <div class="text-[12px] text-gray-500 leading-tight text-left">
+                  <span class="font-bold text-gray-700">1000+ pelanggan puas</span><br/>
+                  mempercayakan momen spesialnya kepada kami ✨
+                </div>
               </div>
             </div>
-          </div>
-          <!-- Bouquet Image - SMALLER -->
-          <div class="w-full lg:w-[50%] relative flex justify-center lg:justify-end animate-fade-in-up z-10 pointer-events-none mt-6 lg:mt-0 min-h-[250px] lg:min-h-0">
-            <img src="/images/about-hero-bouquet.png" alt="Premium Flower Bouquet" class="relative z-10 w-full max-w-[550px] object-contain drop-shadow-2xl lg:absolute lg:top-1/2 lg:-translate-y-[38%] lg:right-[-5%] lg:w-[110%] lg:max-w-none transform" />
+
+            <!-- RIGHT IMAGE -->
+            <div class="relative z-10 flex justify-center lg:justify-end animate-fade-in-up pointer-events-none">
+              <img
+                src="/images/about-hero-bouquet.png"
+                alt="Premium Flower Bouquet"
+                class="w-full max-w-[320px] sm:max-w-[420px] md:max-w-[500px] lg:max-w-[620px] xl:max-w-[700px] 2xl:max-w-[760px] object-contain drop-shadow-2xl lg:translate-x-8 xl:translate-x-14"
+              />
+            </div>
+
           </div>
         </div>
       </div>
     </section>
 
     <!-- ═══ TENTANG SEKARSARI FLORIST (Editorial Style) ═══ -->
-    <section class="py-24 lg:py-32 relative overflow-hidden bg-white">
-      <div class="container mx-auto px-6 relative z-10">
-        <div class="flex flex-col lg:flex-row items-center lg:items-start gap-16 lg:gap-24">
+    <section class="py-16 sm:py-20 lg:py-28 xl:py-32 relative overflow-hidden bg-white">
+      <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-center lg:items-start gap-12 lg:gap-16 xl:gap-24">
+          
           <!-- Editorial Image Side -->
-          <div class="lg:w-5/12 relative">
-            <div class="relative w-full aspect-[4/5] rounded-t-[12rem] overflow-hidden shadow-2xl">
+          <div class="lg:col-span-5 relative w-full max-w-[520px] mx-auto lg:max-w-none">
+            <div class="relative w-full aspect-[4/5] rounded-t-[7rem] sm:rounded-t-[10rem] lg:rounded-t-[12rem] overflow-hidden shadow-2xl">
               <img src="/images/about-story.png" alt="Cerita Kami" class="w-full h-full object-cover" />
               <div class="absolute inset-0 bg-black/10 mix-blend-overlay"></div>
             </div>
             
             <!-- Minimalist Badge -->
-            <div class="absolute -bottom-6 -right-6 md:-right-10 bg-white p-5 rounded-full shadow-xl z-20 border border-gray-50 flex items-center justify-center w-32 h-32 animate-float">
+            <div class="absolute -bottom-5 right-4 sm:-bottom-6 sm:-right-4 lg:-right-8 bg-white p-4 sm:p-5 rounded-full shadow-xl z-20 border border-gray-50 flex items-center justify-center w-24 h-24 sm:w-32 sm:h-32 animate-float">
               <div class="text-center">
-                <div class="text-2xl font-bold text-[#843C52] leading-none mb-1" style="font-family: 'Playfair Display', serif;">10+</div>
-                <div class="text-[9px] uppercase tracking-widest text-gray-400 font-semibold">Tahun<br/>Karya</div>
+                <div
+                  class="text-xl sm:text-2xl font-bold text-[#843C52] leading-none mb-1"
+                  style="font-family: 'Playfair Display', serif;"
+                >
+                  10+
+                </div>
+                <div class="text-[8px] sm:text-[9px] uppercase tracking-widest text-gray-400 font-semibold">
+                  Tahun<br/>Karya
+                </div>
               </div>
             </div>
 
             <!-- Dotted Grid Decoration -->
-            <div class="absolute -top-10 -left-10 w-40 h-40 z-[-1] opacity-40">
+            <div class="hidden sm:block absolute -top-8 -left-8 lg:-top-10 lg:-left-10 w-32 h-32 lg:w-40 lg:h-40 z-[-1] opacity-40">
               <svg width="100%" height="100%" viewBox="0 0 100 100" fill="none">
                 <pattern id="dotGrid1" x="0" y="0" width="15" height="15" patternUnits="userSpaceOnUse">
                   <circle cx="2" cy="2" r="2" fill="#B45A72" />
@@ -82,64 +126,134 @@
           </div>
           
           <!-- Editorial Text Side -->
-          <div class="lg:w-7/12 pt-8 lg:pt-16">
-            <div class="flex items-center gap-4 mb-6">
-              <div class="h-[1px] w-12 bg-[#B45A72]"></div>
-              <span class="text-xs font-semibold tracking-[0.3em] uppercase text-[#B45A72]">Kisah Kami</span>
+          <div class="lg:col-span-7 pt-4 lg:pt-10 xl:pt-16 text-center lg:text-left">
+            <div class="flex items-center justify-center lg:justify-start gap-4 mb-5 sm:mb-6">
+              <div class="h-[1px] w-10 sm:w-12 bg-[#B45A72]"></div>
+              <span class="text-[11px] sm:text-xs font-semibold tracking-[0.24em] sm:tracking-[0.3em] uppercase text-[#B45A72]">
+                Kisah Kami
+              </span>
             </div>
-            <h2 class="text-4xl md:text-5xl lg:text-6xl text-gray-900 leading-[1.1] mb-8" style="font-family: 'Playfair Display', serif;">
+
+            <h2
+              class="text-[2.15rem] sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.6rem] text-gray-900 leading-[1.08] mb-6 sm:mb-8"
+              style="font-family: 'Playfair Display', serif;"
+            >
               Bukan Sekadar Bunga, <br/>
-              <span class="italic font-light text-[#B45A72]">Ini Tentang Perasaan.</span>
+              <span class="italic font-light text-[#B45A72]">
+                Ini Tentang Perasaan.
+              </span>
             </h2>
-            <div class="text-gray-600 space-y-6 text-lg leading-relaxed font-light">
-              <p>
-                <span class="text-4xl float-left mr-3 font-medium text-[#B45A72] leading-none" style="font-family: 'Playfair Display', serif;">S</span>ekarsari Florist lahir dari sebuah keyakinan sederhana: setiap momen berharga layak dirayakan dengan keindahan yang bermakna. Lebih dari sekadar toko bunga, kami adalah penyambung pesan tak terucap.
+
+            <div class="text-gray-600 space-y-5 sm:space-y-6 text-base sm:text-lg leading-relaxed font-light max-w-3xl mx-auto lg:mx-0">
+              <p class="text-left">
+                <span
+                  class="text-4xl sm:text-5xl float-left mr-3 font-medium text-[#B45A72] leading-none"
+                  style="font-family: 'Playfair Display', serif;"
+                >
+                  S
+                </span>ekarsari Florist lahir dari sebuah keyakinan sederhana: setiap momen berharga layak dirayakan dengan keindahan yang bermakna. Lebih dari sekadar toko bunga, kami adalah penyambung pesan tak terucap.
               </p>
-              <p>
+
+              <p class="text-left">
                 Baik itu cinta yang mekar, kebahagiaan yang membuncah, atau simpati yang mendalam, rangkaian kami didesain secara eksklusif untuk merepresentasikan emosi paling tulus dari hati Anda.
               </p>
-              <p>
+
+              <p class="text-left">
                 Dengan pemilihan flora berkualitas premium dan sentuhan tangan profesional, kami memastikan setiap kelopak tiba dengan kesegaran sempurna dan elegansi yang memukau.
               </p>
             </div>
             
             <!-- Signature / Brand Mark -->
-            <div class="mt-12 pt-8 border-t border-gray-100 flex items-center justify-between">
-              <div>
+            <div class="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-5">
+              <div class="text-center sm:text-left">
                 <div class="text-sm font-bold text-gray-800">Sekarsari Florist</div>
                 <div class="text-xs text-gray-400">Est. 2016 • Malang, ID</div>
               </div>
-              <img src="/images/logo-sekarsari 1.png" alt="Signature" class="h-10 opacity-40 grayscale" />
+
+              <img
+                src="/images/logo-sekarsari 1.png"
+                alt="Signature"
+                class="h-9 sm:h-10 opacity-40 grayscale"
+              />
             </div>
           </div>
+
         </div>
       </div>
     </section>
 
-    <!-- ═══ LAYANAN UNGGULAN (Art Gallery Cards) ═══ -->
-    <section class="py-24 bg-white">
-      <div class="container mx-auto px-6">
-        <div class="text-center mb-20">
-          <div class="inline-block relative">
-            <h2 class="text-4xl md:text-5xl text-gray-900 relative z-10" style="font-family: 'Playfair Display', serif;">
-              Layanan <span class="italic text-[#B45A72]">Pilihan</span>
-            </h2>
-            <div class="absolute bottom-2 left-0 right-0 h-3 bg-pink-100/50 z-0 -rotate-1"></div>
+    <!-- ═══ LAYANAN PILIHAN - PREMIUM RESPONSIVE ═══ -->
+    <section class="selected-services relative overflow-hidden bg-[#fffaf7] py-16 sm:py-20 lg:py-28 xl:py-32">
+      <!-- Soft Background -->
+      <div class="pointer-events-none absolute inset-0">
+        <div class="absolute -top-24 left-[-8rem] h-[22rem] w-[22rem] rounded-full bg-pink-100/70 blur-[90px]"></div>
+        <div class="absolute bottom-0 right-[-10rem] h-[26rem] w-[26rem] rounded-full bg-[#f1dfc8]/70 blur-[100px]"></div>
+      </div>
+
+      <div class="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mx-auto mb-10 max-w-2xl text-center sm:mb-14 lg:mb-16">
+          <div class="mb-4 inline-flex items-center gap-3 rounded-full border border-pink-100 bg-white/70 px-4 py-2 shadow-sm backdrop-blur">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#B45A72]"></span>
+            <span class="text-[11px] font-bold uppercase tracking-[0.24em] text-[#B45A72]">
+              Layanan Sekarsari
+            </span>
           </div>
+
+          <h2
+            class="text-[2.35rem] leading-[1.05] text-gray-900 sm:text-5xl lg:text-6xl"
+            style="font-family: 'Playfair Display', serif;"
+          >
+            Layanan
+            <span class="italic font-light text-[#B45A72]">Pilihan</span>
+          </h2>
+
+          <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-gray-500 sm:text-base">
+            Pilihan layanan florist premium untuk membantu Anda mengirimkan pesan,
+            rasa, dan perhatian dalam bentuk rangkaian bunga yang berkesan.
+          </p>
         </div>
-        
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div v-for="(svc, index) in services" :key="svc.title" class="group relative" :class="{'lg:mt-12': index % 2 !== 0}">
-            <div class="relative w-full aspect-[3/4] overflow-hidden rounded-sm mb-6 shadow-md border border-gray-100">
-              <img :src="svc.image" :alt="svc.title" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />
-              <div class="absolute inset-0 bg-black/10 group-hover:bg-black/30 transition-colors duration-500"></div>
-              <div class="absolute top-4 left-4 text-white/70 text-4xl font-light" style="font-family: 'Playfair Display', serif;">
+
+        <!-- Cards -->
+        <div class="selected-services__grid">
+          <article
+            v-for="(svc, index) in services"
+            :key="svc.title"
+            class="selected-services__card group"
+          >
+            <div class="selected-services__image-wrap">
+              <img
+                :src="svc.image"
+                :alt="svc.title"
+                class="selected-services__image"
+              />
+
+              <div class="selected-services__overlay"></div>
+
+              <div class="selected-services__number">
                 0{{ index + 1 }}
               </div>
             </div>
-            <h4 class="text-lg font-bold text-gray-900 mb-2" style="font-family: 'Playfair Display', serif;">{{ svc.title }}</h4>
-            <p class="text-gray-500 text-xs leading-relaxed">{{ svc.desc }}</p>
-          </div>
+
+            <div class="selected-services__content">
+              <div class="selected-services__meta">
+                <span>Layanan Premium</span>
+                <span>•</span>
+                <span>Sekarsari</span>
+              </div>
+
+              <h4
+                class="selected-services__title"
+                style="font-family: 'Playfair Display', serif;"
+              >
+                {{ svc.title }}
+              </h4>
+
+              <p class="selected-services__desc">
+                {{ svc.desc }}
+              </p>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -246,13 +360,13 @@
       </div>
     </section>
 
-    <!-- ═══ GALERI ═══ -->
-    <GallerySection />
-
     <!-- ═══ TESTIMONIAL ═══ -->
     <ClientOnly>
       <Testimonials />
     </ClientOnly>
+
+    <!-- ═══ GALERI ═══ -->
+    <GallerySection />
 
     <!-- ═══ STATS BAR (Editorial Style) ═══ -->
     <section class="py-20 bg-white">
@@ -335,6 +449,10 @@ const stats = [
 </script>
 
 <style scoped>
+.about-page {
+  overflow-x: hidden;
+}
+
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
@@ -364,5 +482,233 @@ const stats = [
 
 .border-3 {
   border-width: 3px;
+}
+
+@media (max-width: 640px) {
+  .animate-float {
+    animation: none;
+  }
+}
+
+/* =========================================================
+   LAYANAN PILIHAN - PREMIUM RESPONSIVE
+   ========================================================= */
+
+.selected-services__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.selected-services__card {
+  overflow: hidden;
+  border-radius: 1.75rem;
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid rgba(238, 213, 221, 0.88);
+  box-shadow:
+    0 16px 42px rgba(132, 60, 82, 0.065),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(14px);
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.selected-services__card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(180, 90, 114, 0.22);
+  box-shadow:
+    0 22px 52px rgba(132, 60, 82, 0.095),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.selected-services__image-wrap {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #f8eef2;
+}
+
+.selected-services__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s ease;
+}
+
+.selected-services__card:hover .selected-services__image {
+  transform: scale(1.025);
+}
+
+.selected-services__overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(35, 20, 27, 0.02) 0%,
+      rgba(35, 20, 27, 0.1) 55%,
+      rgba(35, 20, 27, 0.24) 100%
+    );
+}
+
+.selected-services__number {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  color: #843c52;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  box-shadow: 0 10px 24px rgba(50, 28, 36, 0.08);
+}
+
+.selected-services__content {
+  padding: 1.25rem;
+}
+
+.selected-services__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+  color: #b45a72;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.selected-services__title {
+  margin: 0;
+  color: #24171d;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.selected-services__desc {
+  margin: 0.75rem 0 0;
+  color: #6f5c64;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+/* Tablet */
+@media (min-width: 640px) {
+  .selected-services__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .selected-services__image-wrap {
+    aspect-ratio: 3 / 4;
+  }
+
+  .selected-services__content {
+    padding: 1.35rem;
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+  .selected-services__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.35rem;
+    align-items: start;
+  }
+
+  .selected-services__card:nth-child(even) {
+    margin-top: 3rem;
+  }
+
+  .selected-services__image-wrap {
+    aspect-ratio: 3 / 4;
+  }
+
+  .selected-services__title {
+    font-size: 1.35rem;
+  }
+
+  .selected-services__desc {
+    font-size: 0.86rem;
+  }
+}
+
+/* Large Screen */
+@media (min-width: 1440px) {
+  .selected-services__grid {
+    gap: 1.75rem;
+  }
+
+  .selected-services__card:nth-child(even) {
+    margin-top: 4rem;
+  }
+
+  .selected-services__content {
+    padding: 1.55rem;
+  }
+
+  .selected-services__title {
+    font-size: 1.55rem;
+  }
+
+  .selected-services__desc {
+    font-size: 0.92rem;
+  }
+}
+
+/* Mobile */
+@media (max-width: 639px) {
+  .selected-services__card {
+    border-radius: 1.45rem;
+  }
+
+  .selected-services__image-wrap {
+    aspect-ratio: 16 / 11;
+  }
+
+  .selected-services__number {
+    width: 2.65rem;
+    height: 2.65rem;
+    font-size: 1rem;
+  }
+
+  .selected-services__content {
+    padding: 1.15rem;
+  }
+
+  .selected-services__title {
+    font-size: 1.35rem;
+  }
+
+  .selected-services__desc {
+    font-size: 0.86rem;
+  }
+}
+
+/* Touch device: hover dimatikan agar mobile tetap profesional */
+@media (hover: none) {
+  .selected-services__card:hover {
+    transform: none;
+    box-shadow:
+      0 16px 42px rgba(132, 60, 82, 0.065),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+
+  .selected-services__card:hover .selected-services__image {
+    transform: none;
+  }
 }
 </style>

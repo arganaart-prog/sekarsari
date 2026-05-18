@@ -85,9 +85,16 @@
 </main>
 
 <script>
-    const apiBase = '/api'; // Dianggap root API
     let activeSession = null;
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+    function appendText(parent, tag, text, className = '') {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        el.textContent = text || '';
+        parent.appendChild(el);
+        return el;
+    }
 
     async function fetchSessions() {
         const res = await fetch('/admin/api/chats');
@@ -99,20 +106,30 @@
             const div = document.createElement('div');
             div.className = `session-item ${activeSession === sess.session_id ? 'active' : ''}`;
             div.onclick = () => selectSession(sess);
-            div.innerHTML = `
-                <div class="d-flex justify-content-between align-items-start">
-                    <div style="flex: 1; min-width: 0;">
-                        <div class="fw-bold text-dark d-flex align-items-center gap-2">
-                            ${sess.name || 'Guest'} 
-                            ${sess.is_read ? '' : '<span class="unread-dot"></span>'}
-                        </div>
-                        <div class="text-muted small text-truncate" style="max-width: 200px;">
-                            ${sess.last_message || '...'}
-                        </div>
-                    </div>
-                    <small class="text-muted" style="font-size:10px; white-space: nowrap;">${new Date(sess.last_message_at).toLocaleTimeString()}</small>
-                </div>
-            `;
+
+            const row = document.createElement('div');
+            row.className = 'd-flex justify-content-between align-items-start';
+
+            const body = document.createElement('div');
+            body.style.flex = '1';
+            body.style.minWidth = '0';
+
+            const title = appendText(body, 'div', sess.name || 'Guest', 'fw-bold text-dark d-flex align-items-center gap-2');
+            if (!sess.is_read) {
+                const dot = document.createElement('span');
+                dot.className = 'unread-dot';
+                title.appendChild(dot);
+            }
+
+            const lastMessage = appendText(body, 'div', sess.last_message || '...', 'text-muted small text-truncate');
+            lastMessage.style.maxWidth = '200px';
+
+            const time = appendText(row, 'small', new Date(sess.last_message_at).toLocaleTimeString(), 'text-muted');
+            time.style.fontSize = '10px';
+            time.style.whiteSpace = 'nowrap';
+
+            row.insertBefore(body, time);
+            div.appendChild(row);
             container.appendChild(div);
         });
     }
@@ -138,12 +155,9 @@
         data.forEach(msg => {
             const div = document.createElement('div');
             div.className = `msg ${msg.is_admin ? 'admin' : 'guest'}`;
-            div.innerHTML = `
-                <div class="msg-bubble shadow-sm">
-                    ${msg.message}
-                </div>
-                <small class="text-muted mt-1" style="font-size:10px">${new Date(msg.created_at).toLocaleTimeString()}</small>
-            `;
+            appendText(div, 'div', msg.message || '', 'msg-bubble shadow-sm');
+            const time = appendText(div, 'small', new Date(msg.created_at).toLocaleTimeString(), 'text-muted mt-1');
+            time.style.fontSize = '10px';
             box.appendChild(div);
         });
         box.scrollTop = box.scrollHeight;

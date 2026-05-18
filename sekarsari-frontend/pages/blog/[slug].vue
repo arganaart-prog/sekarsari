@@ -1,55 +1,50 @@
 <template>
-  <div class="blog-detail-page bg-[#fdfafb] min-h-screen relative overflow-x-hidden text-[#2d2d2d]">
+  <div class="blog-detail-page min-h-screen relative overflow-x-hidden text-[#252525]">
     <Header />
 
     <!-- READING PROGRESS BAR -->
     <div 
-      class="fixed top-0 left-0 h-1.5 bg-[#B45A72] z-[100] transition-all duration-300 ease-out"
+      class="reading-progress fixed top-0 left-0 bg-[#B45A72] z-[100] transition-all duration-300 ease-out"
       :style="{ width: `${readingProgress}%` }"
     ></div>
 
-    <!-- SUBTLE DECORATIONS -->
-    <div class="hidden lg:block fixed top-40 -left-20 w-80 h-auto opacity-[0.03] pointer-events-none select-none z-0">
-      <img src="/images/bunga_kiri.png" alt="" class="w-full h-auto rotate-12" />
-    </div>
-    <div class="hidden lg:block fixed bottom-20 -right-20 w-80 h-auto opacity-[0.03] pointer-events-none select-none z-0">
-      <img src="/images/bunga_kanan.png" alt="" class="w-full h-auto -rotate-12" />
-    </div>
-
     <!-- IF ARTICLE NOT FOUND -->
-    <div v-if="!article && !pending" class="pt-40 pb-20 text-center">
-      <h1 class="text-3xl font-bold text-gray-800">Artikel tidak ditemukan</h1>
-      <NuxtLink to="/blog" class="text-[#B45A72] mt-4 inline-block font-bold hover:underline">Kembali ke Blog</NuxtLink>
+    <div v-if="!article && !pending" class="empty-state">
+      <h1>Artikel tidak ditemukan</h1>
+      <NuxtLink to="/blog">Kembali ke Blog</NuxtLink>
     </div>
 
     <!-- ARTICLE FOUND -->
     <template v-else>
       <!-- ARTICLE HEADER -->
-      <section class="relative pt-44 pb-10 overflow-hidden">
-        <div class="container mx-auto px-6 max-w-6xl relative z-10 text-center lg:text-left">
-          <div class="inline-flex items-center gap-2 mb-6">
-            <span class="text-[#B45A72] px-0 py-1 text-[10px] font-bold tracking-[0.4em] uppercase border-b border-pink-100">
-              {{ article?.category }}
-            </span>
+      <section class="article-hero">
+        <div class="article-hero__inner">
+          <NuxtLink to="/blog" class="article-backlink">
+            <i class="ri-arrow-left-line"></i>
+            Blog Sekarsari
+          </NuxtLink>
+
+          <div class="article-kicker">
+            {{ article?.category }}
           </div>
-          <h1 class="text-3xl md:text-5xl lg:text-6xl font-medium text-[#2d2d2d] mb-10 leading-[1.15] font-playfair animate-fade-in-up">
+
+          <h1 class="article-title animate-fade-in-up">
             {{ article?.title }}
           </h1>
           
           <!-- AUTHOR SECTION -->
-          <div class="flex items-center justify-center lg:justify-start gap-4 mb-8">
-            <div class="w-12 h-12 rounded-full overflow-hidden border border-white shadow-sm bg-pink-50 flex-shrink-0">
+          <div class="article-meta">
+            <div class="article-author-avatar">
               <img 
                 :src="article?.author_avatar || 'https://ui-avatars.com/api/?name=' + (article?.author || 'Tim+Sekarsari') + '&background=fdf2f8&color=B45A72'" 
                 :alt="article?.author"
-                class="w-full h-full object-cover"
               />
             </div>
-            <div class="text-left">
-              <p class="text-[12px] font-bold text-gray-800 uppercase tracking-widest mb-1 leading-none">By {{ article?.author || 'Tim Sekarsari' }}</p>
-              <div class="flex items-center gap-3 text-[10px] text-gray-400 font-light uppercase tracking-widest">
-                <span>{{ article?.date || new Date(article?.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) }}</span>
-                <span class="w-1 h-1 bg-pink-100 rounded-full"></span>
+            <div>
+              <p class="article-author-name">By {{ article?.author || 'Tim Sekarsari' }}</p>
+              <div class="article-meta-line">
+                <span>{{ formattedDate }}</span>
+                <span aria-hidden="true"></span>
                 <span>{{ article?.read_time || article?.readTime || '3 menit' }} baca</span>
               </div>
             </div>
@@ -58,98 +53,97 @@
       </section>
 
       <!-- MAIN CONTENT GRID -->
-      <div class="container mx-auto px-6 max-w-7xl relative z-10 pb-32">
+      <div class="article-stage">
         <!-- HERO IMAGE (NARROWER & CENTERED) -->
-        <div class="max-w-4xl mx-auto mb-16">
-          <div class="w-full h-[250px] md:h-[420px] rounded-[1rem] md:rounded-[2rem] overflow-hidden shadow-lg relative group">
-            <img :src="article?.image_url || article?.image" :alt="article?.title" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-1000 ease-out" loading="lazy" />
-            <div class="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-all duration-700"></div>
+        <div class="article-media-wrap">
+          <div class="article-media">
+            <img :src="useNormalizeAssetUrl(article?.image_url || article?.image)" :alt="article?.title" loading="lazy" />
           </div>
           
           <!-- SHARE SECTION (BELOW IMAGE & CENTERED) -->
-          <div class="mt-8 flex flex-col items-center gap-4">
-            <div class="flex items-center gap-6">
-              <button class="text-gray-500 hover:text-[#25D366] transition-all transform hover:scale-110"><i class="ri-whatsapp-line text-xl"></i></button>
-              <button class="text-gray-500 hover:text-[#E1306C] transition-all transform hover:scale-110"><i class="ri-instagram-line text-xl"></i></button>
-              <button class="text-gray-500 hover:text-[#1877F2] transition-all transform hover:scale-110"><i class="ri-facebook-circle-fill text-xl"></i></button>
-              <button class="text-gray-600 hover:text-black transition-all transform hover:scale-110"><i class="ri-threads-line text-xl"></i></button>
-              <button class="text-gray-500 hover:text-[#B45A72] transition-all transform hover:scale-110"><i class="ri-links-line text-xl"></i></button>
-            </div>
-            <span class="text-[9px] font-bold text-gray-300 uppercase tracking-[0.4em]">Bagikan Artikel</span>
+          <div class="article-sharebar" aria-label="Bagikan artikel">
+            <span>Bagikan</span>
+            <button type="button" aria-label="Bagikan ke WhatsApp" @click="shareTo('whatsapp')">
+              <i class="ri-whatsapp-line"></i>
+            </button>
+            <button type="button" aria-label="Bagikan ke Facebook" @click="shareTo('facebook')">
+              <i class="ri-facebook-circle-fill"></i>
+            </button>
+            <button type="button" :aria-label="copiedLink ? 'Link tersalin' : 'Salin link artikel'" @click="copyArticleLink">
+              <i :class="copiedLink ? 'ri-check-line' : 'ri-links-line'"></i>
+            </button>
           </div>
         </div>
 
         <!-- GRID -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div class="article-layout">
           <!-- CENTER: ARTICLE CONTENT -->
-          <main class="col-span-1 lg:col-span-9 lg:pr-6">
-            <div 
+          <main class="article-main">
+            <article
               v-if="article"
-              class="prose prose-pink max-w-none article-content drop-cap editorial-blockquote"
+              class="article-content"
               v-html="article.content"
-            ></div>
+            ></article>
             
-            <div v-else-if="pending" class="py-20 text-center">
-              <div class="w-10 h-10 border-2 border-pink-100 border-t-[#B45A72] rounded-full animate-spin mx-auto"></div>
+            <div v-else-if="pending" class="article-loading">
+              <div></div>
             </div>
 
-            <!-- TAGS SECTION (UPDATED COLOR) -->
-            <div class="mt-24 pt-10 border-t border-pink-50 flex items-center gap-6">
-              <span class="text-[11px] font-bold text-gray-400 uppercase tracking-[0.3em]">Tags</span>
-              <div class="flex flex-wrap gap-3">
-                <span class="bg-pink-100/50 border border-pink-200 text-[#B45A72] px-6 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm">{{ article?.category }}</span>
-                <span class="bg-pink-100/50 border border-pink-200 text-[#B45A72] px-6 py-2 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-sm">Inspirasi</span>
+            <!-- TAGS SECTION -->
+            <div class="article-footer-block article-tags">
+              <span>Tags</span>
+              <div>
+                <span>{{ article?.category }}</span>
+                <span>Inspirasi</span>
               </div>
             </div>
 
             <!-- BACK BUTTON (CENTERED & RELEVANT) -->
-            <div class="mt-16 pt-16 border-t border-pink-50 flex flex-col items-center gap-6">
-              <p class="text-gray-400 text-xs font-light italic uppercase tracking-widest">Selesai membaca? Jelajahi artikel menarik lainnya</p>
-              <NuxtLink to="/blog" class="group inline-flex items-center gap-3 text-[#B45A72] text-[12px] font-bold uppercase tracking-[0.5em] hover:gap-6 transition-all bg-white px-12 py-5 rounded-full shadow-lg hover:shadow-xl border border-pink-50">
-                <i class="ri-arrow-left-line text-lg opacity-50 group-hover:opacity-100"></i> Back to Blog
+            <div class="article-footer-block article-return">
+              <p>Selesai membaca? Jelajahi artikel menarik lainnya</p>
+              <NuxtLink to="/blog">
+                <i class="ri-arrow-left-line"></i>
+                Kembali ke Blog
               </NuxtLink>
             </div>
           </main>
 
           <!-- RIGHT SIDEBAR (CLOSER TO CONTENT) -->
-          <aside class="col-span-1 lg:col-span-3">
-            <div class="sticky top-32 space-y-20">
+          <aside class="article-sidebar">
+            <div class="article-sidebar__inner">
               
               <!-- CURATED READS -->
-              <div v-if="relatedArticles.length > 0">
-                <h3 class="text-xl font-playfair font-bold text-[#B45A72] mb-10 pb-4 border-b border-pink-50">
-                  Curated Reads
-                </h3>
+              <section v-if="relatedArticles.length > 0" class="sidebar-section">
+                <h3>Baca Juga</h3>
                 
-                <div class="space-y-12">
+                <div class="related-list">
                   <NuxtLink 
                     v-for="rel in relatedArticles" 
                     :key="rel.id" 
                     :to="`/blog/${rel.slug}`"
-                    class="group block"
+                    class="related-card"
                   >
-                    <div class="aspect-[3/4.5] rounded-2xl overflow-hidden mb-6 shadow-md group-hover:shadow-2xl transition-all duration-700">
-                      <img :src="rel.image_url || rel.image" :alt="rel.title" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" />
+                    <div class="related-card__image">
+                      <img :src="useNormalizeAssetUrl(rel.image_url || rel.image)" :alt="rel.title" />
                     </div>
-                    <div>
-                      <span class="text-[9px] font-bold text-[#B45A72] uppercase tracking-[0.3em] mb-3 block opacity-60">{{ rel.category }}</span>
-                      <h4 class="text-lg font-playfair font-bold text-[#2d2d2d] group-hover:text-[#B45A72] transition-colors leading-tight">
+                    <div class="related-card__body">
+                      <span>{{ rel.category }}</span>
+                      <h4>
                         {{ rel.title }}
                       </h4>
                     </div>
                   </NuxtLink>
                 </div>
-              </div>
+              </section>
 
               <!-- PROMO CARD -->
-              <div class="bg-gradient-to-br from-[#B45A72] to-[#8a4255] rounded-[2.5rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-pink-900/10 group">
-                <img src="/images/floating-petals.png" alt="" class="absolute -top-4 -right-4 w-24 h-24 opacity-20 rotate-45 pointer-events-none group-hover:scale-110 transition-transform duration-700" />
-                <h3 class="text-2xl font-playfair font-bold mb-4 relative z-10">Buket Cantik</h3>
-                <p class="text-pink-100 text-xs mb-10 font-light leading-relaxed relative z-10">Dapatkan koleksi terbaru dan promo spesial langsung di WhatsApp.</p>
-                <NuxtLink to="/produk" class="inline-block w-full py-5 bg-white text-[#B45A72] text-center rounded-2xl font-bold hover:bg-pink-50 transition-all relative z-10 shadow-lg uppercase tracking-widest text-[10px]">
-                  WhatsApp Kami
+              <section class="sidebar-promo">
+                <h3>Konsultasi Rangkaian</h3>
+                <p>Dapatkan rekomendasi bunga yang sesuai momen, budget, dan lokasi pengiriman.</p>
+                <NuxtLink to="/produk">
+                  Lihat Katalog
                 </NuxtLink>
-              </div>
+              </section>
 
             </div>
           </aside>
@@ -166,14 +160,15 @@ import { ref, onMounted, onUnmounted, computed } from 'vue'
 
 const route = useRoute()
 const slug = route.params.slug
+const copiedLink = ref(false)
 
 // --- READING PROGRESS ---
 const readingProgress = ref(0)
 const updateScroll = () => {
   const winScroll = document.documentElement.scrollTop
   const height = document.documentElement.scrollHeight - document.documentElement.clientHeight
-  const scrolled = (winScroll / height) * 100
-  readingProgress.value = scrolled
+  const scrolled = height > 0 ? (winScroll / height) * 100 : 0
+  readingProgress.value = Math.min(100, Math.max(0, scrolled))
 }
 
 onMounted(() => {
@@ -186,11 +181,56 @@ onUnmounted(() => {
 
 // --- DATA FETCHING ---
 const config = useRuntimeConfig()
-const { data: response, pending, error } = await useFetch(`${config.public.apiBase}/articles/${slug}`)
+const { data: response, pending, error } = await useFetch(() => `${useApiBase()}/articles/${slug}`)
 
 const article = computed(() => response.value?.article)
 const relatedArticles = computed(() => response.value?.related || [])
+const articleUrl = computed(() => `${String(config.public.siteUrl || '').replace(/\/$/, '')}/blog/${route.params.slug}`)
+const articleTitle = computed(() => article.value?.title || 'Artikel Sekarsari Florist')
+const formattedDate = computed(() => {
+  if (article.value?.date) {
+    return article.value.date
+  }
+
+  if (!article.value?.created_at) {
+    return ''
+  }
+
+  return new Date(article.value.created_at).toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  })
+})
 const { trimText } = useSeoUtils()
+
+const shareTo = (channel) => {
+  if (!process.client) {
+    return
+  }
+
+  const url = encodeURIComponent(articleUrl.value)
+  const title = encodeURIComponent(articleTitle.value)
+  const shareUrl = channel === 'whatsapp'
+    ? `https://wa.me/?text=${title}%20${url}`
+    : `https://www.facebook.com/sharer/sharer.php?u=${url}`
+
+  window.open(shareUrl, '_blank', 'noopener,noreferrer')
+}
+
+const copyArticleLink = async () => {
+  if (!process.client) {
+    return
+  }
+
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(articleUrl.value)
+    copiedLink.value = true
+    window.setTimeout(() => {
+      copiedLink.value = false
+    }, 1800)
+  }
+}
 
 const articleDescription = computed(() => article.value
   ? trimText(article.value.excerpt || article.value.content || article.value.title, 155)
@@ -224,48 +264,437 @@ useSeo({
 </script>
 <style scoped>
 .blog-detail-page {
+  background: #fbf8f9;
   scroll-behavior: smooth;
+}
+
+.reading-progress {
+  height: 3px;
 }
 
 .font-playfair {
   font-family: 'Playfair Display', serif;
 }
 
-.article-content {
-  font-family: 'Inter', sans-serif;
-  color: #4b5563; 
-  line-height: 1.7; /* Tightened from 1.8 */
-  font-size: 1.05rem;
+.empty-state {
+  width: min(100% - 2rem, 720px);
+  margin: 0 auto;
+  padding: 10rem 0 5rem;
+  text-align: center;
 }
 
-/* DROP CAP EFFECT */
-.drop-cap :deep(p:first-of-type::first-letter) {
-  font-family: 'Playfair Display', serif;
-  float: left;
-  font-size: 4rem;
-  line-height: 0.85;
+.empty-state h1 {
+  color: #1f2937;
+  font-size: 2rem;
   font-weight: 700;
-  margin-right: 0.75rem;
-  margin-top: 0.4rem;
-  color: #B45A72;
+  margin-bottom: 1rem;
 }
 
-/* EDITORIAL BLOCKQUOTE */
-.editorial-blockquote :deep(blockquote) {
-  border-left: 3px solid #B45A72;
-  padding: 1.5rem 0 1.5rem 2.5rem;
-  margin: 3rem 0; /* Slightly reduced margin */
-  text-align: left;
-  background: transparent;
+.empty-state a {
+  color: #9f4960;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
-.editorial-blockquote :deep(blockquote p) {
-  font-family: 'Playfair Display', serif;
-  font-style: italic;
-  font-size: 1.6rem;
-  line-height: 1.4; /* Tightened from 1.5 */
+.article-hero {
+  background: #fff;
+  border-bottom: 1px solid #f4e4ea;
+  padding: 9.5rem 0 2.75rem;
+}
+
+.article-hero__inner {
+  width: min(100% - 2rem, 1040px);
+  margin-inline: auto;
+}
+
+.article-backlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #9f4960;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.6rem;
+  text-transform: uppercase;
+}
+
+.article-kicker {
   color: #B45A72;
-  font-weight: 400;
+  display: inline-flex;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  margin-bottom: 1.15rem;
+  text-transform: uppercase;
+}
+
+.article-title {
+  color: #1f2937;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.35rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0;
+  max-width: 980px;
+  margin: 0 0 1.8rem;
+}
+
+.article-meta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.95rem;
+}
+
+.article-author-avatar {
+  background: #fdf2f8;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  box-shadow: 0 8px 18px rgba(180, 90, 114, 0.12);
+  flex: 0 0 auto;
+  height: 44px;
+  overflow: hidden;
+  width: 44px;
+}
+
+.article-author-avatar img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.article-author-name {
+  color: #1f2937;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+}
+
+.article-meta-line {
+  align-items: center;
+  color: #6b7280;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  gap: 0.65rem;
+  line-height: 1.4;
+}
+
+.article-meta-line span[aria-hidden="true"],
+.article-meta-line span:nth-child(2) {
+  background: #e9c4d0;
+  border-radius: 999px;
+  height: 4px;
+  width: 4px;
+}
+
+.article-stage {
+  width: min(100% - 2rem, 1180px);
+  margin-inline: auto;
+  padding: 2rem 0 7rem;
+}
+
+.article-media-wrap {
+  max-width: 1040px;
+  margin: 0 auto 3.5rem;
+}
+
+.article-media {
+  aspect-ratio: 16 / 9;
+  background: #f6eef2;
+  border: 1px solid #f1dfe6;
+  border-radius: 8px;
+  box-shadow: 0 18px 45px rgba(31, 41, 55, 0.08);
+  overflow: hidden;
+}
+
+.article-media img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.article-sharebar {
+  align-items: center;
+  color: #6b7280;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+
+.article-sharebar > span {
+  color: #9ca3af;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  margin-right: 0.15rem;
+  text-transform: uppercase;
+}
+
+.article-sharebar button {
+  align-items: center;
+  background: #fff;
+  border: 1px solid #efdde4;
+  border-radius: 8px;
+  color: #9f4960;
+  display: inline-flex;
+  height: 40px;
+  justify-content: center;
+  transition: border-color 180ms ease, color 180ms ease, transform 180ms ease;
+  width: 40px;
+}
+
+.article-sharebar button:hover {
+  border-color: #B45A72;
+  color: #7f3549;
+  transform: translateY(-1px);
+}
+
+.article-layout {
+  align-items: start;
+  display: grid;
+  gap: 4rem;
+  grid-template-columns: minmax(0, 760px) 300px;
+  justify-content: center;
+}
+
+.article-main {
+  min-width: 0;
+}
+
+.article-content {
+  color: #374151;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.0625rem;
+  line-height: 1.72;
+  letter-spacing: 0;
+  max-width: 760px;
+  margin-inline: auto;
+  overflow-wrap: break-word;
+  text-rendering: optimizeLegibility;
+}
+
+.article-footer-block {
+  border-top: 1px solid #f1dfe6;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.article-loading {
+  padding: 5rem 0;
+  text-align: center;
+}
+
+.article-loading div {
+  animation: spin 1s linear infinite;
+  border: 2px solid #f1d7e1;
+  border-radius: 999px;
+  border-top-color: #B45A72;
+  height: 40px;
+  margin: 0 auto;
+  width: 40px;
+}
+
+.article-tags {
+  align-items: center;
+  display: flex;
+  gap: 1.2rem;
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+}
+
+.article-tags > span {
+  color: #6b7280;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.article-tags div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.article-tags div span {
+  background: #fff;
+  border: 1px solid #f0dbe3;
+  border-radius: 8px;
+  color: #B45A72;
+  display: inline-flex;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 0.48rem 0.75rem;
+  text-transform: uppercase;
+}
+
+.article-return {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 2.75rem;
+  padding-top: 2rem;
+  text-align: center;
+}
+
+.article-return p {
+  color: #6b7280;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.article-return a {
+  align-items: center;
+  background: #9f4960;
+  border-radius: 8px;
+  color: #fff;
+  display: inline-flex;
+  font-size: 0.78rem;
+  font-weight: 800;
+  gap: 0.55rem;
+  letter-spacing: 0.08em;
+  padding: 0.95rem 1.35rem;
+  text-transform: uppercase;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.article-return a:hover {
+  background: #7f3549;
+  transform: translateY(-1px);
+}
+
+.article-sidebar {
+  min-width: 0;
+}
+
+.article-sidebar__inner {
+  display: grid;
+  gap: 1.4rem;
+  position: sticky;
+  top: 6.5rem;
+}
+
+.sidebar-section,
+.sidebar-promo {
+  background: #fff;
+  border: 1px solid #f0dfe6;
+  border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(31, 41, 55, 0.05);
+  padding: 1.15rem;
+}
+
+.sidebar-section h3,
+.sidebar-promo h3 {
+  color: #1f2937;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0 0 1rem;
+}
+
+.related-list {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.related-card {
+  border-top: 1px solid #f3e4ea;
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: 82px minmax(0, 1fr);
+  padding-top: 0.95rem;
+}
+
+.related-card:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.related-card__image {
+  aspect-ratio: 1 / 1;
+  background: #f6eef2;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.related-card__image img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.related-card__body {
+  min-width: 0;
+}
+
+.related-card__body span {
+  color: #B45A72;
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+}
+
+.related-card__body h4 {
+  color: #1f2937;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.28;
+  margin: 0;
+  transition: color 180ms ease;
+}
+
+.related-card:hover h4 {
+  color: #9f4960;
+}
+
+.sidebar-promo {
+  background: #9f4960;
+  border-color: #9f4960;
+  color: #fff;
+}
+
+.sidebar-promo h3 {
+  color: #fff;
+}
+
+.sidebar-promo p {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.86rem;
+  line-height: 1.65;
+  margin: 0 0 1.2rem;
+}
+
+.sidebar-promo a {
+  align-items: center;
+  background: #fff;
+  border-radius: 8px;
+  color: #9f4960;
+  display: inline-flex;
+  font-size: 0.72rem;
+  font-weight: 800;
+  justify-content: center;
+  letter-spacing: 0.08em;
+  padding: 0.85rem 1rem;
+  text-transform: uppercase;
+  width: 100%;
 }
 
 :deep(.article-content h1), 
@@ -273,30 +702,288 @@ useSeo({
 :deep(.article-content h3),
 :deep(.article-content h4) {
   font-family: 'Playfair Display', serif;
-  color: #2d2d2d;
+  color: #1f2937;
   font-weight: 700;
-  margin-top: 3.5rem; /* Reduced from 4rem */
-  margin-bottom: 1.25rem; /* Reduced from 1.5rem */
-  line-height: 1.2;
+  letter-spacing: 0;
+  line-height: 1.22;
 }
 
-:deep(.article-content h2) { font-size: 2.25rem; }
-:deep(.article-content h3) { font-size: 1.75rem; }
+:deep(.article-content h1) {
+  font-size: 1.9rem;
+  margin: 2.4rem 0 0.9rem;
+}
+
+:deep(.article-content h2) {
+  font-size: 1.58rem;
+  margin: 2.2rem 0 0.75rem;
+}
+
+:deep(.article-content h3) {
+  font-size: 1.28rem;
+  margin: 1.8rem 0 0.65rem;
+}
+
+:deep(.article-content h4) {
+  font-size: 1.15rem;
+  margin: 1.75rem 0 0.6rem;
+}
+
+:deep(.article-content h1:first-child),
+:deep(.article-content h2:first-child),
+:deep(.article-content h3:first-child),
+:deep(.article-content h4:first-child) {
+  margin-top: 0;
+}
 
 :deep(.article-content p) {
-  margin-bottom: 1.5rem; /* Reduced from 1.75rem */
+  margin: 0 0 1rem;
+}
+
+:deep(.article-content p + p) {
+  margin-top: 0;
+}
+
+:deep(.article-content p:empty) {
+  display: none;
+}
+
+:deep(.article-content a) {
+  color: #9f4960;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(180, 90, 114, 0.35);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+:deep(.article-content a:hover) {
+  color: #7f3549;
+  text-decoration-color: currentColor;
+}
+
+:deep(.article-content strong),
+:deep(.article-content b) {
+  color: #1f2937;
+  font-weight: 700;
+}
+
+:deep(.article-content ul),
+:deep(.article-content ol) {
+  margin: 1rem 0 1.35rem;
+  padding-left: 1.45rem;
+}
+
+:deep(.article-content li) {
+  margin: 0.42rem 0;
+  padding-left: 0.2rem;
+  line-height: 1.65;
+}
+
+:deep(.article-content li::marker) {
+  color: #B45A72;
+  font-weight: 700;
+}
+
+:deep(.article-content blockquote) {
+  background: #fff;
+  border-left: 4px solid #B45A72;
+  color: #7f3549;
+  margin: 2rem 0;
+  padding: 1.1rem 1.25rem;
+}
+
+:deep(.article-content blockquote p) {
+  color: #7f3549;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.25rem;
+  font-style: italic;
+  line-height: 1.45;
+  margin-bottom: 0;
 }
 
 :deep(.article-content img) {
   max-width: 100%;
   height: auto;
-  border-radius: 1rem;
-  margin: 3.5rem auto; /* Reduced from 4rem */
+  border-radius: 8px;
+  margin: 2rem auto 2.2rem;
   display: block;
-  box-shadow: 0 20px 40px rgba(180, 90, 114, 0.05);
+  box-shadow: 0 18px 36px rgba(31, 41, 55, 0.08);
+}
+
+:deep(.article-content table) {
+  display: block;
+  overflow-x: auto;
+  width: 100%;
+  margin: 1.75rem 0;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+:deep(.article-content th),
+:deep(.article-content td) {
+  border-bottom: 1px solid #f3dce4;
+  padding: 0.8rem 0.9rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+:deep(.article-content th) {
+  color: #1f2937;
+  font-weight: 700;
+  background: #fff5f8;
+}
+
+@media (min-width: 768px) {
+  .article-title {
+    font-size: 3.65rem;
+  }
+
+  .article-stage {
+    padding-top: 2.4rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .article-title {
+    font-size: 4.1rem;
+  }
+}
+
+@media (max-width: 1100px) {
+  .article-layout {
+    gap: 3.5rem;
+    grid-template-columns: minmax(0, 760px);
+  }
+
+  .article-sidebar__inner {
+    position: static;
+  }
+
+  .related-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .related-card {
+    border: 1px solid #f0dfe6;
+    border-radius: 8px;
+    grid-template-columns: 96px minmax(0, 1fr);
+    padding: 0.75rem;
+  }
+
+  .related-card:first-child {
+    border-top: 1px solid #f0dfe6;
+    padding-top: 0.75rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .article-hero {
+    padding: 7.5rem 0 2rem;
+  }
+
+  .article-hero__inner,
+  .article-stage {
+    width: min(100% - 1.25rem, 1180px);
+  }
+
+  .article-backlink {
+    font-size: 0.72rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .article-kicker {
+    font-size: 0.68rem;
+  }
+
+  .article-title {
+    font-size: 2rem;
+    line-height: 1.12;
+    margin-bottom: 1.35rem;
+  }
+
+  .article-meta {
+    align-items: flex-start;
+  }
+
+  .article-author-avatar {
+    height: 40px;
+    width: 40px;
+  }
+
+  .article-meta-line {
+    font-size: 0.74rem;
+    gap: 0.5rem;
+  }
+
+  .article-media-wrap {
+    margin-bottom: 2.7rem;
+  }
+
+  .article-media {
+    aspect-ratio: 4 / 3;
+  }
+
+  .article-sharebar {
+    justify-content: flex-start;
+  }
+
+  .article-content {
+    font-size: 1rem;
+    line-height: 1.65;
+    max-width: 100%;
+  }
+
+  .article-footer-block {
+    max-width: 100%;
+  }
+
+  .article-tags {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-top: 3rem;
+  }
+
+  .article-return {
+    margin-top: 2.2rem;
+  }
+
+  .article-return a {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .related-list {
+    grid-template-columns: 1fr;
+  }
+
+  :deep(.article-content h1) {
+    font-size: 1.55rem;
+  }
+
+  :deep(.article-content h2) {
+    font-size: 1.35rem;
+  }
+
+  :deep(.article-content h3) {
+    font-size: 1.18rem;
+  }
+
+  :deep(.article-content blockquote) {
+    margin: 1.55rem 0;
+    padding: 1rem;
+  }
+
+  :deep(.article-content blockquote p) {
+    font-size: 1.1rem;
+  }
 }
 
 /* ANIMATIONS */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(30px); }
   to { opacity: 1; transform: translateY(0); }

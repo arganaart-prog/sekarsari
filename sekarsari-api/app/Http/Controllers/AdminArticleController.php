@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Services\HtmlSanitizer;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -10,7 +11,8 @@ use Illuminate\Support\Str;
 class AdminArticleController extends Controller
 {
     public function __construct(
-        private ImageService $imageService
+        private ImageService $imageService,
+        private HtmlSanitizer $htmlSanitizer,
     ) {}
 
     public function index()
@@ -30,12 +32,13 @@ class AdminArticleController extends Controller
             'title'        => 'required|string|max:255',
             'category'     => 'nullable|string|max:255',
             'content'      => 'required|string',
-            'image'        => 'nullable|image|max:2048',
+            'image'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'author'       => 'nullable|string|max:255',
             'read_time'    => 'nullable|string|max:255',
             'is_published' => 'nullable',
         ]);
 
+        $validated['content'] = $this->htmlSanitizer->clean($validated['content']);
         $validated['slug'] = Str::slug($validated['title']);
         
         // Ensure unique slug
@@ -66,11 +69,13 @@ class AdminArticleController extends Controller
             'title'        => 'required|string|max:255',
             'category'     => 'nullable|string|max:255',
             'content'      => 'required|string',
-            'image'        => 'nullable|image|max:2048',
+            'image'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'author'       => 'nullable|string|max:255',
             'read_time'    => 'nullable|string|max:255',
             'is_published' => 'nullable',
         ]);
+
+        $validated['content'] = $this->htmlSanitizer->clean($validated['content']);
 
         if ($article->title !== $validated['title']) {
             $validated['slug'] = Str::slug($validated['title']);

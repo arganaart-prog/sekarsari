@@ -1,6 +1,27 @@
 export default defineNuxtConfig({
   devtools: { enabled: false },
 
+  // Fix Firefox MIME type blocking pada Windows
+  // Windows registry mendaftarkan .js sebagai application/json
+  // Firefox menolak file dengan MIME type yang salah (nosniff)
+  vite: {
+    plugins: [
+      {
+        name: 'fix-mime-types',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            if (req.url?.endsWith('.js') || req.url?.includes('.js?')) {
+              res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+            } else if (req.url?.endsWith('.css') || req.url?.includes('.css?')) {
+              res.setHeader('Content-Type', 'text/css; charset=utf-8');
+            }
+            next();
+          });
+        }
+      }
+    ]
+  },
+
   app: {
     head: {
       htmlAttrs: {
@@ -51,3 +72,5 @@ export default defineNuxtConfig({
     }
   }
 });
+
+

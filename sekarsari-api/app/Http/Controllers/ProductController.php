@@ -19,8 +19,18 @@ class ProductController extends Controller
      * ============================================================ */
     public function index(Request $request)
     {
+        $filters = $request->validate([
+            'category' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9-]+$/'],
+            'subcategory' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9-]+$/'],
+            'search' => ['nullable', 'string', 'max:80'],
+            'city' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9-]+$/'],
+            'sort' => ['nullable', 'in:latest,price_asc,price_desc,name_asc'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:40'],
+            'page' => ['nullable', 'integer', 'min:1', 'max:1000'],
+        ]);
+
         return response()->json(
-            $this->productService->listProducts($request->all())
+            $this->productService->listProducts($filters)
         );
     }
 
@@ -53,8 +63,16 @@ class ProductController extends Controller
 
     public function city(string $slug, Request $request)
     {
+        abort_unless(preg_match('/^[A-Za-z0-9-]+$/', $slug), 404);
+
+        $filters = $request->validate([
+            'page' => ['nullable', 'integer', 'min:1', 'max:1000'],
+            'search' => ['nullable', 'string', 'max:80'],
+            'sort' => ['nullable', 'in:latest,price_asc,price_desc,name_asc'],
+        ]);
+
         $page = max(1, (int) $request->get('page', 1));
-        $data = $this->productService->getCityPage($slug, $page, $request->only(['search', 'sort']));
+        $data = $this->productService->getCityPage($slug, $page, $filters);
 
         if (!($data['found'] ?? false)) {
             return response()->json($data, 404);
@@ -68,10 +86,20 @@ class ProductController extends Controller
      * ============================================================ */
     public function category($slug, Request $request)
     {
-        $page = max(1, (int) $request->get('page', 1));
-        $sub  = $request->get('sub', null);
+        abort_unless(preg_match('/^[A-Za-z0-9-]+$/', (string) $slug), 404);
 
-        $data = $this->productService->getCategoryPage($slug, $page, $sub, $request->only(['search', 'sort', 'city']));
+        $filters = $request->validate([
+            'page' => ['nullable', 'integer', 'min:1', 'max:1000'],
+            'sub' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9-]+$/'],
+            'search' => ['nullable', 'string', 'max:80'],
+            'sort' => ['nullable', 'in:latest,price_asc,price_desc,name_asc'],
+            'city' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9-]+$/'],
+        ]);
+
+        $page = max(1, (int) $request->get('page', 1));
+        $sub  = $filters['sub'] ?? null;
+
+        $data = $this->productService->getCategoryPage($slug, $page, $sub, $filters);
 
         if (!($data['found'] ?? false)) {
             return response()->json($data, 404);
@@ -107,7 +135,7 @@ class ProductController extends Controller
             'seo_description' => 'nullable|string|max:500',
             'image_alt'      => 'nullable|string|max:255',
             'status'         => 'nullable|in:active,inactive',
-            'image'          => 'nullable|image|max:2048',
+            'image'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'original_price' => 'nullable|numeric',
             'promo_price'    => 'nullable|numeric',
             'best_seller'    => 'nullable|boolean',
@@ -143,7 +171,7 @@ class ProductController extends Controller
             'seo_description' => 'nullable|string|max:500',
             'image_alt'      => 'nullable|string|max:255',
             'status'         => 'nullable|in:active,inactive',
-            'image'          => 'nullable|image|max:2048',
+            'image'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'original_price' => 'nullable|numeric',
             'promo_price'    => 'nullable|numeric',
             'best_seller'    => 'nullable|boolean',

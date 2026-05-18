@@ -2,20 +2,26 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Product;
+use App\Services\HtmlSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use App\Models\Product;
+use Illuminate\Validation\ValidationException;
 
 class AIController extends Controller
 {
+    public function __construct(
+        private HtmlSanitizer $htmlSanitizer,
+    ) {}
+
     public function generateArticle(Request $request)
     {
         $request->validate([
-            'title' => 'required|string',
-            'topic' => 'nullable|string',
-            'instruction' => 'nullable|string',
-            'current_content' => 'nullable|string',
+            'title' => 'required|string|max:255',
+            'topic' => 'nullable|string|max:255',
+            'instruction' => 'nullable|string|max:1200',
+            'current_content' => 'nullable|string|max:50000',
         ]);
 
         $apiKey = config('services.gemini.key') ?? env('GEMINI_API_KEY');
@@ -98,7 +104,7 @@ class AIController extends Controller
                 $usedModel = $model;
                 $apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
 
-                $response = Http::withoutVerifying()->withHeaders([
+                $response = Http::withHeaders([
                     'Content-Type' => 'application/json',
                 ])->post($apiUrl, [
                     'contents' => [
@@ -125,12 +131,15 @@ class AIController extends Controller
                 
                 if ($decoded && isset($decoded['content'])) {
                     return response()->json([
-                        'content' => trim($decoded['content']),
-                        'explanation' => $decoded['explanation'] ?? 'Tugas selesai dikerjakan.'
+                        'content' => $this->htmlSanitizer->clean(trim((string) $decoded['content'])),
+                        'explanation' => mb_substr(strip_tags((string) ($decoded['explanation'] ?? 'Tugas selesai dikerjakan.')), 0, 1000),
                     ]);
                 }
                 
-                return response()->json(['content' => trim($rawContent), 'explanation' => 'Berhasil dimodifikasi.']);
+                return response()->json([
+                    'content' => $this->htmlSanitizer->clean(trim($rawContent)),
+                    'explanation' => 'Berhasil dimodifikasi.',
+                ]);
             }
 
             return response()->json(['error' => 'Gagal menghubungi AI: ' . ($response ? $response->body() : 'No response')], 500);
@@ -142,7 +151,7 @@ class AIController extends Controller
     public function generateFromImage(Request $request)
     {
         $request->validate([
-            'image' => 'required|string',
+            'image' => 'required|string|max:3000000',
             'category' => 'nullable|string|max:120',
             'occasion' => 'nullable|string|max:120',
             'city' => 'nullable|string|max:160',
@@ -155,8 +164,7 @@ class AIController extends Controller
             return response()->json(['error' => 'API Key Gemini belum terbaca.'], 500);
         }
 
-        $base64Image = preg_replace('/^data:image\/\w+;base64,/', '', $request->image);
-        $mimeType = mime_content_type('data://application/octet-stream;base64,' . $base64Image) ?: 'image/jpeg';
+        [$mimeType, $base64Image] = $this->validateDataUriImage((string) $request->image);
 
         $category = trim((string) $request->input('category', 'Tidak diketahui'));
         $occasion = trim((string) $request->input('occasion', 'Tidak ditentukan'));
@@ -289,7 +297,7 @@ PROMPT;
             foreach ($models as $model) {
                 $apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
 
-                $response = Http::withoutVerifying()->withHeaders([
+                $response = Http::withHeaders([
                     'Content-Type' => 'application/json',
                 ])->post($apiUrl, [
                     'contents' => [
@@ -355,5 +363,34 @@ PROMPT;
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * @return array{0: string, 1: string}
+     */
+    private function validateDataUriImage(string $dataUri): array
+    {
+        if (!preg_match('#^data:(image/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=\r\n]+)$#', $dataUri, $matches)) {
+            throw ValidationException::withMessages([
+                'image' => 'Format gambar tidak valid. Gunakan JPG, PNG, atau WebP.',
+            ]);
+        }
+
+        $base64 = preg_replace('/\s+/', '', $matches[2]);
+        $binary = base64_decode($base64, true);
+
+        if ($binary === false) {
+            throw ValidationException::withMessages([
+                'image' => 'Data gambar tidak bisa dibaca.',
+            ]);
+        }
+
+        if (strlen($binary) > 2 * 1024 * 1024) {
+            throw ValidationException::withMessages([
+                'image' => 'Ukuran gambar maksimal 2MB.',
+            ]);
+        }
+
+        return [$matches[1], $base64];
     }
 }

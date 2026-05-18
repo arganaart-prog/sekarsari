@@ -1,8 +1,8 @@
 <template>
   <div class="fixed inset-0 pointer-events-none z-[9999]">
     
-    <!-- WHATSAPP VERTICAL TAB (Sisi Kanan) -->
-    <div class="wa-tab-wrapper fixed right-0 top-[58%] -translate-y-1/2 z-[10000] pointer-events-auto">
+    <!-- WHATSAPP VERTICAL TAB (Sisi Kanan) - Hanya Desktop -->
+    <div class="wa-tab-wrapper fixed right-0 top-[58%] -translate-y-1/2 z-[10000] pointer-events-auto hidden lg:block">
       <a 
         href="https://wa.me/6281234567890" 
         target="_blank"
@@ -113,7 +113,7 @@
                         <!-- SINGLE PRODUCT VIEW -->
                         <div v-if="msg.payload.products.length === 1" class="bg-white overflow-hidden group/prod">
                           <div class="relative aspect-[16/10] overflow-hidden">
-                            <img :src="msg.payload.products[0].image_url" class="w-full h-full object-cover transition-transform duration-500 group-hover/prod:scale-110" />
+                            <img :src="useNormalizeAssetUrl(msg.payload.products[0].image_url)" class="w-full h-full object-cover transition-transform duration-500 group-hover/prod:scale-110" />
                             <div class="absolute top-2 left-2">
                               <span class="bg-[#B45A72] text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow-sm uppercase tracking-wider">Rekomendasi</span>
                             </div>
@@ -136,7 +136,7 @@
                             <div class="grid grid-cols-2 gap-2 p-2">
                               <div v-for="prod in page" :key="prod.id" class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden flex flex-col group/item">
                                 <div class="relative h-28 overflow-hidden">
-                                  <img :src="prod.image_url" class="w-full h-full object-cover transition-transform duration-500 group-hover/item:scale-110" />
+                                  <img :src="useNormalizeAssetUrl(prod.image_url)" class="w-full h-full object-cover transition-transform duration-500 group-hover/item:scale-110" />
                                 </div>
                                 <div class="p-2 flex flex-col flex-1">
                                   <h5 class="text-[10px] font-bold text-gray-800 line-clamp-2 mb-1 h-7 leading-tight">{{ prod.name }}</h5>
@@ -232,10 +232,11 @@
     </Transition>
 
     <!-- TOMBOL TOGGLE (Pojok Kanan Bawah) - Sembunyikan jika Chat Terbuka -->
-    <div v-if="!isOpen" class="fixed bottom-6 right-6 z-[10001] pointer-events-auto">
+    <div v-if="!isOpen" class="fixed bottom-5 right-4 lg:bottom-6 lg:right-6 z-[10001] pointer-events-auto">
+      <!-- Desktop: Full button -->
       <button 
         @click="isOpen = true"
-        class="group flex items-center gap-3 bg-white text-gray-800 p-1.5 pr-5 rounded-full shadow-[0_10px_40px_rgba(0,0,0,0.2)] border border-pink-100 hover:bg-pink-50 transition-all duration-300 hover:scale-110 active:scale-95"
+        class="hidden md:flex group items-center gap-3 bg-white text-gray-800 p-1.5 pr-5 rounded-full shadow-[0_10px_40px_rgba(0,0,0,0.2)] border border-pink-100 hover:bg-pink-50 transition-all duration-300 hover:scale-110 active:scale-95"
       >
         <div class="w-14 h-14 bg-gradient-to-br from-pink-400 to-[#B45A72] rounded-full flex items-center justify-center text-white shadow-lg group-hover:rotate-12 transition-transform relative">
           <i class="ri-chat-voice-line text-2xl"></i>
@@ -244,6 +245,13 @@
           <span class="text-[10px] font-bold text-[#B45A72] uppercase tracking-widest mb-0.5">Tanya Kami</span>
           <span class="text-sm font-bold text-gray-700">Live Chat</span>
         </div>
+      </button>
+      <!-- Mobile: Compact circular button -->
+      <button 
+        @click="isOpen = true"
+        class="md:hidden w-12 h-12 bg-gradient-to-br from-pink-400 to-[#B45A72] rounded-full flex items-center justify-center text-white shadow-[0_6px_24px_rgba(180,90,114,0.35)] active:scale-95 transition-all"
+      >
+        <i class="ri-chat-voice-line text-xl"></i>
       </button>
     </div>
 
@@ -288,6 +296,7 @@ const formData = ref({
 
 const config = useRuntimeConfig()
 const sessionId = ref('')
+const chatEndpoint = computed(() => `${useApiBase()}/chat`)
 
 onMounted(() => {
   const timestamp = localStorage.getItem('chat_session_timestamp')
@@ -347,7 +356,7 @@ const fetchMessages = async () => {
   if (!sessionId.value) return
   if (isSending.value) return // Jangan polling saat menunggu respons kirim
   try {
-    const data = await $fetch(`${config.public.apiBase}/chat`, {
+    const data = await $fetch(chatEndpoint.value, {
       params: { session_id: sessionId.value }
     })
     
@@ -439,8 +448,7 @@ const sendMessage = async (msg) => {
   isSending.value = true // Guard: hentikan polling selama proses kirim
   
   try {
-    const targetUrl = `${config.public.apiBase}/chat`
-    await $fetch(targetUrl, {
+    await $fetch(chatEndpoint.value, {
       method: 'POST',
       body: payload
     })
@@ -449,6 +457,14 @@ const sendMessage = async (msg) => {
     await fetchMessages()
   } catch (err) {
     console.error('Gagal mengirim pesan:', err)
+    messages.value.push({
+      id: 'error_' + Date.now(),
+      session_id: sessionId.value,
+      name: 'Sekar',
+      message: 'Maaf, chat belum tersambung ke server. Pastikan backend aktif dan bisa diakses dari jaringan ini.',
+      is_admin: true,
+      created_at: new Date().toISOString()
+    })
     isTyping.value = false
     isSending.value = false
   }
@@ -527,14 +543,8 @@ watch(isOpen, (newVal) => {
 
 /* Mobile responsive */
 @media (max-width: 640px) {
-  .wa-tab-wrapper {
-    top: auto;
-    bottom: 100px;
-    transform: none;
-  }
-
   .chat-window {
-    width: min(100vw, 400px);
+    width: 100vw;
   }
 }
 </style>

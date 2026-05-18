@@ -28,7 +28,7 @@ const isFaqOpen = (index) => openFaq.value === index
             @click="toggleFaq(0)"
           >
             <h3 :class="{ 'faq-question__title--active': isFaqOpen(0) }">
-              Berapa lama pengerjaan pesanan?
+              Berapa estimasi waktu pengerjaan pesanan?
             </h3>
             <svg
               class="faq-question__icon"
@@ -43,11 +43,11 @@ const isFaqOpen = (index) => openFaq.value === index
           <div class="faq-answer" :class="{ 'faq-answer--open': isFaqOpen(0) }">
             <div class="faq-answer__inner">
               <p>
-                Pengerjaan pesanan biasanya memakan waktu
-                <strong>3–5 jam</strong> setelah pembayaran dikonfirmasi.
-                Untuk pesanan custom atau jumlah besar, waktu pengerjaan bisa sedikit
-                lebih lama dan akan diinformasikan oleh admin sebelum Anda melakukan
-                pembayaran.
+                Waktu pengerjaan standar kami adalah
+                <strong>3–5 jam</strong> setelah pembayaran terkonfirmasi.
+                Untuk pesanan khusus (<em>custom</em>) atau pesanan berskala besar, estimasi waktu
+                akan disesuaikan dan diinformasikan secara transparan oleh tim kami sebelum
+                proses transaksi dilanjutkan.
               </p>
             </div>
           </div>
@@ -60,7 +60,7 @@ const isFaqOpen = (index) => openFaq.value === index
             @click="toggleFaq(1)"
           >
             <h3 :class="{ 'faq-question__title--active': isFaqOpen(1) }">
-              Apakah bisa dikirim di hari yang sama (same-day delivery)?
+              Apakah tersedia layanan pengiriman di hari yang sama (same-day delivery)?
             </h3>
             <svg
               class="faq-question__icon"
@@ -75,11 +75,11 @@ const isFaqOpen = (index) => openFaq.value === index
           <div class="faq-answer" :class="{ 'faq-answer--open': isFaqOpen(1) }">
             <div class="faq-answer__inner">
               <p>
-                <strong>Bisa.</strong> Untuk wilayah jangkauan Sekarsari Florist Malang,
-                pesanan dapat dikirim di hari yang sama jika
-                <strong>pembayaran sudah selesai sebelum pukul 14.00 WIB</strong>.
-                Estimasi proses pengerjaan hingga siap kirim sekitar
-                <strong>3–5 jam</strong> tergantung antrian dan jenis produk.
+                <strong>Tentu tersedia.</strong> Layanan <em>same-day delivery</em> berlaku untuk area
+                cakupan pengiriman Sekarsari Florist Malang, dengan ketentuan konfirmasi
+                <strong>pembayaran diselesaikan sebelum pukul 14.00 WIB</strong>.
+                Estimasi pengerjaan hingga pengiriman tetap mengikuti standar operasional kami yakni
+                <strong>3–5 jam</strong>.
               </p>
             </div>
           </div>
@@ -92,7 +92,7 @@ const isFaqOpen = (index) => openFaq.value === index
             @click="toggleFaq(2)"
           >
             <h3 :class="{ 'faq-question__title--active': isFaqOpen(2) }">
-              Apakah bisa kirim ke luar kota Malang?
+              Apakah melayani pengiriman ke luar kota Malang?
             </h3>
             <svg
               class="faq-question__icon"
@@ -107,10 +107,10 @@ const isFaqOpen = (index) => openFaq.value === index
           <div class="faq-answer" :class="{ 'faq-answer--open': isFaqOpen(2) }">
             <div class="faq-answer__inner">
               <p>
-                <strong>Bisa.</strong> Untuk pengiriman luar kota atau luar area Malang,
-                silakan chat admin terlebih dahulu. Kami akan mengecek ketersediaan
-                pengiriman, jenis produk yang bisa dikirim, serta estimasi biaya ongkir
-                dan waktu sampainya.
+                <strong>Ya, kami melayani.</strong> Untuk pengiriman ke luar kota Malang,
+                mohon menghubungi tim layanan pelanggan kami. Kami akan melakukan verifikasi
+                terkait ketersediaan layanan logistik, jenis produk yang memenuhi standar pengiriman jarak jauh,
+                serta rincian estimasi biaya pengiriman.
               </p>
             </div>
           </div>
@@ -123,7 +123,7 @@ const isFaqOpen = (index) => openFaq.value === index
             @click="toggleFaq(3)"
           >
             <h3 :class="{ 'faq-question__title--active': isFaqOpen(3) }">
-              Bagaimana proses pembayarannya?
+              Bagaimana prosedur pembayaran yang berlaku?
             </h3>
             <svg
               class="faq-question__icon"
@@ -138,14 +138,13 @@ const isFaqOpen = (index) => openFaq.value === index
           <div class="faq-answer" :class="{ 'faq-answer--open': isFaqOpen(3) }">
             <div class="faq-answer__inner">
               <p>
-                Setelah Anda memilih produk dan chat WhatsApp admin, kami akan mengirim
-                rincian pesanan, total pembayaran, dan nomor rekening / QRIS.
+                Setelah Anda melakukan pemesanan melalui layanan pelanggan WhatsApp kami, Anda akan menerima
+                detail tagihan (<em>invoice</em>) beserta opsi metode pembayaran resmi.
                 <br /><br />
-                Anda dapat membayar melalui
-                <strong>transfer bank</strong> atau
-                <strong>e-wallet/QRIS</strong>. Setelah transfer, kirimkan bukti
-                pembayaran ke admin untuk proses konfirmasi dan pesanan segera kami
-                kerjakan.
+                Kami menerima pembayaran melalui
+                <strong>Transfer Bank</strong> dan metode pembayaran digital terintegrasi
+                (<strong>QRIS / E-Wallet</strong>). Proses produksi akan segera dimulai setelah bukti
+                pembayaran berhasil kami verifikasi.
               </p>
             </div>
           </div>

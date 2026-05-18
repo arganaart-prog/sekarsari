@@ -31,7 +31,7 @@
           <div v-for="article in articles" :key="article.id" class="bg-white rounded-[1.5rem] overflow-hidden shadow-sm hover:shadow-lg transition-all duration-500 border border-pink-50 group flex flex-col relative">
             <!-- Article Image -->
             <div class="w-full h-48 overflow-hidden relative">
-              <img :src="article.image_url || article.image" :alt="article.title" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
+              <img :src="useNormalizeAssetUrl(article.image_url || article.image)" :alt="article.title" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy" />
               <!-- Category Badge -->
               <div class="absolute top-4 left-4 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-full text-[9px] font-bold text-[#B45A72] tracking-wider uppercase shadow-md">
                 {{ article.category }}
@@ -103,6 +103,5 @@ useSeo({
   }
 })
 
-const config = useRuntimeConfig()
-const { data: articles, pending, error } = await useFetch(`${config.public.apiBase}/articles`)
+const { data: articles, pending, error } = await useFetch(() => `${useApiBase()}/articles`)
 </script>

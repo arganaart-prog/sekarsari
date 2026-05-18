@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import GallerySection from '~/components/GallerySection.vue'
 import Header from '~/components/Header.vue'
 import BestSeller from '~/components/BestSeller.vue'
@@ -9,6 +9,7 @@ import HomeFaq from '~/components/HomeFaq.vue'
 import HomeKategori from '~/components/HomeKategori.vue'
 import HomeWhyChoose from '~/components/HomeWhyChoose.vue'
 import HomeProductCatalog from '~/components/HomeProductCatalog.vue'
+import ConsultantCTA from '~/components/ConsultantCTA.vue'
 import HomeCityShowcase from '~/components/HomeCityShowcase.vue'
 import ServiceFeatures from '~/components/ServiceFeatures.vue'
 import Testimonials from '~/components/Testimonials.vue'
@@ -127,11 +128,16 @@ onMounted(() => {
 
     <HomeProductCatalog :sections="sections" :pending="pending" :error="error" />
 
-    <!-- WHY CHOOSE SEKARSARI -->
-    <HomeWhyChoose />
+    <!-- Consultant CTA -->
+    <div class="container mx-auto px-4 mt-12 mb-12">
+      <ConsultantCTA cityName="seluruh Indonesia" />
+    </div>
 
     <!-- SERVICE FEATURES -->
     <ServiceFeatures />
+
+    <!-- WHY CHOOSE SEKARSARI -->
+    <HomeWhyChoose />
 
     <!-- CARA ORDER SECTION -->
     <HomeCaraOrder />
@@ -325,25 +331,27 @@ onMounted(() => {
   transform: translateX(3px);
 }
 
-.product-section__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(140px, 1fr));
-  gap: 18px;
-}
 
+/* ── Mobile Small ── */
 @media (max-width: 420px) {
   .product-catalog {
-    padding: 56px 14px 60px;
+    padding: 48px 12px 52px;
   }
 
   .product-section__head {
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
   }
 
-  .product-section__grid {
-    grid-template-columns: 1fr;
+  .product-section__head h2 {
+    font-size: 22px;
+  }
+
+  .product-section__link {
+    font-size: 13px;
   }
 
   .product-catalog__main-link {
@@ -352,19 +360,39 @@ onMounted(() => {
     white-space: normal;
     text-align: center;
   }
-}
 
-@media (min-width: 768px) {
-  .product-section__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 22px;
+  .product-catalog__heading {
+    font-size: 28px;
+  }
+
+  .product-catalog__desc {
+    font-size: 14px;
+  }
+
+  .product-section {
+    margin-top: 36px;
   }
 }
 
-@media (min-width: 1024px) {
-  .product-section__grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 28px;
+
+
+
+
+/* ── Large Desktop ── */
+@media (min-width: 1600px) {
+  .product-catalog {
+    max-width: 1480px;
+    padding: 100px 32px 88px;
+  }
+
+
+
+  .product-catalog__heading {
+    font-size: 48px;
+  }
+
+  .product-section__head h2 {
+    font-size: 36px;
   }
 }
 </style>

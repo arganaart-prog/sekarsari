@@ -14,7 +14,10 @@ const endpoint = computed(() => {
   return `/cities/${route.params.slug}`
 })
 
-const { data, pending, error } = await useApi(endpoint)
+const { data, pending, error, refresh } = await useApi(endpoint, {
+  key: computed(() => `city-page-${route.params.slug}`),
+  watch: [endpoint]
+})
 const { data: citiesData } = await useApi('/cities')
 const config = useRuntimeConfig()
 const allCities = computed(() => citiesData.value?.cities || [])
@@ -90,6 +93,14 @@ onMounted(() => {
     document
       .querySelectorAll('.slide-left, .slide-right')
       .forEach((el) => slideObserver.observe(el))
+  }
+})
+
+watch(() => route.params.slug, async () => {
+  await refresh()
+  if (import.meta.client) {
+    await nextTick()
+    window.scrollTo({ top: 0, behavior: 'auto' })
   }
 })
 
@@ -197,36 +208,8 @@ useSeo({
       <!-- HERO BANNER KHUSUS KOTA -->
       <CityHeroBanner 
         :cityName="data.city.name" 
-        :imageUrl="data.city.image_url" 
+        :imageUrl="useNormalizeAssetUrl(data.city.image_url)"
       />
-
-      <section class="city-seo-intro">
-        <div class="city-seo-intro__inner">
-          <div class="city-seo-intro__copy">
-            <span class="city-seo-intro__eyebrow">Pengiriman Bunga Lokal</span>
-            <h1>Toko Bunga {{ data.city.name }} untuk Bunga Papan, Hand Bouquet, dan Karangan Bunga</h1>
-            <p>
-              Sekarsari Florist Malang membantu Anda mengirim rangkaian bunga terbaik ke {{ data.city.name }}.
-              Pilih bunga papan untuk ucapan resmi, hand bouquet untuk hadiah personal, atau standing flower untuk acara penting.
-            </p>
-          </div>
-          <div class="city-seo-intro__cards" aria-label="Layanan bunga populer di kota ini">
-            <NuxtLink
-              v-for="service in cityKeywordServices"
-              :key="service.title"
-              :to="service.to"
-              class="city-seo-card"
-            >
-              <h2>{{ service.title }}</h2>
-              <p>{{ service.desc }}</p>
-              <div class="city-seo-card__keywords">
-                <span v-for="keyword in service.keywords" :key="keyword">{{ keyword }}</span>
-              </div>
-              <span>Lihat koleksi <i class="ri-arrow-right-line"></i></span>
-            </NuxtLink>
-          </div>
-        </div>
-      </section>
 
       <!-- KATEGORI PRODUK -->
       <HomeKategori :cityName="data.city.name" :citySlug="data.city.slug" />
@@ -235,39 +218,29 @@ useSeo({
 
       <HomeProductCatalog :sections="enrichedHomeCatalog" :citySlug="data.city.slug" :pending="pending" :error="error" />
 
-      <HomeWhyChoose />
-      <HomeCaraOrder />
-      
-      <HomeCityShowcase :cities="allCities" />
-      
-      <!-- FOOTER SECTIONS (Matching Catalog Design) -->
+      <!-- Consultant CTA -->
       <div class="city-footer-content container mx-auto px-4 mt-20">
-        <!-- Recommended Products -->
-        <section v-if="data.recommended?.length" class="recommended-section mb-20">
-          <div class="section-head text-center mb-10">
-            <span class="section-badge inline-block px-3 py-1 bg-pink-50 text-pink-600 text-xs font-bold uppercase tracking-widest rounded-full mb-3">Rekomendasi</span>
-            <h2 class="text-3xl font-serif font-bold text-gray-800">Anda Mungkin Suka</h2>
-            <p class="text-gray-500 mt-2">Jelajahi koleksi unik lainnya di kota {{ data.city.name }} untuk menyempurnakan hadiah Anda.</p>
-          </div>
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <div v-for="product in data.recommended" :key="product.id">
-              <ProductCard :product="product" />
-            </div>
-          </div>
-        </section>
-
-        <!-- Consultant CTA -->
         <ConsultantCTA :cityName="data.city.name" />
-
-        <!-- FAQ Section -->
-        <FaqSection :faqs="data.faqs" />
-
-        <!-- Static Gallery -->
-        <StaticGallery />
       </div>
 
-      <!-- Keep Testimonials as it adds value to city page -->
+      <HomeCaraOrder />
+      <HomeWhyChoose />
+
+      <HomeCityShowcase :cities="allCities" />
+
+      <!-- FOOTER SECTIONS -->
+      <div class="city-footer-content container mx-auto px-4 mt-20">
+        <!-- FAQ Section -->
+        <FaqSection :faqs="data.faqs" />
+      </div>
+
+      <!-- Testimonials -->
       <Testimonials />
+
+      <!-- Static Gallery -->
+      <div class="city-footer-content container mx-auto px-4">
+        <StaticGallery />
+      </div>
     </template>
   </div>
 </template>
@@ -283,123 +256,4 @@ useSeo({
   color: #6f5a63;
 }
 
-.city-seo-intro {
-  background: #fff;
-  padding: 56px 20px 34px;
-}
-
-.city-seo-intro__inner {
-  width: min(100%, 1160px);
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: 32px;
-  align-items: start;
-}
-
-.city-seo-intro__eyebrow {
-  display: inline-block;
-  margin-bottom: 12px;
-  color: #b45a72;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.city-seo-intro h1 {
-  margin: 0;
-  color: #35212b;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(30px, 4vw, 46px);
-  font-weight: 800;
-  line-height: 1.12;
-}
-
-.city-seo-intro__copy p {
-  margin: 18px 0 0;
-  color: #665962;
-  font-size: 16px;
-  line-height: 1.75;
-}
-
-.city-seo-intro__cards {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.city-seo-card {
-  display: flex;
-  min-height: 210px;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 20px;
-  border: 1px solid #f0dce3;
-  border-radius: 14px;
-  background: #fffafb;
-  text-decoration: none;
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.city-seo-card:hover {
-  transform: translateY(-3px);
-  border-color: #dba4b5;
-  box-shadow: 0 14px 34px rgba(132, 60, 82, 0.1);
-}
-
-.city-seo-card h2 {
-  margin: 0 0 10px;
-  color: #843c52;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 22px;
-  font-weight: 800;
-  line-height: 1.2;
-}
-
-.city-seo-card p {
-  margin: 0;
-  color: #665962;
-  font-size: 14px;
-  line-height: 1.58;
-}
-
-.city-seo-card__keywords {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 16px;
-}
-
-.city-seo-card__keywords span {
-  display: inline-flex;
-  padding: 5px 8px;
-  border-radius: 999px;
-  background: #fff;
-  color: #8d4b61;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.city-seo-card > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 18px;
-  color: #843c52;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-@media (max-width: 960px) {
-  .city-seo-intro__inner,
-  .city-seo-intro__cards {
-    grid-template-columns: 1fr;
-  }
-
-  .city-seo-card {
-    min-height: 0;
-  }
-}
 </style>

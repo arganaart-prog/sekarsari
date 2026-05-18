@@ -81,6 +81,7 @@
     <nav class="mt-3">
         <a href="{{ route('admin.dashboard') }}"><i class="fas fa-chart-line"></i> Dashboard</a>
         <a href="{{ route('admin.testimonials.index') }}"><i class="fas fa-star"></i> Testimoni</a>
+        <a href="{{ route('admin.galleries.index') }}"><i class="fas fa-images"></i> Kelola Galeri</a>
         <a href="{{ route('admin.articles.index') }}" class="active"><i class="fas fa-newspaper"></i> Artikel</a>
     </nav>
 </aside>
@@ -190,6 +191,31 @@
 </main>
 
 <script>
+    function appendAiHistory(chatHistory, instruction, explanation) {
+        const userRow = document.createElement('div');
+        userRow.className = 'mb-2 text-end';
+        const userBubble = document.createElement('div');
+        userBubble.className = 'd-inline-block bg-primary text-white p-2 rounded-3 small';
+        const userStrong = document.createElement('strong');
+        userStrong.textContent = 'Anda: ';
+        userBubble.appendChild(userStrong);
+        userBubble.appendChild(document.createTextNode(instruction || ''));
+        userRow.appendChild(userBubble);
+
+        const aiRow = document.createElement('div');
+        aiRow.className = 'mb-2 text-start';
+        const aiBubble = document.createElement('div');
+        aiBubble.className = 'd-inline-block bg-white text-dark p-2 border rounded-3 small';
+        const aiStrong = document.createElement('strong');
+        aiStrong.textContent = 'AI Agent: ';
+        aiBubble.appendChild(aiStrong);
+        aiBubble.appendChild(document.createTextNode(explanation || 'Berhasil memodifikasi artikel.'));
+        aiRow.appendChild(aiBubble);
+
+        chatHistory.appendChild(userRow);
+        chatHistory.appendChild(aiRow);
+    }
+
     ClassicEditor
         .create(document.querySelector('#editor'), {
             toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'blockQuote', 'insertTable', 'mediaEmbed', 'undo', 'redo'],
@@ -349,19 +375,7 @@
                 // Update chat history
                 const chatHistory = document.getElementById('aiChatHistory');
                 chatHistory.style.display = 'block';
-                
-                chatHistory.innerHTML += `
-                    <div class="mb-2 text-end">
-                        <div class="d-inline-block bg-primary text-white p-2 rounded-3 small">
-                            <strong>Anda:</strong> ${instruction}
-                        </div>
-                    </div>
-                    <div class="mb-2 text-start">
-                        <div class="d-inline-block bg-white text-dark p-2 border rounded-3 small">
-                            <strong>AI Agent:</strong> ${data.explanation || 'Berhasil memodifikasi artikel.'}
-                        </div>
-                    </div>
-                `;
+                appendAiHistory(chatHistory, instruction, data.explanation);
                 chatHistory.scrollTop = chatHistory.scrollHeight;
 
                 document.getElementById('ai_instruction').value = ''; // clear input

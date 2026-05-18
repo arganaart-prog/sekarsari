@@ -71,7 +71,7 @@ function getLink(base) {
           </div>
         </NuxtLink>
 
-        <NuxtLink :to="getLink('/kategori/bucket-bunga')" class="kategori-card animate-on-scroll" style="animation-delay: 200ms;">
+        <NuxtLink :to="getLink('/kategori/bucket-bunga')" class="kategori-card animate-on-scroll" style="animation-delay: 100ms;">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-bucket 1.png" class="kategori-card__img" alt="Hand Bouquet" />
@@ -81,7 +81,7 @@ function getLink(base) {
           </div>
         </NuxtLink>
 
-        <NuxtLink :to="getLink('/kategori/standing-flower')" class="kategori-card animate-on-scroll" style="animation-delay: 250ms;">
+        <NuxtLink :to="getLink('/kategori/standing-flower')" class="kategori-card animate-on-scroll" style="animation-delay: 150ms;">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-standing 1.png" class="kategori-card__img" alt="Standing Flower" />
@@ -91,7 +91,7 @@ function getLink(base) {
           </div>
         </NuxtLink>
 
-        <NuxtLink :to="getLink('/kategori/bunga-meja')" class="kategori-card animate-on-scroll" style="animation-delay: 300ms;">
+        <NuxtLink :to="getLink('/kategori/bunga-meja')" class="kategori-card animate-on-scroll" style="animation-delay: 200ms;">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-meja 1.png" class="kategori-card__img" alt="Bunga Meja" />
@@ -101,7 +101,7 @@ function getLink(base) {
           </div>
         </NuxtLink>
 
-        <NuxtLink :to="getLink('/kategori/paper-flower')" class="kategori-card animate-on-scroll" style="animation-delay: 350ms;">
+        <NuxtLink :to="getLink('/kategori/paper-flower')" class="kategori-card animate-on-scroll" style="animation-delay: 250ms;">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-paper 1.png" class="kategori-card__img" alt="Paper Flower" />
@@ -232,6 +232,7 @@ function getLink(base) {
   cursor: pointer;
 }
 
+
 .kategori-card__visual {
   position: relative;
   width: 80px;
@@ -259,6 +260,7 @@ function getLink(base) {
   z-index: 2;
 }
 
+
 .kategori-card__title {
   color: #555;
   font-size: 14px;
@@ -270,21 +272,69 @@ function getLink(base) {
 
 /* Hover Effects */
 .kategori-card:hover .kategori-card__visual {
-  transform: scale(1.12);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.18);
 }
 
 .kategori-card:hover .kategori-card__title {
   color: #b8375a;
 }
 
-/* Responsive */
+
+/* Responsive - Mobile */
 @media (max-width: 768px) {
   .kategori-section {
-    padding: 60px 0;
+    padding: 40px 0 52px;
+  }
+
+  .kategori-section__header {
+    margin-bottom: 36px;
+  }
+
+  .kategori-section__title {
+    font-size: 28px;
+  }
+
+  .kategori-section__desc {
+    font-size: 14px;
+    line-height: 1.5;
   }
   
   .kategori-section__grid {
-    gap: 16px;
+    gap: 20px 16px;
+  }
+
+  .kategori-card {
+    width: 80px;
+  }
+
+  .kategori-card__visual {
+    width: 64px;
+    height: 64px;
+  }
+
+  .kategori-card__title {
+    font-size: 12px;
+  }
+}
+
+/* Responsive - Large Desktop */
+@media (min-width: 1600px) {
+  .kategori-section__grid {
+    gap: 48px;
+  }
+
+  .kategori-card {
+    width: 120px;
+  }
+
+  .kategori-card__visual {
+    width: 100px;
+    height: 100px;
+  }
+
+  .kategori-card__title {
+    font-size: 16px;
   }
 }
 </style>

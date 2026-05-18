@@ -29,7 +29,7 @@ class AdminTestimonyController extends Controller
             'name'         => 'required|string|max:255',
             'product_name' => 'nullable|string|max:255',
             'text'         => 'required|string',
-            'image'        => 'nullable|image|max:2048',
+            'image'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'rating'       => 'required|integer|min:1|max:5',
             'is_active'    => 'nullable',
         ]);
@@ -56,7 +56,7 @@ class AdminTestimonyController extends Controller
             'name'         => 'required|string|max:255',
             'product_name' => 'nullable|string|max:255',
             'text'         => 'required|string',
-            'image'        => 'nullable|image|max:2048',
+            'image'        => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'rating'       => 'required|integer|min:1|max:5',
             'is_active'    => 'nullable',
         ]);

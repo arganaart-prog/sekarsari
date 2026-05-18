@@ -1,99 +1,70 @@
 <template>
-  <section class="py-16 bg-gradient-to-b from-white to-[#FDF6F8] overflow-hidden">
-    <div class="w-full px-4 md:px-2 xl:px-4">
-
-      <!-- TITLE -->
-      <div class="text-center mb-12">
-        <h2 class="text-3xl md:text-4xl font-bold text-[#843C52] mb-4">
-          Galeri Pelanggan Sekarsari
-        </h2>
-        <p class="text-lg text-gray-600 max-w-2xl mx-auto">
-          Dokumentasi hasil karya kami untuk pelanggan setia Sekarsari Florist
-        </p>
+  <section class="customer-gallery" id="galeri">
+    <div class="customer-gallery__inner">
+      <div class="customer-gallery__head">
+        <h2>Galeri Pelanggan Sekarsari</h2>
+        <p>Dokumentasi hasil karya kami untuk pelanggan setia Sekarsari Florist</p>
       </div>
 
-      <!-- DESKTOP ANIMATION -->
-      <div class="hidden md:flex flex-col gap-6 overflow-hidden">
-
-        <!-- TOP ROW DESKTOP -->
-        <div class="relative overflow-hidden">
-          <div 
-            ref="topRowDesktop" 
+      <div class="gallery-desktop">
+        <div class="gallery-row-shell">
+          <div
+            ref="topRowDesktop"
             class="loop-row-desktop"
-            @mouseenter="pauseTopDesktop" 
+            @mouseenter="pauseTopDesktop"
             @mouseleave="resumeTopDesktop"
           >
-            <div 
-              v-for="(img, i) in desktopTopLoop"
-              :key="'desk-top-' + i"
-              class="desk-card"
-            >
-              <img :src="img.image_url" class="desk-img" loading="lazy" />
+            <div v-for="(img, i) in desktopTopLoop" :key="'desk-top-' + i" class="desk-card">
+              <img :src="img.image_url" class="desk-img" loading="lazy" alt="Galeri pelanggan Sekarsari" />
             </div>
           </div>
         </div>
 
-        <!-- BOTTOM ROW DESKTOP -->
-        <div class="relative overflow-hidden">
-          <div 
-            ref="bottomRowDesktop" 
+        <div class="gallery-row-shell">
+          <div
+            ref="bottomRowDesktop"
             class="loop-row-desktop"
-            @mouseenter="pauseBottomDesktop" 
+            @mouseenter="pauseBottomDesktop"
             @mouseleave="resumeBottomDesktop"
           >
-            <div 
-              v-for="(img, i) in desktopBottomLoop"
-              :key="'desk-bottom-' + i"
-              class="desk-card"
-            >
-              <img :src="img.image_url" class="desk-img" loading="lazy" />
+            <div v-for="(img, i) in desktopBottomLoop" :key="'desk-bottom-' + i" class="desk-card">
+              <img :src="img.image_url" class="desk-img" loading="lazy" alt="Galeri pelanggan Sekarsari" />
             </div>
           </div>
         </div>
-
       </div>
 
-      <!-- MOBILE ANIMATION -->
-      <div class="block md:hidden overflow-hidden">
-
-        <!-- TOP ROW MOBILE -->
-        <div class="relative mb-4 overflow-hidden">
-          <div 
-            ref="topRowMobile" 
-            class="loop-row" 
-            @mouseenter="pauseTopMobile" 
+      <div class="gallery-mobile">
+        <div class="gallery-row-shell">
+          <div
+            ref="topRowMobile"
+            class="loop-row"
+            @mouseenter="pauseTopMobile"
             @mouseleave="resumeTopMobile"
+            @touchstart="pauseTopMobile"
+            @touchend="resumeTopMobile"
           >
-            <div 
-              v-for="(img, i) in mobileTopLoop"
-              :key="'mob-top-' + i"
-              class="mob-card"
-            >
-              <img :src="img.image_url" class="mob-img" loading="lazy" />
+            <div v-for="(img, i) in mobileTopLoop" :key="'mob-top-' + i" class="mob-card">
+              <img :src="img.image_url" class="mob-img" loading="lazy" alt="Galeri pelanggan Sekarsari" />
             </div>
           </div>
         </div>
 
-        <!-- BOTTOM ROW MOBILE -->
-        <div class="relative overflow-hidden">
-          <div 
-            ref="bottomRowMobile" 
-            class="loop-row" 
-            @mouseenter="pauseBottomMobile" 
+        <div class="gallery-row-shell">
+          <div
+            ref="bottomRowMobile"
+            class="loop-row"
+            @mouseenter="pauseBottomMobile"
             @mouseleave="resumeBottomMobile"
+            @touchstart="pauseBottomMobile"
+            @touchend="resumeBottomMobile"
           >
-            <div 
-              v-for="(img, i) in mobileBottomLoop"
-              :key="'mob-bottom-' + i"
-              class="mob-card"
-            >
-              <img :src="img.image_url" class="mob-img" loading="lazy" />
+            <div v-for="(img, i) in mobileBottomLoop" :key="'mob-bottom-' + i" class="mob-card">
+              <img :src="img.image_url" class="mob-img" loading="lazy" alt="Galeri pelanggan Sekarsari" />
             </div>
           </div>
         </div>
-
       </div>
-
     </div>
   </section>
 </template>
@@ -124,32 +95,25 @@ const galleryImages = [
   { id: 20, image_url: "/images/gallery/gallery-20.jpeg" },
 ]
 
-// Desktop data
 const desktopTopLoop = ref([...galleryImages.slice(0, 10), ...galleryImages.slice(0, 10)])
 const desktopBottomLoop = ref([...galleryImages.slice(10, 20), ...galleryImages.slice(10, 20)])
-
-// Mobile data
 const mobileTopLoop = ref([...galleryImages.slice(0, 10), ...galleryImages.slice(0, 10)])
 const mobileBottomLoop = ref([...galleryImages.slice(10, 20), ...galleryImages.slice(10, 20)])
 
-// refs
 const topRowDesktop = ref(null)
 const bottomRowDesktop = ref(null)
 const topRowMobile = ref(null)
 const bottomRowMobile = ref(null)
 
-// pause states
 let topDesktopPaused = false
 let bottomDesktopPaused = false
 let topMobilePaused = false
 let bottomMobilePaused = false
 
-// pause/resume
 const pauseTopDesktop = () => (topDesktopPaused = true)
 const resumeTopDesktop = () => (topDesktopPaused = false)
 const pauseBottomDesktop = () => (bottomDesktopPaused = true)
 const resumeBottomDesktop = () => (bottomDesktopPaused = false)
-
 const pauseTopMobile = () => (topMobilePaused = true)
 const resumeTopMobile = () => (topMobilePaused = false)
 const pauseBottomMobile = () => (bottomMobilePaused = true)
@@ -158,7 +122,6 @@ const resumeBottomMobile = () => (bottomMobilePaused = false)
 let desktopFrame = null
 let mobileFrame = null
 
-// DESKTOP ANIMATION
 const animateDesktop = () => {
   const top = topRowDesktop.value
   const bottom = bottomRowDesktop.value
@@ -169,19 +132,18 @@ const animateDesktop = () => {
   }
 
   if (!topDesktopPaused) {
-    top.scrollLeft += 1.2
+    top.scrollLeft += 0.9
     if (top.scrollLeft >= top.scrollWidth / 2) top.scrollLeft = 0
   }
 
   if (!bottomDesktopPaused) {
-    bottom.scrollLeft -= 1.2
+    bottom.scrollLeft -= 0.9
     if (bottom.scrollLeft <= 0) bottom.scrollLeft = bottom.scrollWidth / 2
   }
 
   desktopFrame = requestAnimationFrame(animateDesktop)
 }
 
-// MOBILE ANIMATION
 const animateMobile = () => {
   const top = topRowMobile.value
   const bottom = bottomRowMobile.value
@@ -192,12 +154,12 @@ const animateMobile = () => {
   }
 
   if (!topMobilePaused) {
-    top.scrollLeft += 1
+    top.scrollLeft += 0.65
     if (top.scrollLeft >= top.scrollWidth / 2) top.scrollLeft = 0
   }
 
   if (!bottomMobilePaused) {
-    bottom.scrollLeft -= 1
+    bottom.scrollLeft -= 0.65
     if (bottom.scrollLeft <= 0) bottom.scrollLeft = bottom.scrollWidth / 2
   }
 
@@ -208,7 +170,6 @@ onMounted(() => {
   setTimeout(() => {
     if (topRowDesktop.value) topRowDesktop.value.scrollLeft = 0
     if (bottomRowDesktop.value) bottomRowDesktop.value.scrollLeft = bottomRowDesktop.value.scrollWidth / 2
-
     if (topRowMobile.value) topRowMobile.value.scrollLeft = 0
     if (bottomRowMobile.value) bottomRowMobile.value.scrollLeft = bottomRowMobile.value.scrollWidth / 2
 
@@ -224,64 +185,97 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-
-/* ===== DESKTOP CARD ===== */
-.desk-card {
-  width: clamp(220px, 22vw, 310px);
-  height: clamp(220px, 22vw, 310px);
-  border-radius: 14px;
+.customer-gallery {
+  background: linear-gradient(180deg, #fff 0%, #fdf6f8 100%);
   overflow: hidden;
-  flex-shrink: 0;
+  padding: 64px 0;
+}
+
+.customer-gallery__head {
+  margin: 0 auto 34px;
+  max-width: 720px;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.customer-gallery__head h2 {
+  color: #843C52;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0 0 12px;
+}
+
+.customer-gallery__head p {
+  color: #665962;
+  font-size: 16px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.gallery-desktop {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.gallery-mobile {
+  display: none;
+}
+
+.gallery-row-shell {
+  overflow: hidden;
+  position: relative;
+}
+
+.desk-card {
   background: #eee;
+  border-radius: 10px;
   box-shadow: 0 4px 12px rgba(132, 60, 82, 0.12);
+  flex-shrink: 0;
+  height: clamp(180px, 18vw, 270px);
+  overflow: hidden;
   transition: 0.3s ease;
+  width: clamp(180px, 18vw, 270px);
 }
 
 .desk-card:hover {
-  transform: translateY(-4px);
   box-shadow: 0 10px 26px rgba(132, 60, 82, 0.18);
+  transform: translateY(-4px);
 }
 
-.desk-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* ===== MOBILE CARD (TIDAK DIUBAH) ===== */
-.mob-card {
-  min-width: clamp(140px, 48vw, 180px);
-  aspect-ratio: 1;
-  border-radius: 14px;
-  overflow: hidden;
-  background: #eee;
-  flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(132, 60, 82, 0.12);
-  transition: 0.3s ease;
-}
-
-.mob-card:hover {
-  box-shadow: 0 8px 26px rgba(132, 60, 82, 0.22);
-}
-
+.desk-img,
 .mob-img {
-  width: 100%;
   height: 100%;
   object-fit: cover;
+  width: 100%;
 }
 
-/* ===== LOOP DESKTOP – GAP SUDAH PAS ===== */
+.mob-card {
+  aspect-ratio: 4 / 5;
+  background: #eee;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(132, 60, 82, 0.12);
+  flex-shrink: 0;
+  min-width: clamp(132px, 42vw, 170px);
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+
 .loop-row-desktop {
   display: flex;
-  gap: 6px;
+  gap: 10px;
   overflow-x: hidden;
 }
 
-/* ===== LOOP MOBILE ===== */
 .loop-row {
   display: flex;
-  gap: 12px;
-  overflow-x: hidden;
+  gap: 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 
 .loop-row::-webkit-scrollbar,
@@ -289,10 +283,40 @@ onUnmounted(() => {
   display: none;
 }
 
-/* ===== JARAK ANTAR ROW DESKTOP (PERBAIKAN BESAR DI SINI) ===== */
-.md\:flex > .relative {
-  margin-bottom: 10px !important;  /* dari 24–32px → jadi rapat */
+@media (max-width: 767px) {
+  .customer-gallery {
+    padding: 52px 0;
+  }
+
+  .customer-gallery__head {
+    margin-bottom: 24px;
+    padding: 0 16px;
+    text-align: left;
+  }
+
+  .customer-gallery__head h2 {
+    font-size: 28px;
+  }
+
+  .customer-gallery__head p {
+    font-size: 14px;
+  }
+
+  .gallery-desktop {
+    display: none;
+  }
+
+  .gallery-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .mob-card {
+    width: 135px !important;
+    height: 168px !important;
+    flex-shrink: 0 !important;
+  }
 }
-
-
 </style>

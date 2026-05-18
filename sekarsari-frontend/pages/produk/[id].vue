@@ -9,7 +9,7 @@ const { routeId, productPath, trimText } = useSeoUtils()
 const productId = computed(() => routeId(route.params.id))
 
 const { data: response, pending, error } = await useAsyncData(`product-${productId.value}`, () =>
-  $fetch(config.public.apiBase + `/products/${productId.value}`)
+  $fetch(`${useApiBase()}/products/${productId.value}`)
 )
 
 const product = computed(() => response.value?.product)
@@ -24,7 +24,7 @@ const productDescription = computed(() => {
     : `Pesan ${product.value.name} di Sekarsari Florist Malang. Rangkaian bunga premium dengan pengiriman cepat dan layanan pemesanan via WhatsApp.`
 })
 const productAlt = computed(() => product.value?.image_alt || product.value?.name || 'Produk bunga Sekarsari Florist Malang')
-const productImage = computed(() => product.value?.image_url || useImageUrl(product.value?.image) || '/images/logo-sekarsari.png')
+const productImage = computed(() => useImageUrl(product.value?.image || product.value?.image_url) || '/images/logo-sekarsari.png')
 const productSchema = computed(() => product.value && ({
   '@context': 'https://schema.org',
   '@type': 'Product',

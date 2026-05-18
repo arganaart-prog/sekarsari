@@ -36,7 +36,7 @@
               
               <!-- Product Image (if exists) -->
               <div v-if="testi.image" class="w-full h-56 overflow-hidden bg-gray-50 relative cursor-pointer" @click="openLightbox(testi.image)">
-                <img :src="testi.image_url || testi.image" :alt="testi.product_name || testi.product" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                <img :src="useNormalizeAssetUrl(testi.image_url || testi.image)" :alt="testi.product_name || testi.product" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent group-hover:bg-black/20 transition-colors duration-300"></div>
                 <!-- Zoom icon overlay -->
                 <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -193,8 +193,7 @@ useSeo({
 })
 
 // --- DATA FETCHING ---
-const config = useRuntimeConfig()
-const { data: apiTestimonials, pending, error } = await useFetch(`${config.public.apiBase}/testimonials`)
+const { data: apiTestimonials, pending, error } = await useFetch(() => `${useApiBase()}/testimonials`)
 
 const testimonials = computed(() => apiTestimonials.value || [])
 

@@ -22,12 +22,12 @@ class ProductService
 
     public function listProducts(array $filters)
     {
+        $filters = $this->normalizeCatalogFilters($filters);
         $query = Product::active()->with(['category', 'subcategory', 'cities']);
 
         if (!empty($filters['category'])) {
             $query->whereHas('category', function ($q) use ($filters) {
-                $q->where('slug', $filters['category'])
-                  ->orWhere('name', 'LIKE', "%{$filters['category']}%");
+                $q->where('slug', $filters['category']);
             });
         }
 
@@ -48,8 +48,10 @@ class ProductService
         }
 
         if (!empty($filters['limit']) && empty($filters['page'])) {
+            $limit = max(1, min(40, (int) $filters['limit']));
+
             return $query->orderBy('created_at', 'desc')
-                         ->limit((int) $filters['limit'])
+                         ->limit($limit)
                          ->get();
         }
 
@@ -93,6 +95,7 @@ class ProductService
                     ->orderBy('created_at', 'desc');
 
                 $hasSubs = $cat->subcategories->isNotEmpty();
+                $homeItemsLimit = str_contains(strtolower($cat->name), 'bunga papan') ? 12 : 10;
 
                 if ($hasSubs) {
                     $allProducts = $queryBase->get();
@@ -105,7 +108,7 @@ class ProductService
                             'slug' => $sub->slug,
                             'items' => $allProducts
                                 ->where('subcategory_id', $sub->id)
-                                ->take(10)
+                                ->take($homeItemsLimit)
                                 ->values()
                                 ->toArray()
                         ];
@@ -168,6 +171,7 @@ class ProductService
                     ->orderBy('created_at', 'desc');
 
                 $hasSubs = $cat->subcategories->isNotEmpty();
+                $homeItemsLimit = str_contains(strtolower($cat->name), 'bunga papan') ? 12 : 10;
 
                 if ($hasSubs) {
                     $allProducts = $queryBase->get();
@@ -180,7 +184,7 @@ class ProductService
                             'slug' => $sub->slug,
                             'items' => $allProducts
                                 ->where('subcategory_id', $sub->id)
-                                ->take(10)
+                                ->take($homeItemsLimit)
                                 ->values()
                                 ->toArray()
                         ];
@@ -227,6 +231,10 @@ class ProductService
             }
 
             $hasSubs = $category->subcategories()->exists();
+            $categorySectionLimit = str_contains(strtolower($category->name), 'bunga papan')
+                || str_contains(strtolower($category->slug), 'papan')
+                ? 12
+                : 8;
             
             $sections = [];
             if (!$sub && $hasSubs && empty($filters['search'])) {
@@ -236,7 +244,7 @@ class ProductService
                     
                     $this->applyProductFilters($subQuery, $filters);
                     
-                    $items = $subQuery->take(8)->get()->toArray();
+                    $items = $subQuery->take($categorySectionLimit)->get()->toArray();
                     
                     if (!empty($items)) {
                         $sections[] = [
@@ -426,11 +434,22 @@ class ProductService
     {
         $sort = $filters['sort'] ?? 'latest';
         $allowedSorts = ['latest', 'price_asc', 'price_desc', 'name_asc'];
+        $slugPattern = '/^[A-Za-z0-9-]+$/';
+
+        $slugValue = function (string $key) use ($filters, $slugPattern): string {
+            $value = trim((string) ($filters[$key] ?? ''));
+
+            return preg_match($slugPattern, $value) ? $value : '';
+        };
 
         return [
-            'search' => trim((string) ($filters['search'] ?? '')),
+            'category' => $slugValue('category'),
+            'subcategory' => $slugValue('subcategory'),
+            'search' => mb_substr(trim(strip_tags((string) ($filters['search'] ?? ''))), 0, 80),
             'sort' => in_array($sort, $allowedSorts, true) ? $sort : 'latest',
-            'city' => trim((string) ($filters['city'] ?? '')),
+            'city' => $slugValue('city'),
+            'limit' => isset($filters['limit']) ? max(1, min(40, (int) $filters['limit'])) : null,
+            'page' => isset($filters['page']) ? max(1, min(1000, (int) $filters['page'])) : null,
         ];
     }
 
@@ -760,8 +779,8 @@ class ProductService
     public function reorder(array $order): void
     {
         foreach ($order as $item) {
-            Product::where('id', $item['id'])
-                ->update(['sort_order' => $item['position']]);
+            Product::where('id', (int) $item['id'])
+                ->update(['sort_order' => (int) $item['position']]);
         }
 
         event(new ProductChanged(new Product()));

@@ -1,10 +1,10 @@
 export const useApi = (path, options = {}) => {
-  const config = useRuntimeConfig();
+  // Hoist useApiBase() outside computed to ensure Nuxt context is available (SSR-safe)
+  const apiBase = useApiBase();
 
-  // If path is a ref or computed, it needs to be processed inside useFetch's URL
   const url = computed(() => {
     const p = typeof path === 'function' ? path() : unref(path);
-    return config.public.apiBase + p;
+    return apiBase + p;
   });
 
   return useFetch(url, {

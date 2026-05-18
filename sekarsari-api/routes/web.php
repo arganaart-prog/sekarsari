@@ -1,9 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\StorageController;
 
 /*
 |--------------------------------------------------------------------------
@@ -12,20 +12,9 @@ use App\Http\Controllers\AuthController;
 | PHP built-in server tidak bisa serve file melalui symlink di Windows.
 | Route ini serve file dari storage/app/public secara langsung.
 */
-Route::get('/storage/{path}', function (string $path) {
-    $fullPath = storage_path('app/public/' . $path);
-
-    if (!file_exists($fullPath)) {
-        abort(404);
-    }
-
-    $mime = mime_content_type($fullPath);
-
-    return response()->file($fullPath, [
-        'Content-Type' => $mime,
-        'Cache-Control' => 'public, max-age=31536000',
-    ]);
-})->where('path', '.*');
+Route::get('/storage/{path}', [StorageController::class, 'show'])
+    ->where('path', '.*')
+    ->name('storage.local');
 
 /*
 |--------------------------------------------------------------------------
@@ -48,7 +37,7 @@ Route::get('/login', fn() => redirect()->route('admin.login'))->name('login');
 |--------------------------------------------------------------------------
 */
 Route::get('/admin/login', [AuthController::class, 'showLoginForm'])->name('admin.login');
-Route::post('/admin/login', [AuthController::class, 'loginAdmin'])->name('admin.login.submit');
+Route::post('/admin/login', [AuthController::class, 'loginAdmin'])->middleware('throttle:admin-login')->name('admin.login.submit');
 Route::post('/admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
 
 /*
@@ -160,13 +149,21 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::put('/admin/testimonials/{testimony}/update', [\App\Http\Controllers\AdminTestimonyController::class, 'update'])->name('admin.testimonials.update');
     Route::delete('/admin/testimonials/{testimony}/delete', [\App\Http\Controllers\AdminTestimonyController::class, 'destroy'])->name('admin.testimonials.destroy');
 
+    /* GALLERY CRUD */
+    Route::get('/admin/galleries', [\App\Http\Controllers\AdminGalleryController::class, 'index'])->name('admin.galleries.index');
+    Route::get('/admin/galleries/create', [\App\Http\Controllers\AdminGalleryController::class, 'create'])->name('admin.galleries.create');
+    Route::post('/admin/galleries/store', [\App\Http\Controllers\AdminGalleryController::class, 'store'])->name('admin.galleries.store');
+    Route::get('/admin/galleries/{gallery}/edit', [\App\Http\Controllers\AdminGalleryController::class, 'edit'])->name('admin.galleries.edit');
+    Route::put('/admin/galleries/{gallery}/update', [\App\Http\Controllers\AdminGalleryController::class, 'update'])->name('admin.galleries.update');
+    Route::delete('/admin/galleries/{gallery}/delete', [\App\Http\Controllers\AdminGalleryController::class, 'destroy'])->name('admin.galleries.destroy');
+
     /*
     |--------------------------------------------------------------------------
     | ARTICLE CRUD
     |--------------------------------------------------------------------------
     */
-    Route::post('/admin/products/generate-from-image', [\App\Http\Controllers\AIController::class, 'generateFromImage'])->name('admin.products.generateFromImage');
-    Route::post('/admin/articles/generate', [\App\Http\Controllers\AIController::class, 'generateArticle'])->name('admin.articles.generate');
+    Route::post('/admin/products/generate-from-image', [\App\Http\Controllers\AIController::class, 'generateFromImage'])->middleware('throttle:admin-ai')->name('admin.products.generateFromImage');
+    Route::post('/admin/articles/generate', [\App\Http\Controllers\AIController::class, 'generateArticle'])->middleware('throttle:admin-ai')->name('admin.articles.generate');
     Route::get('/admin/articles', [\App\Http\Controllers\AdminArticleController::class, 'index'])->name('admin.articles.index');
     Route::get('/admin/articles/create', [\App\Http\Controllers\AdminArticleController::class, 'create'])->name('admin.articles.create');
     Route::post('/admin/articles/store', [\App\Http\Controllers\AdminArticleController::class, 'store'])->name('admin.articles.store');
@@ -181,6 +178,6 @@ Route::middleware(['auth', 'admin'])->group(function () {
     
     // Admin Chat API (Web based auth)
     Route::get('/admin/api/chats', [\App\Http\Controllers\AdminChatController::class, 'index'])->name('admin.api.chats.index');
-    Route::get('/admin/api/chats/{sessionId}', [\App\Http\Controllers\AdminChatController::class, 'show'])->name('admin.api.chats.show');
+    Route::get('/admin/api/chats/{sessionId}', [\App\Http\Controllers\AdminChatController::class, 'show'])->where('sessionId', '[A-Za-z0-9_-]+')->name('admin.api.chats.show');
     Route::post('/admin/api/chats', [\App\Http\Controllers\AdminChatController::class, 'store'])->name('admin.api.chats.store');
 });

@@ -11,8 +11,14 @@ class ChatController extends Controller
 {
     public function index(Request $request)
     {
-        $sessionId = $request->query('session_id');
-        if (!$sessionId) return response()->json([]);
+        $validated = $request->validate([
+            'session_id' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9_-]+$/'],
+        ]);
+
+        $sessionId = $validated['session_id'] ?? null;
+        if (!$sessionId) {
+            return response()->json([]);
+        }
 
         $messages = ChatMessage::where('session_id', $sessionId)
             ->orderBy('created_at', 'asc')
@@ -24,117 +30,87 @@ class ChatController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'session_id' => 'required|string',
-            'name'       => 'nullable|string',
-            'phone'      => 'nullable|string',
-            'message'    => 'required|string',
+            'session_id' => ['required', 'string', 'max:80', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'name' => ['nullable', 'string', 'max:80'],
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+().\s-]+$/'],
+            'message' => ['required', 'string', 'max:1200'],
         ]);
 
         $message = ChatMessage::create($validated);
-        
-        // Trigger AI Response
-        // Kita gunakan panggilan langsung sementara karena php artisan serve tidak mendukung afterResponse dengan baik
+
         try {
             $this->generateAIResponse($message);
         } catch (\Exception $e) {
-            \Log::error('Chat Store Error: ' . $e->getMessage());
+            \Log::error('Chat Store Error: '.$e->getMessage());
         }
 
         return response()->json($message);
     }
 
-    private function generateAIResponse($guestMessage)
+    private function generateAIResponse(ChatMessage $guestMessage): void
     {
         $apiKey = config('services.gemini.key') ?? env('GEMINI_API_KEY');
         if (!$apiKey) {
             \Log::warning('Gemini API Key tidak ditemukan.');
+            $this->sendFallbackMessage($guestMessage);
             return;
         }
 
-        // Ambil konteks produk (semua produk untuk dianalisis AI)
-        $products = Product::with('cities')->select('id', 'name', 'price', 'promo_price', 'product_code')->get();
+        $products = Product::with('cities')
+            ->select('id', 'name', 'price', 'promo_price', 'product_code')
+            ->limit(120)
+            ->get();
 
-        $productList = $products->map(function ($p) {
-            $price = $p->promo_price ?: $p->price;
-            $code = $p->product_code ? " [{$p->product_code}]" : '';
-            $cities = $p->cities->pluck('name')->join(', ');
+        $productList = $products->map(function ($product) {
+            $price = $product->promo_price ?: $product->price;
+            $cities = $product->cities->pluck('name')->join(', ');
 
-            return "- ID: {$p->id} | Name: {$p->name}{$code} | Price: Rp" . number_format((float) $price, 0, ',', '.') . " | Cities: {$cities}";
+            return "- ID: {$product->id} | Name: {$product->name} | Price: Rp"
+                .number_format((float) $price, 0, ',', '.')
+                ." | Cities: {$cities}";
         })->join("\n");
 
-        // Ambil riwayat chat (8 pesan terakhir untuk konteks yang lebih kaya)
         $history = ChatMessage::where('session_id', $guestMessage->session_id)
             ->orderBy('created_at', 'desc')
             ->limit(8)
             ->get()
             ->reverse();
-            
-        $chatHistoryStr = $history->map(fn($m) => ($m->is_admin ? "Sekar: " : "Pelanggan: ") . $m->message)->join("\n");
 
-        // Ambil nama pelanggan dari pesan
-        $customerName = $guestMessage->name ?? 'Kak';
-        $firstName = explode(' ', trim($customerName))[0];
+        $chatHistory = $history
+            ->map(fn ($message) => ($message->is_admin ? 'Sekar: ' : 'Pelanggan: ').mb_substr($message->message, 0, 1200))
+            ->join("\n");
+
+        $customerName = trim((string) ($guestMessage->name ?? 'Kak'));
+        $firstName = strtok($customerName, ' ') ?: 'Kak';
 
         $prompt = <<<PROMPT
-Kamu adalah "Sekar", konsultan bunga virtual dari Sekarsari Florist. Kamu bukan robot — kamu adalah seorang perempuan muda yang ramah, hangat, dan benar-benar paham soal bunga.
+Kamu adalah Sekar, konsultan bunga virtual dari Sekarsari Florist.
+Balas dalam bahasa Indonesia yang ramah, singkat, dan natural seperti chat WhatsApp.
+Maksimal 2-3 kalimat. Jangan sebut kode produk. Jika relevan, rekomendasikan produk dari data produk.
 
-═══ KEPRIBADIAN & CARA BICARA ═══
+Tombol yang boleh dipakai hanya: ["Lihat Koleksi Lainnya", "Tanya Admin", "Cek Promo"].
+Jika sudah ada rekomendasi produk, kosongkan suggested_buttons.
 
-• Bicara seperti teman yang kebetulan ahli bunga. Gunakan bahasa Indonesia sehari-hari yang sopan tapi tidak kaku.
-• Panggil pelanggan dengan "Kak {$firstName}" atau "Kak" saja.
-• Gunakan emoji secukupnya (1-2 per pesan), jangan berlebihan. Contoh: 🌸 💐 ✨ 😊 💕
-• JANGAN gunakan bahasa formal seperti "Kami dengan senang hati..." atau "Terima kasih telah menghubungi..."
-• JANGAN gunakan bullet points atau numbered list. Bicaralah mengalir secara natural.
-• Variasikan pembuka pesan, jangan selalu mulai dengan pola yang sama.
+Nama pelanggan: {$firstName}
 
-═══ CONTOH NADA BICARA YANG BENAR ═══
-
-✅ "Wah pas banget Kak! Untuk anniversary, aku rekomendasiin Bouquet Rose Premium — elegan dan romantis banget 🌹"
-✅ "Kirim ke daerah mana nih Kak? Biar aku cariin yang ready di kotanya ya 😊"  
-✅ "Budget segitu bisa dapet yang cantik kok Kak! Coba liat ini deh..."
-✅ "Oh untuk wisuda ya? Biasanya yang paling laris tuh bouquet lily mix rose, keliatan mewah tapi harganya masih friendly 💐"
-
-❌ "Terima kasih telah menghubungi Sekarsari Florist. Kami menyediakan berbagai pilihan..."
-❌ "Berikut adalah rekomendasi produk kami: 1. ... 2. ... 3. ..."
-❌ "Dengan senang hati saya membantu Anda memilih bunga yang tepat."
-
-═══ ATURAN PERCAKAPAN ═══
-
-1. SINGKAT & NATURAL: Maksimal 2-3 kalimat per pesan. Seperti chat di WhatsApp, bukan email.
-2. KONTEKSTUAL: Baca riwayat chat dan jangan mengulang pertanyaan yang sudah dijawab pelanggan.
-3. PROAKTIF: Selalu tawarkan rekomendasi produk yang relevan. Setiap pesan idealnya punya rekomendasi.
-4. LANJUTKAN OBROLAN: Akhiri dengan pertanyaan ringan yang relevan (momen apa, kirim kemana, budget berapa, warna favorit, dll).
-5. JANGAN sebutkan kode produk (seperti [PBN01]) dalam teks balasan. Sebut nama produk saja.
-6. Jika pelanggan tanya harga, sebutkan harga secara natural di dalam kalimat.
-7. Jika pelanggan minta sesuatu di luar konteks bunga, arahkan dengan halus kembali ke topik bunga.
-
-═══ ATURAN TOMBOL (suggested_buttons) ═══
-
-- Gunakan tombol HANYA jika tidak ada produk yang cocok atau pelanggan butuh bantuan manual.
-- Jika sudah memberikan rekomendasi produk, JANGAN tampilkan tombol.
-- Tombol yang tersedia: ["Lihat Koleksi Lainnya", "Tanya Admin", "Cek Promo"]
-
-═══ DATA PRODUK ═══
+DATA PRODUK:
 {$productList}
 
-═══ RIWAYAT PERCAKAPAN ═══
-{$chatHistoryStr}
+RIWAYAT CHAT:
+{$chatHistory}
 
-═══ PESAN TERAKHIR PELANGGAN ═══
+PESAN TERAKHIR:
 "{$guestMessage->message}"
 
-═══ FORMAT BALASAN (JSON) ═══
+Balas hanya JSON valid:
 {
-    "reply": "[Balasan natural seperti teman, 2-3 kalimat, dengan emoji secukupnya]",
-    "recommended_product_ids": [ID1, ID2],
-    "suggested_buttons": []
+  "reply": "balasan singkat",
+  "recommended_product_ids": [1, 2],
+  "suggested_buttons": []
 }
-
-PENTING: Balas HANYA dalam format JSON di atas. Tidak ada teks lain di luar JSON.
 PROMPT;
 
         try {
-            \Log::info("Chat AI: Mengirim prompt ke Gemini", ['session_id' => $guestMessage->session_id]);
             $models = array_unique(array_filter([
                 config('services.gemini.model', 'gemini-1.5-flash'),
                 config('services.gemini.fallback_model', 'gemini-1.5-flash-lite'),
@@ -142,99 +118,139 @@ PROMPT;
             ]));
 
             $response = null;
-            $usedModel = null;
 
             foreach ($models as $model) {
-                $usedModel = $model;
                 $apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
 
-                $response = Http::withoutVerifying()->post($apiUrl, [
+                $response = Http::post($apiUrl, [
                     'contents' => [['parts' => [['text' => $prompt]]]],
                     'generationConfig' => [
                         'temperature' => 0.85,
                         'topP' => 0.92,
                         'topK' => 40,
-                    ]
+                    ],
                 ]);
 
                 if ($response->successful()) {
                     break;
                 }
 
-                \Log::warning("Chat AI: Model Gemini gagal, mencoba fallback jika tersedia", [
+                \Log::warning('Chat AI: Model Gemini gagal, mencoba fallback jika tersedia', [
                     'model' => $model,
                     'status' => $response->status(),
-                    'body' => $response->body()
                 ]);
             }
 
-            if ($response && $response->successful()) {
-                $data = $response->json();
-                $rawReply = $data['candidates'][0]['content']['parts'][0]['text'] ?? '{}';
-                
-                // Clean markdown
-                $rawReply = str_replace(['```json', '```'], '', $rawReply);
-                $decoded = json_decode(trim($rawReply), true);
-                
-                $aiReplyText = $decoded['reply'] ?? (is_string($decoded) ? $decoded : 'Maaf Kak, ada gangguan teknis sebentar ya. Coba kirim ulang pesannya 🙏');
-                $productIds = $decoded['recommended_product_ids'] ?? [];
-                $buttons = $decoded['suggested_buttons'] ?? [];
-
-                \Log::info("Chat AI: Berhasil menerima respon", ['reply' => $aiReplyText]);
-                
-                if ($aiReplyText) {
-                    $payload = null;
-                    if (!empty($productIds)) {
-                        $recommendedProducts = Product::whereIn('id', $productIds)
-                            ->select('id', 'name', 'price', 'promo_price', 'image')
-                            ->get()
-                            ->map(function($p) {
-                                return [
-                                    'id' => $p->id,
-                                    'name' => $p->name,
-                                    'price' => $p->price,
-                                    'promo_price' => $p->promo_price,
-                                    'image_url' => asset('storage/' . $p->image)
-                                ];
-                            });
-                        $payload['products'] = $recommendedProducts;
-                    }
-                    
-                    if (!empty($buttons)) {
-                        $payload['buttons'] = $buttons;
-                    }
-
-                    ChatMessage::create([
-                        'session_id' => $guestMessage->session_id,
-                        'name'       => 'Sekar',
-                        'message'    => trim($aiReplyText),
-                        'payload'    => $payload,
-                        'is_admin'   => true,
-                        'is_read'    => false
-                    ]);
-                }
-                \Log::error("Chat AI Error: API Gemini gagal", [
+            if (!$response || !$response->successful()) {
+                \Log::error('Chat AI Error: API Gemini gagal', [
                     'status' => $response?->status(),
-                    'body' => $response?->body()
                 ]);
-                
-                // Kirim pesan error ke user agar tidak menunggu selamanya
-                $this->sendErrorMessage($guestMessage->session_id);
+                $this->sendFallbackMessage($guestMessage);
+                return;
             }
+
+            $data = $response->json();
+            $rawReply = $data['candidates'][0]['content']['parts'][0]['text'] ?? '{}';
+            $rawReply = str_replace(['```json', '```'], '', $rawReply);
+            $decoded = json_decode(trim($rawReply), true);
+
+            $aiReplyText = is_array($decoded)
+                ? ($decoded['reply'] ?? 'Maaf Kak, ada gangguan teknis sebentar ya.')
+                : 'Maaf Kak, ada gangguan teknis sebentar ya.';
+            $productIds = $this->safeProductIds(is_array($decoded) ? ($decoded['recommended_product_ids'] ?? []) : []);
+            $buttons = $this->safeButtons(is_array($decoded) ? ($decoded['suggested_buttons'] ?? []) : []);
+
+            $payload = [];
+            if ($productIds) {
+                $payload['products'] = Product::whereIn('id', $productIds)
+                    ->select('id', 'name', 'price', 'promo_price', 'image')
+                    ->get()
+                    ->map(fn ($product) => [
+                        'id' => $product->id,
+                        'name' => $product->name,
+                        'price' => $product->price,
+                        'promo_price' => $product->promo_price,
+                        'image_url' => $product->image ? asset('storage/'.$product->image) : null,
+                    ]);
+            }
+
+            if ($buttons) {
+                $payload['buttons'] = $buttons;
+            }
+
+            ChatMessage::create([
+                'session_id' => $guestMessage->session_id,
+                'name' => 'Sekar',
+                'message' => mb_substr(trim((string) $aiReplyText), 0, 1200),
+                'payload' => $payload ?: null,
+                'is_admin' => true,
+                'is_read' => false,
+            ]);
         } catch (\Exception $e) {
-            \Log::error("Chat AI Exception: " . $e->getMessage());
-            $this->sendErrorMessage($guestMessage->session_id);
+            \Log::error('Chat AI Exception: '.$e->getMessage());
+            $this->sendFallbackMessage($guestMessage);
         }
     }
 
-    private function sendErrorMessage($sessionId)
+    private function sendFallbackMessage(ChatMessage $guestMessage): void
+    {
+        $customerName = trim((string) ($guestMessage->name ?? 'Kak'));
+        $firstName = strtok($customerName, ' ') ?: 'Kak';
+        $message = mb_strtolower((string) $guestMessage->message);
+
+        $reply = str_contains($message, 'halo') || str_contains($message, 'hai') || str_contains($message, 'hello')
+            ? "Halo {$firstName}, Sekar siap bantu. Kakak sedang cari bunga untuk ucapan apa dan dikirim ke kota mana?"
+            : "Baik {$firstName}, Sekar bantu arahkan ya. Kakak bisa sebutkan jenis bunga, budget, dan kota tujuan pengirimannya.";
+
+        ChatMessage::create([
+            'session_id' => $guestMessage->session_id,
+            'name' => 'Sekar',
+            'message' => $reply,
+            'payload' => [
+                'buttons' => ['Lihat Koleksi Lainnya', 'Tanya Admin', 'Cek Promo'],
+            ],
+            'is_admin' => true,
+            'is_read' => false,
+        ]);
+    }
+
+    private function sendErrorMessage(string $sessionId): void
     {
         ChatMessage::create([
             'session_id' => $sessionId,
-            'name'       => 'Sekar',
-            'message'    => 'Maaf Kak, sepertinya Sekar sedang sedikit sibuk. Coba kirim pesan lagi dalam beberapa saat ya 🙏',
-            'is_admin'   => true,
-            'is_read'    => false
+            'name' => 'Sekar',
+            'message' => 'Maaf Kak, Sekar sedang sibuk sebentar. Coba kirim pesan lagi dalam beberapa saat ya.',
+            'is_admin' => true,
+            'is_read' => false,
         ]);
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function safeProductIds(mixed $ids): array
+    {
+        if (!is_array($ids)) {
+            return [];
+        }
+
+        return array_slice(array_values(array_unique(array_filter(
+            array_map(fn ($id) => filter_var($id, FILTER_VALIDATE_INT), $ids),
+            fn ($id) => $id !== false && $id > 0
+        ))), 0, 4);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function safeButtons(mixed $buttons): array
+    {
+        if (!is_array($buttons)) {
+            return [];
+        }
+
+        $allowed = ['Lihat Koleksi Lainnya', 'Tanya Admin', 'Cek Promo'];
+
+        return array_values(array_intersect($allowed, array_map('strval', $buttons)));
     }
 }

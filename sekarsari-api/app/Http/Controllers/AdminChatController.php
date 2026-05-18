@@ -27,6 +27,8 @@ class AdminChatController extends Controller
     // Detail pesan dalam satu sesi
     public function show($sessionId)
     {
+        abort_unless(preg_match('/^[A-Za-z0-9_-]{1,80}$/', (string) $sessionId), 404);
+
         $messages = ChatMessage::where('session_id', $sessionId)
             ->orderBy('created_at', 'asc')
             ->get();
@@ -41,8 +43,8 @@ class AdminChatController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'session_id' => 'required|string',
-            'message'    => 'required|string',
+            'session_id' => ['required', 'string', 'max:80', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'message'    => ['required', 'string', 'max:1200'],
         ]);
 
         $validated['is_admin'] = true;

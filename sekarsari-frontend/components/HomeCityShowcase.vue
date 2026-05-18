@@ -69,7 +69,7 @@ const filteredFeaturedCities = computed(() => {
         >
           <img
             v-if="city.image_url"
-            :src="city.image_url"
+            :src="useNormalizeAssetUrl(city.image_url)"
             :alt="city.name"
             class="city-destination-card__image"
           />
@@ -281,6 +281,12 @@ const filteredFeaturedCities = computed(() => {
   color: #fff;
   text-decoration: none;
   box-shadow: 0 6px 14px rgba(24, 22, 23, 0.12);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.city-destination-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(24, 22, 23, 0.18);
 }
 .city-destination-card__image,
 .city-destination-card__fallback {
@@ -299,10 +305,6 @@ const filteredFeaturedCities = computed(() => {
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 64px;
   font-weight: 800;
-}
-.city-destination-card:hover .city-destination-card__image,
-.city-destination-card:hover .city-destination-card__fallback {
-  transform: scale(1.05);
 }
 .city-destination-card__shade {
   position: absolute;

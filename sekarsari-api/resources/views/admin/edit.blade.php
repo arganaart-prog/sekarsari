@@ -1135,6 +1135,15 @@ document.addEventListener('DOMContentLoaded', function() {
     let aiGeneratedSeo = {};
     let selectedAiName = '';
 
+    function renderAiNameButton(button, selected) {
+        button.replaceChildren();
+
+        const icon = document.createElement('i');
+        icon.className = `fas ${selected ? 'fa-check-circle' : 'fa-circle'} me-2`;
+        button.appendChild(icon);
+        button.appendChild(document.createTextNode(button.dataset.name || ''));
+    }
+
     function selectedOptionText(select) {
         if (!select || !select.value) return '';
         return select.options[select.selectedIndex]?.textContent.trim() || '';
@@ -1195,17 +1204,19 @@ document.addEventListener('DOMContentLoaded', function() {
             
             aiGeneratedNames.forEach((name, i) => {
                 const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.name = name;
                 btn.className = `btn ${i===0 ? 'btn-primary' : 'btn-outline-primary'} text-start`;
-                btn.innerHTML = `<i class="fas ${i===0 ? 'fa-check-circle' : 'fa-circle'} me-2"></i> ${name}`;
+                renderAiNameButton(btn, i === 0);
                 btn.onclick = () => {
                     // Update selection
                     selectedAiName = name;
                     listContainer.querySelectorAll('.btn').forEach(b => {
                         b.className = 'btn btn-outline-primary text-start';
-                        b.innerHTML = `<i class="fas fa-circle me-2"></i> ${b.innerText.trim()}`;
+                        renderAiNameButton(b, false);
                     });
                     btn.className = 'btn btn-primary text-start';
-                    btn.innerHTML = `<i class="fas fa-check-circle me-2"></i> ${name}`;
+                    renderAiNameButton(btn, true);
                 };
                 listContainer.appendChild(btn);
             });

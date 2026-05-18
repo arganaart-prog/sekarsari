@@ -1,6 +1,4 @@
 <script setup>
-import { ref, onMounted } from 'vue'
-
 const props = defineProps({
   product: {
     type: Object,
@@ -8,15 +6,7 @@ const props = defineProps({
   }
 })
 
-const isLoaded = ref(false)
-const imageRef = ref(null)
 const { productPath } = useSeoUtils()
-
-onMounted(() => {
-  if (imageRef.value && imageRef.value.complete) {
-    isLoaded.value = true
-  }
-})
 
 const getWhatsAppLink = (product) => {
   const name = product?.name || 'Produk Sekarsari'
@@ -32,22 +22,11 @@ const getWhatsAppLink = (product) => {
       :to="productPath(product)"
       class="product-card__image-wrapper"
     >
-      <div
-        v-if="!isLoaded"
-        class="product-card__placeholder"
-      >
-        <i class="ri-image-line"></i>
-      </div>
-
       <img
         v-if="useImageUrl(product.image || product.image_url)"
-        ref="imageRef"
         :src="useImageUrl(product.image || product.image_url)"
         :alt="product.image_alt || product.name || 'Produk bunga Sekarsari Florist Malang'"
-        loading="lazy"
         class="product-card__image"
-        @load="isLoaded = true"
-        @error="isLoaded = true"
       />
     </NuxtLink>
 
@@ -87,6 +66,7 @@ const getWhatsAppLink = (product) => {
           <p class="product-card__price">
             Rp {{ Number(product.price || 0).toLocaleString('id-ID') }}
           </p>
+          <p class="product-card__price-original invisible select-none">&nbsp;</p>
         </template>
       </div>
 
@@ -98,7 +78,8 @@ const getWhatsAppLink = (product) => {
         <svg xmlns="http://www.w3.org/2000/svg" class="product-card__cta-icon" viewBox="0 0 24 24" fill="currentColor">
           <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/>
         </svg>
-        <span>Pesan Sekarang</span>
+        <span class="product-card__cta-text-full">Pesan Sekarang</span>
+        <span class="product-card__cta-text-short">Pesan</span>
       </a>
     </div>
   </div>
@@ -120,9 +101,8 @@ const getWhatsAppLink = (product) => {
 }
 
 .product-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.1);
-  border-color: #d8c19d;
+  box-shadow: 0 12px 30px rgba(129, 41, 64, 0.08);
+  border-color: rgba(231, 220, 197, 0.8);
 }
 
 /* ── Image Area ── */
@@ -135,30 +115,15 @@ const getWhatsAppLink = (product) => {
   background: #f5f5f5;
 }
 
-.product-card__placeholder {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: white;
-}
-
-.product-card__placeholder i {
-  font-size: 2.5rem;
-  color: #d1d5db;
-}
-
 .product-card__image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease-out;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .product-card:hover .product-card__image {
-  transform: scale(1.035);
+  transform: scale(1.05);
 }
 
 /* ── Body ── */
@@ -166,7 +131,7 @@ const getWhatsAppLink = (product) => {
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 6px 14px 12px;
+  padding: 8px 14px 12px;
   text-align: center;
 }
 
@@ -257,38 +222,86 @@ const getWhatsAppLink = (product) => {
   transform: translateY(-1px);
 }
 
-/* ── Responsive ── */
+.product-card__cta-text-full {
+  display: inline;
+}
+
+.product-card__cta-text-short {
+  display: none;
+}
+
+/* ── Responsive Mobile ── */
 @media (max-width: 640px) {
   .product-card {
-    border-radius: 16px;
+    border-radius: 14px;
+    border-width: 1.5px;
   }
 
   .product-card__body {
-    padding: 8px 10px 10px;
+    padding: 6px 8px 8px;
   }
 
   .product-card__name {
-    font-size: 14px;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .product-card__code {
+    font-size: 10px;
+  }
+
+  .product-card__price {
+    font-size: 15px;
   }
 
   .product-card__price-original {
-    font-size: 12px;
+    font-size: 11px;
   }
 
   .product-card__cta {
-    padding: 10px 8px;
-    font-size: 12px;
-  }
-}
-
-@media (max-width: 360px) {
-  .product-card__cta span {
-    display: none;
+    padding: 7px 4px !important;
+    font-size: 11px !important;
+    border-radius: 8px !important;
+    margin-top: 6px !important;
+    gap: 0 !important;
+    justify-content: center !important;
   }
 
   .product-card__cta-icon {
-    width: 18px;
-    height: 18px;
+    display: none !important;
+  }
+
+  .product-card__cta-text-full {
+    display: none !important;
+  }
+
+  .product-card__cta-text-short {
+    display: inline !important;
+  }
+}
+
+/* ── Large screens ── */
+@media (min-width: 1600px) {
+  .product-card {
+    border-radius: 22px;
+  }
+
+  .product-card__body {
+    padding: 10px 18px 16px;
+  }
+
+  .product-card__name {
+    font-size: 17px;
+  }
+
+  .product-card__price {
+    font-size: 22px;
+  }
+
+  .product-card__cta {
+    padding: 13px 12px;
+    font-size: 14px;
+    border-radius: 12px;
   }
 }
 </style>

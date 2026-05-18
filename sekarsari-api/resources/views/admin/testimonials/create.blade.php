@@ -74,6 +74,7 @@
     <nav class="mt-3">
         <a href="{{ route('admin.dashboard') }}"><i class="fas fa-chart-line"></i> Dashboard</a>
         <a href="{{ route('admin.testimonials.index') }}" class="active"><i class="fas fa-star"></i> Testimoni</a>
+        <a href="{{ route('admin.galleries.index') }}"><i class="fas fa-images"></i> Kelola Galeri</a>
         <a href="{{ route('admin.articles.index') }}"><i class="fas fa-newspaper"></i> Artikel</a>
     </nav>
 </aside>

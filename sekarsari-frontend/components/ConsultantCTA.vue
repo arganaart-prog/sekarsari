@@ -36,25 +36,25 @@ defineProps({
 
 <style scoped>
 .consultant-cta {
-  margin: 80px 0;
+  margin: 40px 0;
   padding: 0 20px;
 }
 
 .consultant-card {
-  max-width: 1200px;
+  max-width: 1000px;
   margin: 0 auto;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   background: #fffafa; /* Ultra light rose tint */
   border: 1px solid #fce4ec;
-  border-radius: 40px;
+  border-radius: 30px;
   overflow: hidden;
-  box-shadow: 0 25px 50px -12px rgba(193, 128, 152, 0.15);
+  box-shadow: 0 20px 40px -10px rgba(193, 128, 152, 0.15);
 }
 
 .consultant-image {
   flex: 0 0 45%;
-  height: 450px;
+  min-height: 320px;
   position: relative;
 }
 
@@ -73,7 +73,7 @@ defineProps({
 
 .consultant-content {
   flex: 1;
-  padding: 60px 80px 60px 60px;
+  padding: 40px 50px 40px 40px;
 }
 
 .brand-tag {
@@ -81,79 +81,79 @@ defineProps({
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 2px;
-  font-size: 13px;
-  margin-bottom: 16px;
+  font-size: 12px;
+  margin-bottom: 12px;
 }
 
 .consultant-content h3 {
   font-family: 'Playfair Display', serif;
-  font-size: 36px;
+  font-size: 28px;
   font-weight: 700;
   color: #4a1a2c; /* Deep berry/dark rose */
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   line-height: 1.2;
 }
 
 .consultant-content p {
-  font-size: 17px;
+  font-size: 15px;
   color: #6d4c5a;
-  margin-bottom: 40px;
-  line-height: 1.7;
+  margin-bottom: 30px;
+  line-height: 1.6;
 }
 
 .wa-button {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   background: #C18098; /* Sekarsari Rose Pink */
   color: #fff;
-  padding: 18px 40px;
+  padding: 14px 32px;
   border-radius: 100px;
   font-weight: 600;
   text-decoration: none;
   transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  font-size: 16px;
-  box-shadow: 0 10px 25px rgba(193, 128, 152, 0.3);
+  font-size: 15px;
+  box-shadow: 0 8px 20px rgba(193, 128, 152, 0.3);
 }
 
 .wa-button:hover {
   background: #AA617C;
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 15px 30px rgba(193, 128, 152, 0.4);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 12px 25px rgba(193, 128, 152, 0.4);
 }
 
 .wa-button i {
-  font-size: 24px;
+  font-size: 22px;
 }
 
 @media (max-width: 1024px) {
   .consultant-content {
-    padding: 40px;
+    padding: 30px;
   }
   
   .consultant-content h3 {
-    font-size: 28px;
+    font-size: 24px;
   }
 }
 
 @media (max-width: 768px) {
   .consultant-card {
     flex-direction: column;
-    border-radius: 30px;
+    border-radius: 20px;
   }
   
   .consultant-image {
     width: 100%;
-    height: 300px;
+    height: 250px;
   }
   
   .consultant-content {
-    padding: 40px 24px;
+    padding: 30px 20px;
     text-align: center;
   }
   
   .consultant-content h3 {
-    font-size: 24px;
+    font-size: 22px;
   }
 
   .wa-button {

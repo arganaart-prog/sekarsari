@@ -26,17 +26,23 @@ class AdminController extends Controller
      * --------------------------------------------- */
     public function index(Request $request)
     {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:80'],
+            'category' => ['nullable', 'integer', 'exists:categories,id'],
+        ]);
+
         $query = Product::with(['category', 'subcategory', 'cities'])->orderBy('sort_order');
 
-        if ($request->search) {
-            $query->where(function ($q) use ($request) {
-                $q->where('name', 'LIKE', "%{$request->search}%")
-                  ->orWhere('product_code', 'LIKE', "%{$request->search}%");
+        if (!empty($filters['search'])) {
+            $search = $filters['search'];
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('product_code', 'LIKE', "%{$search}%");
             });
         }
 
-        if ($request->category) {
-            $query->where('category_id', $request->category);
+        if (!empty($filters['category'])) {
+            $query->where('category_id', $filters['category']);
         }
 
         $products   = $query->paginate(20);
@@ -71,7 +77,7 @@ class AdminController extends Controller
             'seo_description' => 'nullable|string|max:500',
             'image_alt'      => 'nullable|string|max:255',
             'status'         => 'nullable|in:active,inactive',
-            'image'          => 'nullable|image|max:2048',
+            'image'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'best_seller'    => 'nullable',
             'city_ids'       => 'nullable|array',
             'city_ids.*'     => 'exists:cities,id',
@@ -109,7 +115,7 @@ class AdminController extends Controller
             'seo_description' => 'nullable|string|max:500',
             'image_alt'      => 'nullable|string|max:255',
             'status'         => 'nullable|in:active,inactive',
-            'image'          => 'nullable|image|max:2048',
+            'image'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'best_seller'    => 'nullable',
             'city_ids'       => 'nullable|array',
             'city_ids.*'     => 'exists:cities,id',
@@ -149,9 +155,15 @@ class AdminController extends Controller
      * --------------------------------------------- */
     public function updateDiscount(Request $request, Product $product)
     {
-        $product->original_price = $request->original_price ?: null;
-        $product->promo_price    = $request->promo_price ?: null;
-        $product->price          = $request->price ?: $product->price;
+        $validated = $request->validate([
+            'original_price' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
+            'promo_price' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
+            'price' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
+        ]);
+
+        $product->original_price = $validated['original_price'] ?? null;
+        $product->promo_price    = $validated['promo_price'] ?? null;
+        $product->price          = $validated['price'] ?? $product->price;
         $product->save();
 
         event(new \App\Events\ProductChanged($product));
@@ -228,7 +240,13 @@ class AdminController extends Controller
      * --------------------------------------------- */
     public function reorder(Request $request)
     {
-        $this->productService->reorder($request->order);
+        $validated = $request->validate([
+            'order' => ['required', 'array', 'max:500'],
+            'order.*.id' => ['required', 'integer', 'exists:products,id'],
+            'order.*.position' => ['required', 'integer', 'min:0', 'max:100000'],
+        ]);
+
+        $this->productService->reorder($validated['order']);
 
         return response()->json([
             'status'  => 'success',
@@ -248,13 +266,31 @@ class AdminController extends Controller
 
     public function bulkStore(Request $request)
     {
-        // Bulk store uses same service
+        $validated = $request->validate([
+            'products' => ['required', 'array', 'max:50'],
+            'products.*.category_id' => ['required', 'exists:categories,id'],
+            'products.*.subcategory_id' => ['nullable', 'exists:subcategories,id'],
+            'products.*.name' => ['required', 'string', 'max:255'],
+            'products.*.slug' => ['nullable', 'string', 'max:255'],
+            'products.*.price' => ['required', 'numeric', 'min:0', 'max:999999999'],
+            'products.*.original_price' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
+            'products.*.promo_price' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
+            'products.*.description' => ['nullable', 'string', 'max:10000'],
+            'products.*.short_description' => ['nullable', 'string', 'max:500'],
+            'products.*.seo_title' => ['nullable', 'string', 'max:255'],
+            'products.*.seo_description' => ['nullable', 'string', 'max:500'],
+            'products.*.image_alt' => ['nullable', 'string', 'max:255'],
+            'products.*.status' => ['nullable', 'in:active,inactive'],
+            'products.*.image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'products.*.best_seller' => ['nullable'],
+            'products.*.city_ids' => ['nullable', 'array'],
+            'products.*.city_ids.*' => ['exists:cities,id'],
+        ]);
+
         $count = 0;
-        if ($request->has('products')) {
-            foreach ($request->products as $productData) {
-                $this->productService->createProduct($productData, $productData['image'] ?? null);
-                $count++;
-            }
+        foreach ($validated['products'] as $productData) {
+            $this->productService->createProduct($productData, $productData['image'] ?? null);
+            $count++;
         }
 
         return redirect()->route('admin.dashboard')->with('success', "{$count} produk berhasil ditambahkan");
@@ -308,7 +344,7 @@ class AdminController extends Controller
         $request->validate([
             'name' => 'required|string|max:255|unique:cities,name',
             'code_prefix' => 'nullable|string|max:5',
-            'image' => 'nullable|image|max:2048',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'sort_order' => 'nullable|integer|min:0',
             'province_id' => 'nullable|string|max:10',
             'province_name' => 'nullable|string|max:255',

@@ -14,12 +14,12 @@ class CacheService
      * =============================================== */
     public function rememberHome(callable $callback): mixed
     {
-        return Cache::remember(self::PREFIX . 'home_v4', self::TTL, $callback);
+        return Cache::remember(self::PREFIX . 'home_v5', self::TTL, $callback);
     }
 
     public function rememberHomeCity(string $citySlug, callable $callback): mixed
     {
-        return Cache::remember(self::PREFIX . "home_city_{$citySlug}_v4", self::TTL, $callback);
+        return Cache::remember(self::PREFIX . "home_city_{$citySlug}_v5", self::TTL, $callback);
     }
 
     /* ===============================================
@@ -28,7 +28,7 @@ class CacheService
     public function rememberCategory(string $slug, int $page, ?string $sub, array $filters, callable $callback): mixed
     {
         $filterKey = md5(json_encode($filters));
-        $key = self::PREFIX . "category_{$slug}_p{$page}" . ($sub ? "_sub_{$sub}" : '') . "_f{$filterKey}";
+        $key = self::PREFIX . "category_{$slug}_p{$page}" . ($sub ? "_sub_{$sub}" : '') . "_f{$filterKey}_v2";
         return Cache::remember($key, self::TTL, $callback);
     }
 
@@ -66,7 +66,7 @@ class CacheService
     public function clearProductCaches(): void
     {
         // Clear known product-related keys
-        Cache::forget(self::PREFIX . 'home_v4');
+        Cache::forget(self::PREFIX . 'home_v5');
         Cache::forget(self::PREFIX . 'best_sellers');
 
         // Clear category page caches (pattern)
@@ -78,7 +78,7 @@ class CacheService
     public function clearCategoryCaches(): void
     {
         Cache::forget(self::PREFIX . 'categories_all');
-        Cache::forget(self::PREFIX . 'home_v4');
+        Cache::forget(self::PREFIX . 'home_v5');
         $this->clearCategoryPageCaches();
     }
 
@@ -97,7 +97,7 @@ class CacheService
         $knownSlugs = \App\Models\City::pluck('slug')->toArray();
 
         foreach ($knownSlugs as $slug) {
-            Cache::forget(self::PREFIX . "home_city_{$slug}_v4");
+            Cache::forget(self::PREFIX . "home_city_{$slug}_v5");
             for ($page = 1; $page <= 10; $page++) {
                 Cache::forget(self::PREFIX . "city_{$slug}_p{$page}");
             }

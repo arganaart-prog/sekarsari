@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\HtmlSanitizer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -21,6 +22,11 @@ class Article extends Model
     ];
 
     protected $appends = ['image_url'];
+
+    public function getContentAttribute(?string $value): string
+    {
+        return app(HtmlSanitizer::class)->clean($value);
+    }
 
     public function getImageUrlAttribute()
     {
