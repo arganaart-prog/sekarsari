@@ -14,8 +14,8 @@ const isLoopback = (hostname) => {
 }
 
 export const useApiBase = () => {
-  // Jika sedang berjalan di server-side (SSR), gunakan localhost secara langsung untuk performa instan (bebas hambatan internet/tunnel)
-  if (import.meta.server) {
+  // Jika sedang berjalan di server-side (SSR) dalam development, gunakan localhost secara langsung untuk performa instan (bebas hambatan internet/tunnel)
+  if (import.meta.server && import.meta.dev) {
     return 'http://127.0.0.1:8000/api'
   }
 
