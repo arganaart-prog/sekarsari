@@ -1,6 +1,8 @@
 <script setup>
 import { ref } from 'vue'
 
+const { waMainLink } = useSiteConfig()
+
 const openFaq = ref(null)
 const toggleFaq = (index) => {
   openFaq.value = openFaq.value === index ? null : index
@@ -154,7 +156,9 @@ const isFaqOpen = (index) => openFaq.value === index
       <div class="faq-section__footer animate-on-scroll" style="animation-delay: 400ms">
         <p>Masih ada pertanyaan lain?</p>
         <a
-          href="https://wa.me/6281234567890"
+          :href="waMainLink"
+          target="_blank"
+          rel="noopener noreferrer"
           class="faq-section__wa-btn"
         >
           <svg class="faq-section__wa-icon" fill="currentColor" viewBox="0 0 24 24">
@@ -295,6 +299,7 @@ const isFaqOpen = (index) => openFaq.value === index
 .faq-section__wa-btn:hover {
   background: #16a34a;
   transform: scale(1.05);
+  box-shadow: 0 12px 28px rgba(34, 197, 94, 0.4);
 }
 .faq-section__wa-icon {
   width: 24px;
@@ -324,10 +329,17 @@ const isFaqOpen = (index) => openFaq.value === index
     padding: 18px 16px;
   }
   .faq-section__wa-btn {
-    width: 100%;
+    width: auto;
+    display: inline-flex;
     justify-content: center;
-    padding: 14px 20px;
-    font-size: 16px;
+    padding: 11px 22px;
+    font-size: 14.5px;
+    background: linear-gradient(135deg, #C18098 0%, #843C52 100%);
+    box-shadow: 0 6px 18px rgba(132, 60, 82, 0.2);
+  }
+  .faq-section__wa-btn:hover {
+    background: linear-gradient(135deg, #d391aa 0%, #9a4a62 100%);
+    box-shadow: 0 8px 22px rgba(132, 60, 82, 0.28);
   }
 }
 </style>

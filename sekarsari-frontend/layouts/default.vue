@@ -15,8 +15,11 @@
 </template>
 
 <script setup>
-import Footer from '~/components/Footer.vue'
-import ChatFloating from '~/components/ChatFloating.vue'
+if (import.meta.client) {
+  if ('scrollRestoration' in window.history) {
+    window.history.scrollRestoration = 'manual'
+  }
+}
 </script>
 
 <style scoped>

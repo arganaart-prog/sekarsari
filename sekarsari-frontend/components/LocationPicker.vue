@@ -13,7 +13,7 @@ const emit = defineEmits(['close', 'select'])
 const searchQuery = ref('')
 const searchInput = ref(null)
 
-const { data, pending, error, refresh } = await useApi('/cities', {
+const { data, pending, error, refresh } = useApi('/cities', {
   lazy: true,
   server: false
 })

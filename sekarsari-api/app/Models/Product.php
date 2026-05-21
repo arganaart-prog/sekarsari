@@ -28,6 +28,9 @@ class Product extends Model
         'best_seller',
         'status',
         'size',
+        'flower_type',
+        'additional_specs',
+        'card_style',
     ];
 
     protected $appends = ['image_url'];

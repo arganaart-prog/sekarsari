@@ -70,8 +70,12 @@ const scrollRight = () => {
 
 .product-slider {
   gap: 18px;
+  align-items: stretch; /* Enforce flex stretch on slider */
 }
 .slider-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   width: calc(50% - 9px);
   min-width: calc(50% - 9px);
 }

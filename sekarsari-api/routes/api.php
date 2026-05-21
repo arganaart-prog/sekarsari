@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['allowed.origin', 'throttle:api-read'])->group(function () {
     Route::get('/home', [ProductController::class, 'home']);
 
+    Route::get('/search', [ProductController::class, 'search']);
     Route::get('/categories', [ProductController::class, 'categories']);
     Route::get('/cities', [ProductController::class, 'cities']);
     Route::get('/cities/{slug}', [ProductController::class, 'city'])->where('slug', '[A-Za-z0-9-]+');

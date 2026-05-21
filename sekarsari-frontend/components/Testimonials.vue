@@ -62,7 +62,7 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 
-const { data: apiTestimonials } = await useFetch(() => `${useApiBase()}/testimonials`)
+const { data: apiTestimonials } = useFetch(() => `${useApiBase()}/testimonials`, { lazy: true })
 
 const testimonials = computed(() => {
   if (apiTestimonials.value && apiTestimonials.value.length > 0) {
@@ -456,6 +456,17 @@ onUnmounted(() => {
 
   .testimonial-fade {
     display: none;
+  }
+
+  .animate-on-scroll {
+    transform: translateY(6px) !important; /* Perkecil jarak translasi vertikal di mobile */
+    transition: opacity 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+    will-change: opacity, transform;
+  }
+  
+  .animate-fade-in-up {
+    transform: translateY(0) !important;
+    opacity: 1 !important;
   }
 }
 </style>

@@ -1,5 +1,6 @@
 <script setup>
 import HeroParticles from '~/components/HeroParticles.vue'
+import FallingPetals from '~/components/FallingPetals.vue'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 
 const props = defineProps({
@@ -61,6 +62,7 @@ onBeforeUnmount(() => {
 
     <ClientOnly>
       <HeroParticles :titleHovered="isHeroTitleHovered" />
+      <FallingPetals :count="10" />
     </ClientOnly>
 
     <div class="hero__container">
@@ -82,13 +84,17 @@ onBeforeUnmount(() => {
         </p>
 
         <div class="hero__city" v-if="heroPopularCities.length">
-          <i class="ri-map-pin-2-fill"></i>
-          <span>Kirim ke</span>
-          <transition name="city-slide" mode="out-in">
-            <strong :key="currentCityName" class="hero__city-name">
-              {{ currentCityName }}
-            </strong>
-          </transition>
+          <div class="hero__city-static">
+            <i class="ri-map-pin-2-fill"></i>
+            <span>Kirim ke</span>
+          </div>
+          <div class="hero__city-dynamic">
+            <transition name="city-slide" mode="out-in">
+              <strong :key="currentCityName" class="hero__city-name">
+                {{ currentCityName }}
+              </strong>
+            </transition>
+          </div>
         </div>
 
         <div class="hero__actions">
@@ -299,9 +305,24 @@ onBeforeUnmount(() => {
   height: 34px;
   overflow: hidden;
 }
-.hero__city i {
+.hero__city-static {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.hero__city-static i {
   color: #b8375a;
   font-size: 24px;
+  flex-shrink: 0;
+}
+.hero__city-dynamic {
+  display: inline-flex;
+  align-items: center;
+  text-align: left;
+  position: relative;
+  width: 180px;
+  height: 34px;
   flex-shrink: 0;
 }
 .hero__city-name {
@@ -309,6 +330,7 @@ onBeforeUnmount(() => {
   color: #b8375a;
   font-size: 26px;
   font-weight: 900;
+  white-space: nowrap;
 }
 .city-slide-enter-active,
 .city-slide-leave-active {
@@ -437,9 +459,13 @@ onBeforeUnmount(() => {
   .hero__title { font-size: clamp(30px, 8vw, 42px); }
   .hero__subtitle { font-size: 15px; }
   .hero__city {
-    flex-wrap: wrap;
-    height: auto;
+    height: 34px;
     font-size: 16px;
+    justify-content: center;
+    flex-wrap: nowrap;
+  }
+  .hero__city-dynamic {
+    width: 140px;
   }
   .hero__city-name { font-size: 20px; }
   .hero__bouquet { max-width: 260px; }

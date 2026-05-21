@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import ProductCard from '~/components/ProductCard.vue'
 import ProductSlider from '~/components/ProductSlider.vue'
 
@@ -123,6 +123,37 @@ const getAllItems = (section) => {
   const allItems = section.subcategories.flatMap(s => s.items || []);
   return allItems.filter((item, index, self) => index === self.findIndex((t) => t.id === item.id));
 }
+
+const expandedSections = ref({})
+const isMobileView = ref(false)
+
+onMounted(() => {
+  isMobileView.value = window.innerWidth <= 767;
+  const handleResize = () => {
+    isMobileView.value = window.innerWidth <= 767;
+  };
+  window.addEventListener('resize', handleResize);
+})
+
+const getVisibleItems = (section, items) => {
+  if (isMobileView.value && section.mobile_layout_type === 'grid') {
+    const isExpanded = !!expandedSections.value[section.id];
+    return items.slice(0, isExpanded ? 12 : 6);
+  }
+  return items;
+}
+
+const hasMoreItems = (section, items) => {
+  return items.length > 6;
+}
+
+const isSectionExpanded = (sectionId) => {
+  return !!expandedSections.value[sectionId];
+}
+
+const toggleSectionExpansion = (sectionId) => {
+  expandedSections.value[sectionId] = !expandedSections.value[sectionId];
+}
 </script>
 
 <template>
@@ -167,28 +198,43 @@ const getAllItems = (section) => {
         </div>
 
         <template v-if="citySlug && isBungaPapan(section.name)">
-          <div class="product-section__grid">
+          <div :class="['product-section__grid', section.mobile_layout_type === 'grid' ? 'product-section__grid--vertical' : 'product-section__grid--slider']">
             <div
-              v-for="(item, idx) in section.items.slice(0, 8)"
+              v-for="(item, idx) in getVisibleItems(section, section.items.slice(0, 8))"
               :key="item.id"
-              class="h-full w-full"
+              class="h-full w-full flex flex-col"
             >
               <ProductCard :product="{ ...item, category: item.category }" />
             </div>
           </div>
         </template>
-        <template v-else-if="citySlug">
+        <template v-else-if="citySlug && section.mobile_layout_type !== 'grid'">
           <ProductSlider :items="section.items" />
         </template>
         <template v-else>
-          <div class="product-section__grid">
+          <div :class="['product-section__grid', section.mobile_layout_type === 'grid' ? 'product-section__grid--vertical' : 'product-section__grid--slider']">
             <div
-              v-for="(item, idx) in section.items"
+              v-for="(item, idx) in getVisibleItems(section, section.items)"
               :key="item.id"
-              class="h-full w-full"
+              class="h-full w-full flex flex-col"
             >
               <ProductCard :product="{ ...item, category: item.category }" />
             </div>
+          </div>
+
+          <!-- Show More Button -->
+          <div 
+            v-if="isMobileView && section.mobile_layout_type === 'grid' && hasMoreItems(section, section.items)" 
+            class="product-section__more-btn-wrapper"
+          >
+            <button 
+              type="button" 
+              class="product-section__more-btn" 
+              @click="toggleSectionExpansion(section.id)"
+            >
+              <span>{{ isSectionExpanded(section.id) ? 'Sembunyikan' : 'Lihat Sisanya' }}</span>
+              <i :class="isSectionExpanded(section.id) ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"></i>
+            </button>
           </div>
         </template>
       </section>
@@ -226,14 +272,29 @@ const getAllItems = (section) => {
             </button>
           </div>
 
-          <div class="product-section__grid">
+          <div :class="['product-section__grid', section.mobile_layout_type === 'grid' ? 'product-section__grid--vertical' : 'product-section__grid--slider']">
             <div
-              v-for="(item, idx) in getBungaPapanItems(section)"
+              v-for="(item, idx) in getVisibleItems(section, getBungaPapanItems(section))"
               :key="item.id"
-              class="h-full w-full"
+              class="h-full w-full flex flex-col"
             >
               <ProductCard :product="{ ...item, category: item.category }" />
             </div>
+          </div>
+
+          <!-- Show More Button -->
+          <div 
+            v-if="isMobileView && section.mobile_layout_type === 'grid' && hasMoreItems(section, getBungaPapanItems(section))" 
+            class="product-section__more-btn-wrapper"
+          >
+            <button 
+              type="button" 
+              class="product-section__more-btn" 
+              @click="toggleSectionExpansion(section.id)"
+            >
+              <span>{{ isSectionExpanded(section.id) ? 'Sembunyikan' : 'Lihat Sisanya' }}</span>
+              <i :class="isSectionExpanded(section.id) ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"></i>
+            </button>
           </div>
 
           <div v-if="getBungaPapanItems(section).length === 0" class="product-section__empty">
@@ -261,18 +322,33 @@ const getAllItems = (section) => {
               </NuxtLink>
             </div>
 
-            <template v-if="citySlug">
+            <template v-if="citySlug && section.mobile_layout_type !== 'grid'">
               <ProductSlider :items="sub.items" />
             </template>
             <template v-else>
-              <div class="product-section__grid">
+              <div :class="['product-section__grid', section.mobile_layout_type === 'grid' ? 'product-section__grid--vertical' : 'product-section__grid--slider']">
                 <div
-                  v-for="(item, idx) in sub.items"
+                  v-for="(item, idx) in getVisibleItems(section, sub.items)"
                   :key="item.id"
-                  class="h-full w-full"
+                  class="h-full w-full flex flex-col"
                 >
                   <ProductCard :product="{ ...item, category: item.category }" />
                 </div>
+              </div>
+
+              <!-- Show More Button -->
+              <div 
+                v-if="isMobileView && section.mobile_layout_type === 'grid' && hasMoreItems(section, sub.items)" 
+                class="product-section__more-btn-wrapper"
+              >
+                <button 
+                  type="button" 
+                  class="product-section__more-btn" 
+                  @click="toggleSectionExpansion(section.id)"
+                >
+                  <span>{{ isSectionExpanded(section.id) ? 'Sembunyikan' : 'Lihat Sisanya' }}</span>
+                  <i :class="isSectionExpanded(section.id) ? 'ri-arrow-up-s-line' : 'ri-arrow-down-s-line'"></i>
+                </button>
               </div>
             </template>
           </section>
@@ -283,6 +359,204 @@ const getAllItems = (section) => {
 </template>
 
 <style scoped>
+/* =========================================================
+   PRODUCT CATALOG — Professional Editorial Layout
+   ========================================================= */
+.product-catalog {
+  position: relative;
+  width: min(100%, 1240px);
+  margin: 0 auto;
+  padding: 80px 20px 72px;
+}
+
+/* ── Intro: Centered editorial header ── */
+.product-catalog__intro {
+  text-align: center;
+  max-width: 620px;
+  margin: 0 auto 64px;
+}
+
+.product-catalog__eyebrow {
+  display: block;
+  margin: 0 0 14px;
+  color: #b45a72;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.product-catalog__heading {
+  margin: 0;
+  color: #3a1a24;
+  font-family: Georgia, 'Playfair Display', serif;
+  font-size: clamp(30px, 3.8vw, 44px);
+  font-weight: 800;
+  line-height: 1.12;
+}
+
+.product-catalog__accent-line {
+  display: flex;
+  justify-content: center;
+  margin: 22px 0;
+}
+
+.product-catalog__accent-line span {
+  width: 52px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #c8899a, transparent);
+  border-radius: 2px;
+}
+
+.product-catalog__desc {
+  max-width: 520px;
+  margin: 0 auto 30px;
+  color: #6a6a6a;
+  font-size: 15px;
+  line-height: 1.72;
+}
+
+.product-catalog__main-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 30px;
+  border: 1.5px solid #843c52;
+  border-radius: 8px;
+  background: transparent;
+  color: #843c52;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+}
+
+.product-catalog__main-link:hover {
+  background: #843c52;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(132, 60, 82, 0.2);
+}
+
+/* ── Product Section: Clean, borderless ── */
+.product-section {
+  margin-top: 52px;
+  padding: 0;
+}
+
+.product-section__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #ede5e7;
+}
+
+.product-section__label {
+  margin: 0 0 4px;
+  color: #b45a72;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.product-section__head h2 {
+  margin: 0;
+  color: #3a1a24;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.product-section__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #843c52;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.product-section__link:hover {
+  color: #b45a72;
+}
+
+.product-section__link i {
+  font-size: 18px;
+  transition: transform 0.2s ease;
+}
+
+.product-section__link:hover i {
+  transform: translateX(3px);
+}
+
+
+/* ── Mobile Small ── */
+@media (max-width: 420px) {
+  .product-catalog {
+    padding: 48px 12px 52px;
+  }
+
+  .product-section__head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+
+  .product-section__head h2 {
+    font-size: 22px;
+  }
+
+  .product-section__link {
+    font-size: 13px;
+  }
+
+  .product-catalog__main-link {
+    width: 100%;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .product-catalog__heading {
+    font-size: 28px;
+  }
+
+  .product-catalog__desc {
+    font-size: 14px;
+  }
+
+  .product-section {
+    margin-top: 36px;
+  }
+}
+
+/* ── Large Desktop ── */
+@media (min-width: 1600px) {
+  .product-catalog {
+    max-width: 1480px;
+    padding: 100px 32px 88px;
+  }
+
+  .product-catalog__heading {
+    font-size: 48px;
+  }
+
+  .product-section__head h2 {
+    font-size: 36px;
+  }
+}
+
 .product-section__subtabs {
   display: flex;
   flex-wrap: wrap;
@@ -337,8 +611,37 @@ const getAllItems = (section) => {
   gap: 12px;
 }
 
+.product-section__more-btn-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+  width: 100%;
+}
+
+.product-section__more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: white;
+  border: 1.5px solid #d4a79b;
+  border-radius: 999px;
+  padding: 8px 20px;
+  color: #7b324d;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(123, 50, 77, 0.06);
+  transition: all 0.25s ease;
+}
+
+.product-section__more-btn:hover {
+  background: #fdf5f7;
+  border-color: #7b324d;
+  transform: translateY(-1px);
+}
+
 @media (max-width: 767px) {
-  .product-section__grid {
+  .product-section__grid--slider {
     display: flex !important;
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
@@ -349,13 +652,25 @@ const getAllItems = (section) => {
     padding: 4px 12px 16px !important;
     scrollbar-width: none !important;
   }
-  .product-section__grid::-webkit-scrollbar {
+  .product-section__grid--slider::-webkit-scrollbar {
     display: none !important;
   }
-  .product-section__grid > div {
-    flex: 0 0 115px !important;
-    min-width: 115px !important;
+  .product-section__grid--slider > div {
+    flex: 0 0 145px !important;
+    min-width: 145px !important;
     scroll-snap-align: start !important;
+  }
+
+  .product-section__grid--vertical {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+    padding: 4px 0 16px !important;
+  }
+  .product-section__grid--vertical > div {
+    flex: none !important;
+    min-width: 0 !important;
+    width: 100% !important;
   }
 }
 

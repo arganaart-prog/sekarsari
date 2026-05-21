@@ -7,17 +7,15 @@ const props = defineProps({
 })
 
 const { productPath } = useSeoUtils()
+const { getWhatsAppOrderLink } = useSiteConfig()
 
 const getWhatsAppLink = (product) => {
-  const name = product?.name || 'Produk Sekarsari'
-  const price = product?.promo_price || product?.price || 0
-  const message = `Halo Kak, saya ingin pesan produk:\n*${name}*\nRp ${Number(price).toLocaleString('id-ID')}`
-  return `https://wa.me/6281234567890?text=${encodeURIComponent(message)}`
+  return getWhatsAppOrderLink(product)
 }
 </script>
 
 <template>
-  <div class="product-card">
+  <div :class="['product-card', { 'product-card--arch': product?.card_style === 'arch' }]">
     <NuxtLink
       :to="productPath(product)"
       class="product-card__image-wrapper"
@@ -116,6 +114,9 @@ const getWhatsAppLink = (product) => {
 }
 
 .product-card__image {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -144,6 +145,7 @@ const getWhatsAppLink = (product) => {
   font-size: 15px;
   font-weight: 600;
   line-height: 1.35;
+  height: 2.7em; /* Force exactly 2 lines height */
   color: #374151;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -230,20 +232,21 @@ const getWhatsAppLink = (product) => {
   display: none;
 }
 
-/* ── Responsive Mobile ── */
-@media (max-width: 640px) {
+/* ── Responsive Tablet & Mobile ── */
+@media (max-width: 1023px) {
   .product-card {
     border-radius: 14px;
     border-width: 1.5px;
   }
 
   .product-card__body {
-    padding: 6px 8px 8px;
+    padding: 8px 10px 10px;
   }
 
   .product-card__name {
     font-size: 13px;
     line-height: 1.25;
+    height: 2.5em; /* Force exactly 2 lines height on tablet/mobile */
   }
 
   .product-card__code {
@@ -259,24 +262,33 @@ const getWhatsAppLink = (product) => {
   }
 
   .product-card__cta {
-    padding: 7px 4px !important;
-    font-size: 11px !important;
-    border-radius: 8px !important;
-    margin-top: 6px !important;
-    gap: 0 !important;
-    justify-content: center !important;
+    padding: 9px 8px;
+    font-size: 12px;
+    border-radius: 8px;
+    margin-top: 8px;
+    gap: 4px;
+    justify-content: center;
   }
 
   .product-card__cta-icon {
-    display: none !important;
+    width: 14px;
+    height: 14px;
+    display: inline-block;
   }
 
   .product-card__cta-text-full {
-    display: none !important;
+    display: none;
   }
 
   .product-card__cta-text-short {
-    display: inline !important;
+    display: inline;
+  }
+}
+
+/* ── Extra Mobile (max-width: 480px) ── */
+@media (max-width: 480px) {
+  .product-card__cta-icon {
+    display: none; /* Hide icon on very small screens to fit text */
   }
 }
 
@@ -302,6 +314,30 @@ const getWhatsAppLink = (product) => {
     padding: 13px 12px;
     font-size: 14px;
     border-radius: 12px;
+  }
+}
+
+/* ── Arch Variant Styles ── */
+.product-card--arch {
+  border-radius: 999px 999px 20px 20px !important;
+}
+
+.product-card--arch .product-card__image-wrapper {
+  border-radius: 999px 999px 12px 12px !important;
+  margin: 10px 10px 0 !important;
+  width: calc(100% - 20px) !important;
+  border: 1px solid rgba(231, 220, 197, 0.4);
+}
+
+@media (max-width: 1023px) {
+  .product-card--arch {
+    border-radius: 999px 999px 14px 14px !important;
+  }
+
+  .product-card--arch .product-card__image-wrapper {
+    border-radius: 999px 999px 8px 8px !important;
+    margin: 6px 6px 0 !important;
+    width: calc(100% - 12px) !important;
   }
 }
 </style>

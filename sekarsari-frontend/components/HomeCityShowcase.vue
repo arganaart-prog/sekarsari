@@ -6,6 +6,8 @@ const props = defineProps({
   },
 })
 
+const { waMainLink } = useSiteConfig()
+
 const citySearch = ref('')
 
 const featuredCities = computed(() => props.cities.slice(0, 6))
@@ -107,7 +109,7 @@ const filteredFeaturedCities = computed(() => {
           <h3>Tidak menemukan kota tujuan Anda?</h3>
           <p>Hubungi tim kami untuk layanan pengiriman khusus ke kota lainnya.</p>
         </div>
-        <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer" class="city-showcase__cta-button">
+        <a :href="waMainLink" target="_blank" rel="noopener noreferrer" class="city-showcase__cta-button">
           <i class="ri-whatsapp-line"></i>
           Chat WhatsApp
         </a>

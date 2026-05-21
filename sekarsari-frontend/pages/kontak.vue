@@ -67,7 +67,7 @@
                     </div>
                     <div>
                       <h4 class="font-bold text-white text-base mb-0.5">Jam Operasional</h4>
-                      <p class="text-white/80 text-xs leading-relaxed font-light">Senin - Minggu<br/>01:30 - 00:59 WIB</p>
+                      <p class="text-white/80 text-xs leading-relaxed font-light">Senin - Minggu<br/>03:00 - 24:00 WIB</p>
                     </div>
                   </div>
                   
@@ -79,8 +79,8 @@
                     <div>
                       <h4 class="font-bold text-white text-base mb-0.5">Layanan Pelanggan</h4>
                       <p class="text-white/80 text-xs leading-relaxed font-light">
-                        <a href="https://wa.me/6281111111111" target="_blank" class="hover:text-white transition-colors block">+62 811 1111 1111 (Admin 1)</a>
-                        <a href="https://wa.me/6282222222222" target="_blank" class="hover:text-white transition-colors block">+62 822 2222 2222 (Admin 2)</a>
+                        <a :href="waAdmin1Link" target="_blank" class="hover:text-white transition-colors block">{{ waAdmin1Display }} ({{ waAdmin1Label }})</a>
+                        <a :href="waAdmin2Link" target="_blank" class="hover:text-white transition-colors block">{{ waAdmin2Display }} ({{ waAdmin2Label }})</a>
                       </p>
                     </div>
                   </div>
@@ -155,7 +155,7 @@
           <div class="hidden lg:block absolute inset-0 bg-[#B45A72] rounded-[3rem] rotate-[-4deg] scale-95 opacity-20 group-hover:rotate-[-6deg] transition-transform duration-700"></div>
           
           <div class="relative w-full h-full rounded-[2.5rem] overflow-hidden shadow-2xl border-4 lg:border-8 border-white bg-white">
-            <img src="/images/why-choose-florist.png" alt="Toko Sekarsari Florist" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" />
+            <img src="/images/why-choose-florist-1.webp" alt="Toko Sekarsari Florist" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
             
             <div class="absolute bottom-6 left-6 right-6 lg:bottom-10 lg:left-8 lg:right-8 text-white">
@@ -221,25 +221,15 @@
         <p class="text-gray-500 text-sm md:text-base mb-10 font-light max-w-2xl mx-auto">Ikuti sosial media kami untuk update katalog terbaru, promo eksklusif, dan inspirasi rangkaian bunga setiap harinya.</p>
         
         <div class="flex flex-wrap justify-center items-center gap-4 sm:gap-6 lg:gap-8">
-          <a href="#" class="group relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center bg-gray-50 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:bg-[#B45A72] hover:-translate-y-2 transition-all duration-300">
-            <i class="ri-tiktok-fill text-3xl text-gray-600 group-hover:text-white transition-colors"></i>
-            <span class="absolute -bottom-8 opacity-0 group-hover:opacity-100 text-[#B45A72] text-xs font-bold transition-opacity">TikTok</span>
-          </a>
-          <a href="#" class="group relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center bg-gray-50 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:bg-[#B45A72] hover:-translate-y-2 transition-all duration-300">
-            <i class="ri-instagram-line text-3xl text-gray-600 group-hover:text-white transition-colors"></i>
-            <span class="absolute -bottom-8 opacity-0 group-hover:opacity-100 text-[#B45A72] text-xs font-bold transition-opacity">Instagram</span>
-          </a>
-          <a href="#" class="group relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center bg-gray-50 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:bg-[#B45A72] hover:-translate-y-2 transition-all duration-300">
-            <i class="ri-twitter-x-line text-3xl text-gray-600 group-hover:text-white transition-colors"></i>
-            <span class="absolute -bottom-8 opacity-0 group-hover:opacity-100 text-[#B45A72] text-xs font-bold transition-opacity">Twitter (X)</span>
-          </a>
-          <a href="#" class="group relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center bg-gray-50 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:bg-[#B45A72] hover:-translate-y-2 transition-all duration-300">
-            <i class="ri-facebook-circle-fill text-3xl text-gray-600 group-hover:text-white transition-colors"></i>
-            <span class="absolute -bottom-8 opacity-0 group-hover:opacity-100 text-[#B45A72] text-xs font-bold transition-opacity">Facebook</span>
-          </a>
-          <a href="#" class="group relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center bg-gray-50 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:bg-[#B45A72] hover:-translate-y-2 transition-all duration-300">
-            <i class="ri-threads-line text-3xl text-gray-600 group-hover:text-white transition-colors"></i>
-            <span class="absolute -bottom-8 opacity-0 group-hover:opacity-100 text-[#B45A72] text-xs font-bold transition-opacity">Threads</span>
+          <a
+            v-for="link in socialLinks"
+            :key="link.name"
+            :href="link.url"
+            target="_blank"
+            class="group relative w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center bg-gray-50 rounded-2xl border border-gray-100 shadow-sm hover:shadow-xl hover:bg-[#B45A72] hover:-translate-y-2 transition-all duration-300"
+          >
+            <i :class="[link.icon, 'text-3xl text-gray-600 group-hover:text-white transition-colors']"></i>
+            <span class="absolute -bottom-8 opacity-0 group-hover:opacity-100 text-[#B45A72] text-xs font-bold transition-opacity">{{ link.name }}</span>
           </a>
         </div>
       </div>
@@ -251,6 +241,16 @@
 import Header from '~/components/Header.vue'
 
 const config = useRuntimeConfig()
+const {
+  waAdmin1,
+  waAdmin1Link,
+  waAdmin2Link,
+  waAdmin1Display,
+  waAdmin2Display,
+  waAdmin1Label,
+  waAdmin2Label,
+  socialLinks
+} = useSiteConfig()
 
 useSeo({
   title: 'Kontak Toko Bunga | Sekarsari Florist Malang',
@@ -261,7 +261,7 @@ useSeo({
     '@type': 'Florist',
     name: config.public.siteName,
     url: config.public.siteUrl,
-    telephone: '+6281111111111',
+    telephone: `+${waAdmin1.value}`,
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'RT.10/RW.03, Petungsewu, Wagir',
@@ -273,8 +273,8 @@ useSeo({
     openingHoursSpecification: [{
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-      opens: '01:30',
-      closes: '00:59'
+      opens: '03:00',
+      closes: '23:59'
     }]
   }
 })

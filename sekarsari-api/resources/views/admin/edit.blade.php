@@ -2,71 +2,133 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Produk - Sekarsari Florist</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <style>
         :root {
-            --primary: #7c3aed;
-            --primary-dark: #6d28d9;
-            --primary-light: #8b5cf6;
-            --secondary: #f0f4ff;
-            --accent: #10b981;
-            --warning: #f59e0b;
-            --warning-dark: #d97706;
-            --danger: #ef4444;
-            --text: #1f2937;
-            --text-light: #6b7280;
-            --border: #e5e7eb;
+            --primary: #AA617C;
+            --primary-dark: #812940;
+            --primary-soft: #fff1f4;
+            --bg: #faf7f8;
+            --card: #ffffff;
+            --text: #2c1e21;
+            --muted: #8c7a7e;
+            --border: #f0e6e8;
+            --danger: #c62828;
+            --success: #2e7d32;
+            --warning: #f9a825;
+            --accent: #d4af37;
+            --shadow: 0 18px 45px rgba(139, 58, 90, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
             min-height: 100vh;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(170, 97, 124, 0.08), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(212, 175, 55, 0.05), transparent 28%),
+                var(--bg);
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 1180px;
+            padding: clamp(1rem, 3vw, 2rem);
         }
 
-        /* Header Styling */
-        .header-section {
-            background: linear-gradient(135deg, var(--warning) 0%, var(--warning-dark) 100%);
-            color: white;
-            border-radius: 20px;
-            padding: 2.5rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
-            position: relative;
-            overflow: hidden;
-            animation: slideDown 0.6s ease;
+        /* Top Header Styling */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1.2rem;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.86);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(14px);
         }
 
-        .header-section::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .header-icon {
+            width: 52px;
+            height: 52px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            border-radius: 18px;
+            color: var(--primary);
+            background: var(--primary-soft);
+            font-size: 1.35rem;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: clamp(1.35rem, 3vw, 2rem);
+            font-weight: 850;
+            letter-spacing: -0.035em;
+            color: var(--primary-dark);
+        }
+
+        .page-subtitle {
+            margin: 0.25rem 0 0;
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            min-height: 42px;
+            padding: 0.65rem 0.9rem;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--text);
+            background: #ffffff;
+            text-decoration: none;
+            font-weight: 750;
+            font-size: 0.92rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back:hover {
+            border-color: var(--primary);
+            color: var(--primary-dark);
+            background: var(--primary-soft);
         }
 
         /* Card Styling */
         .form-card {
-            background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
-            border-radius: 20px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.08);
-            border: 1px solid rgba(255,255,255,0.8);
-            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            background: var(--card);
+            box-shadow: var(--shadow);
+            padding: clamp(1.5rem, 4vw, 3rem);
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            overflow: hidden;
             position: relative;
+            overflow: hidden;
         }
 
         .form-card::before {
@@ -76,116 +138,69 @@
             left: 0;
             width: 4px;
             height: 100%;
-            background: linear-gradient(135deg, var(--warning) 0%, var(--accent) 100%);
+            background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
             transition: width 0.3s ease;
         }
 
         .form-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
-        }
-
-        .form-card:hover::before {
-            width: 6px;
-        }
-
-        /* Button Styling */
-        .btn-warning-custom {
-            background: linear-gradient(135deg, var(--warning) 0%, var(--warning-dark) 100%);
-            border: none;
-            border-radius: 12px;
-            padding: 14px 32px;
-            font-weight: 600;
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
-            position: relative;
-            overflow: hidden;
-            color: white;
-        }
-
-        .btn-warning-custom::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-            transition: left 0.5s;
-        }
-
-        .btn-warning-custom:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
-            color: white;
+            box-shadow: 0 22px 50px rgba(139, 58, 90, 0.08);
         }
 
-        .btn-warning-custom:hover::before {
-            left: 100%;
+        /* Form Controls */
+        .form-label {
+            margin-bottom: 0.45rem;
+            color: var(--text);
+            font-size: 0.88rem;
+            font-weight: 750;
         }
 
-        .btn-delete {
-            background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
-            border: none;
-            border-radius: 12px;
-            padding: 14px 32px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
-            color: white;
-        }
-
-        .btn-delete:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
-            color: white;
-        }
-
-        .btn-light {
-            border-radius: 10px;
-            padding: 10px 20px;
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
-        }
-
-        .btn-light:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(255,255,255,0.2);
-            background: rgba(255,255,255,0.9);
-        }
-
-        /* Form Styling */
-        .form-control, .form-select {
-            border-radius: 12px;
+        .form-control,
+        .form-select {
+            min-height: 46px;
             border: 2px solid var(--border);
-            padding: 14px 16px;
-            transition: all 0.3s ease;
-            background: #ffffff;
-            font-size: 1rem;
+            border-radius: 14px;
+            color: var(--text);
+            font-size: 0.94rem;
+            background-color: #ffffff;
+            box-shadow: none;
+            padding: 10px 16px;
+            transition: all 0.2s ease;
         }
 
-        .form-control:focus, .form-select:focus {
-            border-color: var(--warning);
-            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(170, 97, 124, 0.12);
             transform: translateY(-1px);
+        }
+
+        textarea.form-control {
+            min-height: auto;
+            resize: vertical;
         }
 
         .input-group-text {
-            background: linear-gradient(135deg, var(--secondary) 0%, #e0e7ff 100%);
+            background: var(--primary-soft);
             border: 2px solid var(--border);
             border-right: none;
-            font-weight: 600;
-            color: var(--text);
+            font-weight: 700;
+            color: var(--primary-dark);
+            border-radius: 14px 0 0 14px;
         }
 
-        /* Section Headers */
+        .input-group > .form-control {
+            border-radius: 0 14px 14px 0;
+        }
+
+        /* Section Header */
         .section-header {
-            color: var(--text);
-            font-weight: 700;
+            color: var(--primary-dark);
+            font-weight: 850;
+            font-size: 1.15rem;
             margin-bottom: 1.5rem;
             padding-bottom: 0.75rem;
-            border-bottom: 2px solid var(--secondary);
+            border-bottom: 2px solid var(--primary-soft);
             position: relative;
         }
 
@@ -196,73 +211,107 @@
             left: 0;
             width: 60px;
             height: 2px;
-            background: linear-gradient(135deg, var(--warning) 0%, var(--accent) 100%);
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+        }
+
+        /* City Picker */
+        .city-picker {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            max-height: 220px;
+            overflow-y: auto;
+            padding: 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: #fafafa;
+        }
+
+        .city-option {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            margin: 0;
+            padding: 0.48rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: #ffffff;
+            color: var(--text);
+            font-size: 0.86rem;
+            font-weight: 650;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .city-option:hover {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .city-option input {
+            accent-color: var(--primary);
         }
 
         /* Current Image Styling */
         .current-image-container {
             text-align: center;
             padding: 1.5rem;
-            background: var(--secondary);
-            border-radius: 16px;
+            background: var(--primary-soft);
+            border-radius: 20px;
             border: 2px dashed var(--border);
             transition: all 0.3s ease;
         }
 
         .current-image-container:hover {
-            border-color: var(--warning);
-            transform: translateY(-2px);
+            border-color: var(--primary);
         }
 
         .current-image {
-            width: 180px;
-            height: 180px;
-            border-radius: 16px;
+            width: clamp(140px, 20vw, 180px);
+            height: clamp(140px, 20vw, 180px);
+            border-radius: 20px;
             object-fit: cover;
             border: 4px solid white;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            box-shadow: var(--shadow);
             transition: all 0.3s ease;
+            cursor: pointer;
         }
 
         .current-image:hover {
             transform: scale(1.05);
-            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
         }
 
         /* Image Upload Styling */
         .image-upload-container {
-            border: 2px dashed var(--border);
-            border-radius: 16px;
-            padding: 2.5rem;
-            text-align: center;
-            background: #fafbfc;
-            transition: all 0.3s ease;
-            cursor: pointer;
             position: relative;
+            min-height: 280px;
+            display: grid;
+            place-items: center;
             overflow: hidden;
+            border: 2px dashed #cbd5e1;
+            border-radius: 22px;
+            background: #fafafa;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
         }
 
         .image-upload-container:hover {
-            border-color: var(--warning);
-            background: var(--secondary);
-            transform: translateY(-2px);
+            border-color: var(--primary);
+            background: var(--primary-soft);
         }
 
         .image-upload-container.dragover {
-            border-color: var(--warning);
-            background: var(--secondary);
+            border-color: var(--primary);
+            background: var(--primary-soft);
             transform: scale(1.02);
         }
 
         .image-preview {
             width: 100%;
-            max-width: 300px;
-            height: 200px;
+            height: 260px;
             object-fit: contain;
-            border-radius: 12px;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
             display: none;
+            border-radius: 16px;
             transform-origin: center;
             cursor: grab;
             user-select: none;
@@ -300,7 +349,7 @@
             inset: 0;
             z-index: 5;
             pointer-events: none;
-            border: 3px solid #fbbf24;
+            border: 3px solid var(--accent);
             box-shadow: inset 0 0 0 999px rgba(15, 23, 42, 0.18);
         }
 
@@ -340,77 +389,148 @@
             z-index: 6;
             padding: 6px 10px;
             border-radius: 999px;
-            background: #fbbf24;
+            background: var(--accent);
             color: #111827;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 800;
             pointer-events: none;
         }
 
         .crop-controls {
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 14px;
-            background: #f8fafc;
+            border-radius: 18px;
+            padding: 16px;
+            background: #ffffff;
+            box-shadow: var(--shadow);
         }
 
         .crop-help {
-            font-size: 12px;
-            color: var(--text-light);
+            font-size: 0.78rem;
+            color: var(--muted);
+            line-height: 1.4;
         }
 
         .upload-placeholder {
-            transition: all 0.3s ease;
+            padding: 2rem 1rem;
+            text-align: center;
         }
 
         .upload-icon {
-            font-size: 3rem;
-            background: linear-gradient(135deg, var(--warning) 0%, var(--accent) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 1rem;
+            width: 62px;
+            height: 62px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 0.8rem;
+            border-radius: 22px;
+            color: var(--primary);
+            background: var(--primary-soft);
+            font-size: 1.7rem;
         }
 
-        /* Alert Styling */
-        .alert {
+        /* Buttons styling */
+        .btn-warning-custom {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            min-height: 48px;
+            padding: 0.75rem 2rem;
+            border: 0;
+            border-radius: 14px;
+            color: #ffffff;
+            background: var(--primary);
+            font-weight: 800;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(170, 97, 124, 0.25);
+        }
+
+        .btn-warning-custom:hover {
+            background: var(--primary-dark);
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(170, 97, 124, 0.35);
+        }
+
+        .btn-delete {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            min-height: 48px;
+            padding: 0.75rem 1.8rem;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: var(--danger);
+            background: #ffffff;
+            font-weight: 750;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-delete:hover {
+            border-color: var(--danger);
+            color: #ffffff;
+            background: var(--danger);
+            transform: translateY(-1px);
+        }
+
+        /* Badges */
+        .product-info-badge {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+            border: 1px solid var(--border);
+            padding: 0.45rem 0.85rem;
             border-radius: 12px;
-            border: none;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            font-weight: 750;
+            font-size: 0.86rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
         }
 
-        .alert-danger {
-            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
-            color: #dc2626;
-            border-left: 4px solid #ef4444;
+        /* Char Counter */
+        .char-counter {
+            font-size: 0.78rem;
+            text-align: right;
+            margin-top: 0.3rem;
+            color: var(--muted);
         }
 
-        /* Animations */
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .char-counter.warning {
+            color: var(--warning);
+            font-weight: bold;
         }
 
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        .char-counter.danger {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        /* Subcategory Transition */
+        .subcategory-transition {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            margin-right: 6px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
         }
 
         @keyframes zoomIn {
             from {
                 opacity: 0;
-                transform: scale(0.8);
+                transform: scale(0.9);
             }
             to {
                 opacity: 1;
@@ -418,147 +538,109 @@
             }
         }
 
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-
         .fade-in {
-            animation: fadeIn 0.6s ease;
+            animation: zoomIn 0.4s ease;
         }
 
-        .slide-in {
-            animation: slideDown 0.6s ease;
+        /* Form check switches */
+        .form-check-input:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
         }
 
-        /* Subcategory Animation */
-        .subcategory-transition {
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        .form-check-input {
+            width: 2.8em;
+            height: 1.5em;
+            margin-top: 0.15em;
+            cursor: pointer;
         }
 
-        /* Loading Animation */
-        .loading-spinner {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255,255,255,.3);
-            border-radius: 50%;
-            border-top-color: #fff;
-            animation: spin 1s ease-in-out infinite;
-            margin-right: 8px;
+        /* Modals and sweetalert styling */
+        .modal-content {
+            border: 0;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.15);
         }
 
-        @keyframes spin {
-            to { transform: rotate(360deg); }
+        .modal-header {
+            border-bottom: 1px solid var(--border);
+            padding: 1.25rem 1.5rem;
+            background: var(--primary-soft);
         }
 
-        /* Character Counter */
-        .char-counter {
-            font-size: 0.875rem;
-            text-align: right;
-            margin-top: 0.25rem;
+        .modal-title {
+            color: var(--primary-dark);
+            font-weight: 850;
+            font-size: 1.15rem;
         }
 
-        .char-counter.warning {
-            color: #f59e0b;
+        .modal-footer {
+            border-top: 1px solid var(--border);
+            padding: 1rem 1.5rem;
         }
 
-        .char-counter.danger {
-            color: #ef4444;
-        }
-
-        /* Responsive */
+        /* Responsive spacing */
         @media (max-width: 768px) {
             .container {
-                padding: 1rem;
+                padding: 1rem 0.5rem;
             }
-            
-            .header-section {
-                padding: 1.5rem;
-                margin-bottom: 1.5rem;
-            }
-            
             .form-card {
-                margin-bottom: 1rem;
+                padding: 1.2rem;
             }
-            
             .btn-warning-custom, .btn-delete {
                 width: 100%;
-                margin-top: 1rem;
+                min-height: 46px;
             }
-        }
-
-        /* Product Info Badge */
-        .product-info-badge {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-            color: white;
-            padding: 0.5rem 1rem;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .city-picker {
-            border: 2px solid var(--border);
-            border-radius: 16px;
-            padding: 1rem;
-            background: #fafbfc;
-        }
-
-        .city-option {
-            border: 1px solid #d7dbe6;
-            border-radius: 999px;
-            padding: 8px 14px;
-            background: white;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin: 0 8px 8px 0;
+            .top-header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 1rem;
+                gap: 0.8rem;
+            }
+            .btn-back {
+                width: 100%;
+            }
         }
     </style>
 </head>
 
-<body class="bg-light">
+<body>
 
-<div class="container py-5">
+<div class="container">
     <!-- HEADER -->
-    <div class="header-section">
-        <div class="row align-items-center position-relative">
-            <div class="col-md-8">
-                <h1 class="fw-bold mb-3 display-5">
-                    <i class="fas fa-edit me-3"></i>Edit Produk
-                </h1>
-                <p class="opacity-90 mb-2 fs-5">Edit informasi produk: <strong>{{ $product->name }}</strong></p>
-                <div class="d-flex gap-3 flex-wrap">
-                    <span class="product-info-badge">
-                        <i class="fas fa-hashtag"></i>ID: {{ $product->id }}
-                    </span>
-                    <span class="product-info-badge">
-                        <i class="fas fa-barcode"></i>{{ $product->product_code }}
-                    </span>
-                    <span class="product-info-badge">
-                        <i class="fas fa-calendar"></i>{{ $product->created_at->format('d M Y') }}
-                    </span>
-                </div>
+    <div class="top-header">
+        <div class="header-left">
+            <div class="header-icon">
+                <i class="fas fa-edit"></i>
             </div>
-
-            <div class="col-md-4 text-md-end">
-                <a href="{{ route('admin.dashboard') }}" class="btn btn-light">
-                    <i class="fas fa-arrow-left me-2"></i>Kembali ke Dashboard
-                </a>
+            <div>
+                <h1 class="page-title">Edit Produk</h1>
+                <p class="page-subtitle">Perbarui informasi produk: <strong>{{ $product->name }}</strong></p>
             </div>
         </div>
+        <a href="{{ route('admin.dashboard') }}" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Kembali ke Dashboard
+        </a>
     </div>
 
     <!-- FORM -->
     <div class="row justify-content-center">
         <div class="col-lg-10">
+            <div class="d-flex gap-2 flex-wrap mb-3 px-2">
+                <span class="product-info-badge">
+                    <i class="fas fa-hashtag"></i>ID: {{ $product->id }}
+                </span>
+                <span class="product-info-badge">
+                    <i class="fas fa-barcode"></i>{{ $product->product_code }}
+                </span>
+                <span class="product-info-badge">
+                    <i class="fas fa-calendar-alt"></i>Dibuat: {{ $product->created_at->format('d M Y') }}
+                </span>
+            </div>
+
             <div class="card form-card fade-in">
-                <div class="card-body p-5">
+                <div class="card-body p-4">
 
 
 
@@ -582,7 +664,7 @@
                                     @foreach ($categories as $c)
                                         <option value="{{ $c->id }}"
                                             {{ $product->category_id == $c->id ? 'selected' : '' }}
-                                            data-subs='@json($c->subcategories->map(fn($s) => ["id" => $s->id, "name" => $s->name]))'>
+                                            data-subs="{{ json_encode($c->subcategories->map(fn($s) => ['id' => $s->id, 'name' => $s->name])) }}">
                                             {{ $c->name }}
                                         </option>
                                     @endforeach
@@ -611,12 +693,37 @@
                                 </div>
                             </div>
 
-                            <!-- UKURAN -->
+                            <!-- TAMPILAN KARTU PRODUK -->
                             <div class="col-md-6">
+                                <label class="form-label fw-semibold fs-6">Tampilan Kartu Produk</label>
+                                <select name="card_style" id="productCardStyle" class="form-select">
+                                    <option value="standard" {{ $product->card_style === 'standard' ? 'selected' : '' }}>Standard (Persegi membulat halus - seperti sekarang)</option>
+                                    <option value="arch" {{ $product->card_style === 'arch' ? 'selected' : '' }}>Arch/Cermin (Melengkung di atasnya - premium)</option>
+                                </select>
+                            </div>
+
+                            <!-- UKURAN -->
+                            <div class="col-md-4">
                                 <label class="form-label fw-semibold fs-6">Ukuran (Optional)</label>
                                 <input type="text" class="form-control" name="size" value="{{ $product->size }}" 
-                                       placeholder="Contoh: 1.5 x 2m"
+                                       placeholder="Contoh: Diameter 50cm / 1.5 x 2m"
                                        id="productSize">
+                            </div>
+
+                            <!-- JENIS BUNGA -->
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold fs-6">Jenis Bunga (Optional)</label>
+                                <input type="text" class="form-control" name="flower_type" value="{{ $product->flower_type }}" 
+                                       placeholder="Contoh: Mawar Merah, Aster, Baby's Breath"
+                                       id="productFlowerType">
+                            </div>
+
+                            <!-- KEMASAN & AKSESORIS -->
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold fs-6">Kemasan & Aksesoris (Optional)</label>
+                                <input type="text" class="form-control" name="additional_specs" value="{{ $product->additional_specs }}" 
+                                       placeholder="Contoh: Premium Wrap Pink, Pita Satin Magenta"
+                                       id="productAdditionalSpecs">
                             </div>
 
                             <div class="col-12">
@@ -650,27 +757,26 @@
                                 <label class="form-label fw-semibold fs-6">Harga *</label>
                                 <div class="input-group">
                                     <span class="input-group-text">Rp</span>
-                                    <input type="number" class="form-control" name="price" value="{{ $product->price }}" min="0" required 
+                                    <input type="text" class="form-control price-format" name="price" value="{{ number_format($product->price, 0, ',', '.') }}" required 
                                            placeholder="0"
                                            id="productPrice">
                                 </div>
                                 <div class="form-text text-muted">Masukkan harga dalam Rupiah</div>
                             </div>
 
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Harga Coret (Original Price)</label>
+                                <input type="text" name="original_price" id="originalPriceInput" class="form-control price-format"
+                                       value="{{ $product->original_price ? number_format($product->original_price, 0, ',', '.') : '' }}" placeholder="0">
+                                <small class="text-muted">Harga lama sebelum diskon</small>
+                            </div>
 
                             <div class="col-md-6">
-    <label class="form-label fw-semibold">Harga Coret (Original Price)</label>
-    <input type="number" step="0.01" name="original_price" class="form-control"
-           value="{{ $product->original_price }}">
-    <small class="text-muted">Harga lama sebelum diskon</small>
-</div>
-
-<div class="col-md-6">
-    <label class="form-label fw-semibold">Harga Promo (Promo Price)</label>
-    <input type="number" step="0.01" name="promo_price" class="form-control"
-           value="{{ $product->promo_price }}">
-    <small class="text-muted">Harga diskon</small>
-</div>
+                                <label class="form-label fw-semibold">Harga Promo (Promo Price)</label>
+                                <input type="text" name="promo_price" id="promoPriceInput" class="form-control price-format"
+                                       value="{{ $product->promo_price ? number_format($product->promo_price, 0, ',', '.') : '' }}" placeholder="0">
+                                <small class="text-muted">Harga diskon</small>
+                            </div>
 
 
                             <!-- GAMBAR PRODUK -->
@@ -685,7 +791,7 @@
                                         <h6 class="fw-semibold text-dark mb-3">
                                             <i class="fas fa-image me-2 text-success"></i>Gambar Saat Ini
                                         </h6>
-                                        <img src="{{ asset('storage/'.$product->image) }}" class="current-image" alt="{{ $product->name }}">
+                                        <img src="{{ asset('storage/'.$product->image) }}" class="current-image" crossorigin="anonymous" alt="{{ $product->name }}">
                                         <p class="text-muted mt-2 mb-0">Klik gambar untuk memperbesar</p>
                                     </div>
                                 @else
@@ -698,19 +804,20 @@
                                 <!-- New Image Upload -->
                                 <div class="d-flex justify-content-between align-items-end mb-2">
                                     <label class="form-label fw-semibold fs-6 mb-0">Upload Gambar Baru (Opsional)</label>
-                                    <button type="button" id="btnScanAI" class="btn btn-sm btn-dark" style="display: none;">
+                                    <button type="button" id="btnScanAI" class="btn btn-sm btn-dark" style="{{ $product->image ? 'display: block;' : 'display: none;' }}">
                                         <i class="fas fa-magic"></i> Generate Nama & Deskripsi
                                     </button>
                                 </div>
                                 <div class="image-upload-container" id="uploadArea">
                                     <input type="file" class="d-none" name="image" accept="image/*" id="imageInput">
                                     <div class="upload-placeholder" id="uploadPlaceholder">
-                                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
-                                        <h5 class="fw-semibold text-dark mb-2">Upload Gambar Baru</h5>
-                                        <p class="text-muted mb-3">Drag & drop atau klik untuk memilih file</p>
-                                        <small class="text-muted">Format: JPG, PNG, JPEG | Maksimal: 2MB</small>
+                                        <div class="upload-icon">
+                                            <i class="fas fa-cloud-upload-alt"></i>
+                                        </div>
+                                        <h5 class="upload-title">Pilih atau Drag Gambar Baru</h5>
+                                        <p class="upload-desc">Format JPG, PNG, JPEG, atau WEBP (Maksimal 20MB)</p>
                                     </div>
-                                    <img id="imagePreview" class="image-preview" alt="Preview gambar baru">
+                                    <img id="imagePreview" class="image-preview" crossorigin="anonymous" alt="Preview gambar baru">
                                     <div class="product-card-frame"></div>
                                     <div class="product-card-frame-label">Frame ProductCard 1:1</div>
                                 </div>
@@ -721,9 +828,14 @@
                                             <input type="range" id="imageZoom" class="form-range" min="1" max="2.5" step="0.05" value="1">
                                             <div class="crop-help">Area kotak kuning adalah bagian yang akan terlihat di ProductCard. Geser gambar untuk mengatur posisi.</div>
                                         </div>
-                                        <button type="button" id="resetCropBtn" class="btn btn-outline-secondary btn-sm">
-                                            <i class="fas fa-compress-arrows-alt me-1"></i>Reset
-                                        </button>
+                                        <div class="d-flex gap-2">
+                                            <button type="button" id="changeImageBtn" class="btn btn-outline-primary btn-sm">
+                                                <i class="fas fa-image me-1"></i>Ganti
+                                            </button>
+                                            <button type="button" id="resetCropBtn" class="btn btn-outline-secondary btn-sm">
+                                                <i class="fas fa-compress-arrows-alt me-1"></i>Reset
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -881,6 +993,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const cropControls = document.getElementById("cropControls");
     const imageZoom = document.getElementById("imageZoom");
     const resetCropBtn = document.getElementById("resetCropBtn");
+    const changeImageBtn = document.getElementById("changeImageBtn");
     const editProductForm = document.getElementById("editProductForm");
     const submitBtn = document.getElementById("submitBtn");
     const productName = document.getElementById("productName");
@@ -896,7 +1009,9 @@ document.addEventListener('DOMContentLoaded', function() {
     function updateSubcategoryDropdown(animate = true) {
         const option = categorySelect.options[categorySelect.selectedIndex];
         let subs = [];
-        try { Object.assign(subs, JSON.parse(option.dataset.subs || '[]')); } catch(e) {}
+        if (option && option.dataset.subs) {
+            try { subs = JSON.parse(option.dataset.subs); } catch(e) { console.error("Error parsing subcategories:", e); }
+        }
 
         subSelect.innerHTML = '<option value="">-- Pilih Subkategori --</option>';
 
@@ -944,26 +1059,40 @@ document.addEventListener('DOMContentLoaded', function() {
     updateSubcategoryDropdown(false);
 
     // Character counters
-    productName.addEventListener('input', function() {
-        const count = this.value.length;
-        nameCounter.textContent = count;
-        nameCounter.className = `char-counter ${count > 80 ? (count > 95 ? 'danger' : 'warning') : ''}`;
-    });
+    if (productName) {
+        productName.addEventListener('input', function() {
+            const count = this.value.length;
+            nameCounter.textContent = count;
+            nameCounter.className = `char-counter ${count > 80 ? (count > 95 ? 'danger' : 'warning') : ''}`;
+        });
+    }
 
-    productDescription.addEventListener('input', function() {
-        const count = this.value.length;
-        descCounter.textContent = count;
-        descCounter.className = `char-counter ${count > 950 ? (count > 1150 ? 'danger' : 'warning') : ''}`;
-    });
+    if (productDescription) {
+        productDescription.addEventListener('input', function() {
+            const count = this.value.length;
+            descCounter.textContent = count;
+            descCounter.className = `char-counter ${count > 950 ? (count > 1150 ? 'danger' : 'warning') : ''}`;
+        });
+    }
 
     function ensureProductContextSelected() {
         if (!categorySelect.value) {
-            Swal.fire('Pilih kategori dulu', 'Kategori membantu AI mengenali apakah produk ini bunga papan, standing flower, buket, atau jenis lain.', 'warning');
+            Swal.fire({
+                icon: 'warning',
+                title: 'Pilih kategori dulu',
+                text: 'Kategori membantu AI mengenali apakah produk ini bunga papan, standing flower, buket, atau jenis lain.',
+                confirmButtonColor: '#AA617C'
+            });
             return false;
         }
 
         if (selectedCityNames().length === 0) {
-            Swal.fire('Pilih kota tujuan dulu', 'Kota target wajib dipilih sebelum upload gambar agar AI tidak salah menyebut kota, misalnya Malang padahal produknya untuk Surabaya.', 'warning');
+            Swal.fire({
+                icon: 'warning',
+                title: 'Pilih kota tujuan dulu',
+                text: 'Kota target wajib dipilih sebelum upload gambar agar AI tidak salah menyebut kota.',
+                confirmButtonColor: '#AA617C'
+            });
             return false;
         }
 
@@ -984,8 +1113,22 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Drag and drop functionality
     uploadArea.addEventListener('click', () => {
-        if (ensureProductContextSelected()) imageInput.click();
+        // Prevent click if we were dragging or pinching
+        if (cropState.wasDraggingOrPinching) {
+            cropState.wasDraggingOrPinching = false;
+            return;
+        }
+        // Only open file selector if we do NOT have an image yet
+        if (!uploadArea.classList.contains('has-image')) {
+            if (ensureProductContextSelected()) imageInput.click();
+        }
     });
+
+    if (changeImageBtn) {
+        changeImageBtn.addEventListener('click', () => {
+            if (ensureProductContextSelected()) imageInput.click();
+        });
+    }
 
     uploadArea.addEventListener('dragover', (e) => {
         e.preventDefault();
@@ -1024,42 +1167,120 @@ document.addEventListener('DOMContentLoaded', function() {
             Swal.fire({
                 icon: 'error',
                 title: 'Format tidak didukung',
-                text: 'File harus berupa gambar (JPG, PNG, JPEG)',
-                confirmButtonColor: '#ef4444'
+                text: 'File harus berupa gambar (JPG, PNG, JPEG, WEBP)',
+                confirmButtonColor: '#AA617C'
             });
             return;
         }
 
-        if (file.size > 2 * 1024 * 1024) {
+        if (file.size > 20 * 1024 * 1024) {
             Swal.fire({
                 icon: 'error',
                 title: 'File terlalu besar',
-                text: 'Ukuran file maksimal 2MB',
-                confirmButtonColor: '#ef4444'
+                text: 'Ukuran file maksimal adalah 20MB',
+                confirmButtonColor: '#AA617C'
             });
             return;
         }
 
-        selectedImageFile = file;
+        // Show reading indicator inside placeholder
+        uploadPlaceholder.innerHTML = '<i class="fas fa-spinner fa-spin fa-2x mb-3 text-warning"></i><h5 class="upload-title">Membaca gambar...</h5>';
 
-        // Show preview
+        // Load preview using FileReader as Base64 Data URL (100% compatible with all mobile WebView & non-secure HTTP contexts)
         const reader = new FileReader();
-        reader.onload = (e) => {
-            imagePreview.src = e.target.result;
+        reader.onload = function(e) {
+            const dataUrl = e.target.result;
+            imagePreview.src = dataUrl;
             imagePreview.classList.add('loaded');
+            
+            // Restore placeholder HTML and hide it
+            uploadPlaceholder.innerHTML = `
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h5 class="upload-title">Pilih atau Drag Gambar Baru</h5>
+                <p class="upload-desc">Format JPG, PNG, JPEG, atau WEBP (Maksimal 20MB)</p>
+            `;
             uploadPlaceholder.style.display = 'none';
             uploadArea.classList.add('has-image');
             cropControls.style.display = 'block';
-            document.getElementById('btnScanAI').style.display = 'block';
+            const aiBtn = document.getElementById('btnScanAI');
+            if (aiBtn) aiBtn.style.display = 'block';
             resetCropState();
             
-            // Add success animation
+            // Pulse animation for successful selection
             uploadArea.style.animation = 'pulse 0.6s ease';
-            setTimeout(() => {
-                uploadArea.style.animation = '';
-            }, 600);
+            setTimeout(() => { uploadArea.style.animation = ''; }, 600);
+
+            // Perform compression/downscaling in the background silently
+            const img = new Image();
+            img.onload = function() {
+                try {
+                    const maxDim = 1200;
+                    let width = img.naturalWidth;
+                    let height = img.naturalHeight;
+                    
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const saveBlob = (blob) => {
+                        if (!blob) return;
+                        let downscaledFile;
+                        const filename = (file.name || 'image.jpg').replace(/\.[^.]+$/, '') + '-optimized.jpg';
+                        try {
+                            downscaledFile = new File([blob], filename, { type: 'image/jpeg' });
+                        } catch (e) {
+                            downscaledFile = blob;
+                            downscaledFile.name = filename;
+                        }
+                        // Update selectedImageFile silently in background
+                        selectedImageFile = downscaledFile;
+                    };
+
+                    if (canvas.toBlob) {
+                        canvas.toBlob(saveBlob, 'image/jpeg', 0.85);
+                    } else {
+                        const canvasDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                        saveBlob(dataURLToBlob(canvasDataUrl));
+                    }
+                } catch (err) {
+                    console.error("Async downscaling failed:", err);
+                }
+            };
+            img.src = dataUrl;
+        };
+        reader.onerror = function() {
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal membaca file',
+                text: 'Terjadi kesalahan saat membaca file gambar.',
+                confirmButtonColor: '#AA617C'
+            });
+            uploadPlaceholder.innerHTML = `
+                <div class="upload-icon">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h5 class="upload-title">Pilih atau Drag Gambar Baru</h5>
+                <p class="upload-desc">Format JPG, PNG, JPEG, atau WEBP (Maksimal 20MB)</p>
+            `;
         };
         reader.readAsDataURL(file);
+
+        // Synchronously save the original file immediately as fallback
+        selectedImageFile = file;
     }
 
     imageZoom.addEventListener('input', () => {
@@ -1069,13 +1290,17 @@ document.addEventListener('DOMContentLoaded', function() {
 
     resetCropBtn.addEventListener('click', resetCropState);
 
-    imagePreview.addEventListener('mousedown', (e) => {
+    // Drag and Panning Support for both mouse and touch events
+    uploadArea.addEventListener('mousedown', (e) => {
+        if (!uploadArea.classList.contains('has-image')) return;
+        
         cropState.dragging = true;
         cropState.startX = e.clientX;
         cropState.startY = e.clientY;
         cropState.baseX = cropState.x;
         cropState.baseY = cropState.y;
         imagePreview.style.cursor = 'grabbing';
+        e.preventDefault();
     });
 
     window.addEventListener('mousemove', (e) => {
@@ -1086,46 +1311,214 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     window.addEventListener('mouseup', () => {
-        cropState.dragging = false;
-        imagePreview.style.cursor = 'grab';
+        if (cropState.dragging) {
+            cropState.dragging = false;
+            imagePreview.style.cursor = 'grab';
+        }
     });
+
+    // Advanced Touch Events for Mobile (Pinch-to-zoom, Pan, and Double-Tap)
+    let lastTouchTime = 0;
+    let initialPinchDistance = 0;
+    let initialZoom = 1;
+    let isPinchZooming = false;
+
+    uploadArea.addEventListener('touchstart', (e) => {
+        if (!uploadArea.classList.contains('has-image')) return;
+
+        cropState.wasDraggingOrPinching = true;
+
+        if (e.touches.length === 1) {
+            const now = Date.now();
+            if (now - lastTouchTime < 300) {
+                // Double tap to toggle zoom
+                if (cropState.zoom > 1.1) {
+                    cropState.zoom = 1;
+                } else {
+                    cropState.zoom = 1.8;
+                }
+                imageZoom.value = cropState.zoom.toString();
+                cropState.x = 0;
+                cropState.y = 0;
+                applyCropPreview();
+                e.preventDefault();
+                return;
+            }
+            lastTouchTime = now;
+
+            cropState.dragging = true;
+            isPinchZooming = false;
+            cropState.startX = e.touches[0].clientX;
+            cropState.startY = e.touches[0].clientY;
+            cropState.baseX = cropState.x;
+            cropState.baseY = cropState.y;
+        } else if (e.touches.length === 2) {
+            cropState.dragging = false;
+            isPinchZooming = true;
+            initialPinchDistance = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+            );
+            initialZoom = cropState.zoom;
+        }
+    }, { passive: false });
+
+    uploadArea.addEventListener('touchmove', (e) => {
+        if (!uploadArea.classList.contains('has-image')) return;
+
+        e.preventDefault();
+
+        if (e.touches.length === 1 && cropState.dragging) {
+            cropState.x = cropState.baseX + (e.touches[0].clientX - cropState.startX);
+            cropState.y = cropState.baseY + (e.touches[0].clientY - cropState.startY);
+            applyCropPreview();
+        } else if (e.touches.length === 2 && isPinchZooming) {
+            const currentDistance = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+            );
+            if (initialPinchDistance > 10) {
+                const factor = currentDistance / initialPinchDistance;
+                let newZoom = initialZoom * factor;
+                newZoom = Math.max(1, Math.min(2.5, newZoom));
+                cropState.zoom = Math.round(newZoom * 100) / 100;
+                imageZoom.value = cropState.zoom.toString();
+                applyCropPreview();
+            }
+        }
+    }, { passive: false });
+
+    const endTouchHandler = () => {
+        cropState.dragging = false;
+        isPinchZooming = false;
+        setTimeout(() => {
+            cropState.wasDraggingOrPinching = false;
+        }, 100);
+    };
+
+    uploadArea.addEventListener('touchend', endTouchHandler);
+    uploadArea.addEventListener('touchcancel', endTouchHandler);
+
+    function dataURLToBlob(dataURL) {
+        try {
+            const parts = dataURL.split(';base64,');
+            const contentType = parts[0].split(':')[1];
+            const raw = window.atob(parts[1]);
+            const rawLength = raw.length;
+            const uInt8Array = new Uint8Array(rawLength);
+            for (let i = 0; i < rawLength; ++i) {
+                uInt8Array[i] = raw.charCodeAt(i);
+            }
+            return new Blob([uInt8Array], { type: contentType });
+        } catch (e) {
+            console.error("dataURLToBlob error:", e);
+            return null;
+        }
+    }
 
     function getCroppedImageBlob() {
         return new Promise(resolve => {
-            if (!selectedImageFile || !imagePreview.naturalWidth) {
+            try {
+                if (!selectedImageFile || !imagePreview.naturalWidth) {
+                    resolve(null);
+                    return;
+                }
+
+                // Optimize canvas size for mobile devices to prevent out-of-memory crashes
+                const canvasSize = window.innerWidth < 768 ? 800 : 1200;
+                const canvas = document.createElement('canvas');
+                canvas.width = canvasSize;
+                canvas.height = canvasSize;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+                const box = uploadArea.getBoundingClientRect();
+                const baseScale = Math.min(box.width / imagePreview.naturalWidth, box.height / imagePreview.naturalHeight);
+                const displayW = imagePreview.naturalWidth * baseScale * cropState.zoom;
+                const displayH = imagePreview.naturalHeight * baseScale * cropState.zoom;
+                const ratio = canvasSize / Math.min(box.width, box.height);
+                const dx = ((canvasSize - displayW * ratio) / 2) + (cropState.x * ratio);
+                const dy = ((canvasSize - displayH * ratio) / 2) + (cropState.y * ratio);
+
+                ctx.drawImage(imagePreview, dx, dy, displayW * ratio, displayH * ratio);
+
+                if (!canvas.toBlob) {
+                    const dataURL = canvas.toDataURL('image/jpeg', 0.85);
+                    resolve(dataURLToBlob(dataURL));
+                } else {
+                    canvas.toBlob(blob => {
+                        if (blob) {
+                            resolve(blob);
+                        } else {
+                            try {
+                                const dataURL = canvas.toDataURL('image/jpeg', 0.85);
+                                resolve(dataURLToBlob(dataURL));
+                            } catch(err) {
+                                resolve(null);
+                            }
+                        }
+                    }, 'image/jpeg', 0.85);
+                }
+            } catch (err) {
+                console.error("getCroppedImageBlob error:", err);
                 resolve(null);
-                return;
             }
-
-            const canvasSize = 1200;
-            const canvas = document.createElement('canvas');
-            canvas.width = canvasSize;
-            canvas.height = canvasSize;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, canvasSize, canvasSize);
-
-            const box = uploadArea.getBoundingClientRect();
-            const baseScale = Math.min(box.width / imagePreview.naturalWidth, box.height / imagePreview.naturalHeight);
-            const displayW = imagePreview.naturalWidth * baseScale * cropState.zoom;
-            const displayH = imagePreview.naturalHeight * baseScale * cropState.zoom;
-            const ratio = canvasSize / Math.min(box.width, box.height);
-            const dx = ((canvasSize - displayW * ratio) / 2) + (cropState.x * ratio);
-            const dy = ((canvasSize - displayH * ratio) / 2) + (cropState.y * ratio);
-
-            ctx.drawImage(imagePreview, dx, dy, displayW * ratio, displayH * ratio);
-            canvas.toBlob(blob => resolve(blob), 'image/jpeg', 0.9);
         });
     }
 
     async function applyCropToInput() {
-        const blob = await getCroppedImageBlob();
-        if (!blob || !selectedImageFile) return;
+        try {
+            const blob = await getCroppedImageBlob();
+            if (!blob || !selectedImageFile) {
+                console.warn("Cropping returned empty blob, keeping original file.");
+                return;
+            }
 
-        const croppedFile = new File([blob], selectedImageFile.name.replace(/\.[^.]+$/, '') + '-cropped.jpg', { type: 'image/jpeg' });
-        const dataTransfer = new DataTransfer();
-        dataTransfer.items.add(croppedFile);
-        imageInput.files = dataTransfer.files;
+            // Generate base64 fallback for mobile
+            try {
+                const base64data = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                });
+                let hiddenInput = document.getElementById('cropped_image_base64');
+                if (!hiddenInput) {
+                    hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = 'cropped_image_base64';
+                    hiddenInput.id = 'cropped_image_base64';
+                    productForm.appendChild(hiddenInput);
+                }
+                hiddenInput.value = base64data;
+            } catch(e) {
+                console.error("Failed to generate base64 fallback:", e);
+            }
+
+            let file;
+            const filename = (selectedImageFile.name || 'image.jpg').replace(/\.[^.]+$/, '') + '-cropped.jpg';
+            try {
+                file = new File([blob], filename, { type: 'image/jpeg' });
+            } catch (e) {
+                // Fallback for browsers (e.g. older webviews) that don't support new File() constructor
+                file = blob;
+                file.name = filename;
+                file.lastModifiedDate = new Date();
+            }
+
+            // Fallback for browsers that don't support DataTransfer constructor
+            if (typeof DataTransfer === 'function') {
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                imageInput.files = dataTransfer.files;
+            } else {
+                console.warn("DataTransfer is not supported in this browser, keeping original file.");
+            }
+        } catch (e) {
+            console.error("applyCropToInput error:", e);
+            // Non-blocking fallback: do not throw, retain original input files
+        }
     }
 
     // Handle AI Image Scan
@@ -1161,136 +1554,228 @@ document.addEventListener('DOMContentLoaded', function() {
             category: selectedOptionText(categorySelect),
             occasion: selectedOptionText(subSelect),
             city: cities.length ? cities[0] : 'Malang',
-            product_code: @json($product->product_code),
+            product_code: "{{ $product->product_code }}",
             price: document.getElementById('productPrice')?.value || ''
         };
     }
 
-    btnScanAI.addEventListener('click', async () => {
-        const imgSrc = imagePreview.src;
-        if (!imgSrc || !imgSrc.startsWith('data:image')) {
-            Swal.fire('Oops', 'Pilih gambar terlebih dahulu.', 'warning');
-            return;
-        }
+    function convertImageToBase64(imgElement) {
+        return new Promise((resolve, reject) => {
+            try {
+                if (!imgElement || !imgElement.naturalWidth) {
+                    return reject(new Error("Gambar belum dimuat sempurna."));
+                }
+                const canvas = document.createElement('canvas');
+                const maxDim = 800; // Optimal AI recognition resolution
+                let w = imgElement.naturalWidth, h = imgElement.naturalHeight;
+                if (w > maxDim || h > maxDim) {
+                    if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                    else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                }
+                canvas.width = w; canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(imgElement, 0, 0, w, h);
+                resolve(canvas.toDataURL('image/jpeg', 0.8));
+            } catch(e) { reject(e); }
+        });
+    }
 
-        const originalHtml = btnScanAI.innerHTML;
-        btnScanAI.disabled = true;
-        btnScanAI.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scanning...';
-
-        try {
-            const response = await fetch("{{ route('admin.products.generateFromImage') }}", {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                },
-                body: JSON.stringify({
-                    image: imgSrc,
-                    ...getAiProductContext()
-                })
-            });
-
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || 'Server error');
-
-            aiGeneratedNames = data.names || [];
-            aiGeneratedDesc = data.description || '';
-            aiGeneratedSeo = data || {};
-            selectedAiName = data.name || aiGeneratedNames[0] || '';
-
-            // Populate Modal
-            const listContainer = document.getElementById('aiNamesList');
-            listContainer.innerHTML = '';
+    if (btnScanAI) {
+        btnScanAI.addEventListener('click', async () => {
+            const hasNewImage = uploadArea.classList.contains('has-image') && imagePreview.src;
+            const currentImgElement = document.querySelector('.current-image');
             
-            aiGeneratedNames.forEach((name, i) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.dataset.name = name;
-                btn.className = `btn ${i===0 ? 'btn-primary' : 'btn-outline-primary'} text-start`;
-                renderAiNameButton(btn, i === 0);
-                btn.onclick = () => {
-                    // Update selection
-                    selectedAiName = name;
-                    listContainer.querySelectorAll('.btn').forEach(b => {
-                        b.className = 'btn btn-outline-primary text-start';
-                        renderAiNameButton(b, false);
-                    });
-                    btn.className = 'btn btn-primary text-start';
-                    renderAiNameButton(btn, true);
-                };
-                listContainer.appendChild(btn);
+            let imgToScan = null;
+            if (hasNewImage) {
+                imgToScan = imagePreview;
+            } else if (currentImgElement && currentImgElement.src) {
+                imgToScan = currentImgElement;
+            }
+
+            if (!imgToScan) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Oops',
+                    text: 'Pilih gambar terlebih dahulu.',
+                    confirmButtonColor: '#AA617C'
+                });
+                return;
+            }
+
+            if (!ensureProductContextSelected()) return;
+
+            const originalHtml = btnScanAI.innerHTML;
+            btnScanAI.disabled = true;
+            btnScanAI.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scanning...';
+
+            try {
+                let base64Image = imgToScan.src;
+                // If the preview is not already a Base64 data-URI, convert it on-demand
+                if (!base64Image.startsWith('data:image')) {
+                    base64Image = await convertImageToBase64(imgToScan);
+                }
+
+                const response = await fetch("{{ route('admin.products.generateFromImage') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({
+                        image: base64Image,
+                        ...getAiProductContext()
+                    })
+                });
+
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Server error');
+
+                aiGeneratedNames = data.names || [];
+                aiGeneratedDesc = data.description || '';
+                aiGeneratedSeo = data || {};
+                selectedAiName = data.name || aiGeneratedNames[0] || '';
+
+                // Populate Modal
+                const listContainer = document.getElementById('aiNamesList');
+                listContainer.innerHTML = '';
+                
+                aiGeneratedNames.forEach((name, i) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.name = name;
+                    btn.className = `btn ${i===0 ? 'btn-primary' : 'btn-outline-primary'} text-start`;
+                    renderAiNameButton(btn, i === 0);
+                    btn.onclick = () => {
+                        // Update selection
+                        selectedAiName = name;
+                        listContainer.querySelectorAll('.btn').forEach(b => {
+                            b.className = 'btn btn-outline-primary text-start';
+                            renderAiNameButton(b, false);
+                        });
+                        btn.className = 'btn btn-primary text-start';
+                        renderAiNameButton(btn, true);
+                    };
+                    listContainer.appendChild(btn);
+                });
+
+                document.getElementById('aiDescPreview').value = aiGeneratedDesc;
+
+                // Show Modal
+                const modal = new bootstrap.Modal(document.getElementById('aiOptionsModal'));
+                modal.show();
+
+            } catch (err) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal',
+                    text: err.message,
+                    confirmButtonColor: '#AA617C'
+                });
+            } finally {
+                btnScanAI.disabled = false;
+                btnScanAI.innerHTML = originalHtml;
+            }
+        });
+    }
+
+    const btnApplyAI = document.getElementById('btnApplyAI');
+    if (btnApplyAI) {
+        btnApplyAI.addEventListener('click', () => {
+            if (selectedAiName) {
+                document.getElementById('productName').value = selectedAiName;
+                if (document.getElementById('nameCounter')) {
+                    document.getElementById('nameCounter').textContent = selectedAiName.length;
+                }
+            }
+            if (aiGeneratedDesc) {
+                document.getElementById('productDescription').value = aiGeneratedDesc;
+                if (document.getElementById('descCounter')) {
+                    document.getElementById('descCounter').textContent = aiGeneratedDesc.length;
+                }
+            }
+            if (aiGeneratedSeo.slug) document.getElementById('productSlug').value = aiGeneratedSeo.slug;
+            if (aiGeneratedSeo.short_description) document.getElementById('shortDescription').value = aiGeneratedSeo.short_description;
+            if (aiGeneratedSeo.seo_title) document.getElementById('seoTitle').value = aiGeneratedSeo.seo_title;
+            if (aiGeneratedSeo.seo_description) document.getElementById('seoDescription').value = aiGeneratedSeo.seo_description;
+            if (aiGeneratedSeo.image_alt || aiGeneratedSeo.alt_text) document.getElementById('imageAlt').value = aiGeneratedSeo.image_alt || aiGeneratedSeo.alt_text;
+            
+            const modalEl = document.getElementById('aiOptionsModal');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            modal.hide();
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil!',
+                text: 'Nama dan deskripsi telah diterapkan.',
+                confirmButtonColor: '#AA617C'
             });
+        });
+    }
 
-            document.getElementById('aiDescPreview').value = aiGeneratedDesc;
-
-            // Show Modal
-            const modal = new bootstrap.Modal(document.getElementById('aiOptionsModal'));
-            modal.show();
-
-        } catch (err) {
-            Swal.fire('Gagal', err.message, 'error');
-        } finally {
-            btnScanAI.disabled = false;
-            btnScanAI.innerHTML = originalHtml;
-        }
-    });
-
-    document.getElementById('btnApplyAI').addEventListener('click', () => {
-        if (selectedAiName) {
-            document.getElementById('productName').value = selectedAiName;
-            document.getElementById('nameCounter').textContent = selectedAiName.length;
-        }
-        if (aiGeneratedDesc) {
-            document.getElementById('productDescription').value = aiGeneratedDesc;
-            document.getElementById('descCounter').textContent = aiGeneratedDesc.length;
-        }
-        if (aiGeneratedSeo.slug) document.getElementById('productSlug').value = aiGeneratedSeo.slug;
-        if (aiGeneratedSeo.short_description) document.getElementById('shortDescription').value = aiGeneratedSeo.short_description;
-        if (aiGeneratedSeo.seo_title) document.getElementById('seoTitle').value = aiGeneratedSeo.seo_title;
-        if (aiGeneratedSeo.seo_description) document.getElementById('seoDescription').value = aiGeneratedSeo.seo_description;
-        if (aiGeneratedSeo.image_alt || aiGeneratedSeo.alt_text) document.getElementById('imageAlt').value = aiGeneratedSeo.image_alt || aiGeneratedSeo.alt_text;
-        const modalEl = document.getElementById('aiOptionsModal');
-        const modal = bootstrap.Modal.getInstance(modalEl);
-        modal.hide();
-        Swal.fire('Berhasil!', 'Nama dan deskripsi telah diterapkan.', 'success');
+    // Price formatting inputs setup
+    const priceInputs = document.querySelectorAll('.price-format');
+    priceInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            const value = this.value.replace(/\D/g, '');
+            this.value = value ? parseInt(value).toLocaleString('id-ID') : '';
+        });
     });
 
     // Form submission
     editProductForm.addEventListener('submit', async function(e) {
-        if (editProductForm.dataset.cropReady !== '1') {
-            e.preventDefault();
-            await applyCropToInput();
-            editProductForm.dataset.cropReady = '1';
-            editProductForm.requestSubmit();
+        // HTML5 validity check first to prevent SweetAlert stuck loading on invalid input
+        if (!editProductForm.checkValidity()) {
+            editProductForm.reportValidity();
             return;
+        }
+
+        if (selectedImageFile && editProductForm.dataset.cropReady !== '1') {
+            e.preventDefault();
+            
+            // Show loading overlay
+            Swal.fire({
+                title: 'Memproses Gambar...',
+                text: 'Sedang memotong dan mengoptimalkan gambar...',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            await applyCropToInput();
+
+            // Clean up formatted prices for Laravel validator (strip non-digits)
+            priceInputs.forEach(input => {
+                input.value = input.value.replace(/\D/g, '');
+            });
+
+            editProductForm.dataset.cropReady = '1';
+            
+            // Re-submit the form with requestSubmit fallback to prevent errors on older mobile browsers
+            if (typeof editProductForm.requestSubmit === 'function') {
+                editProductForm.requestSubmit();
+            } else {
+                editProductForm.submit();
+            }
+            return;
+        } else if (!selectedImageFile) {
+            // No new image selected, just clean up the price format inputs
+            priceInputs.forEach(input => {
+                input.value = input.value.replace(/\D/g, '');
+            });
         }
 
         const originalText = submitBtn.innerHTML;
         submitBtn.innerHTML = '<div class="loading-spinner"></div>Memperbarui Produk...';
         submitBtn.disabled = true;
 
-        // Add slight delay for better UX
-        setTimeout(() => {
-            // Form will submit normally
-        }, 1000);
-
-        // Fallback - re-enable button after 5 seconds
+        // Fallback - re-enable button after 5 seconds if submission gets blocked
         setTimeout(() => {
             submitBtn.innerHTML = originalText;
             submitBtn.disabled = false;
         }, 5000);
     });
 
-    // Price formatting
-    const productPrice = document.getElementById('productPrice');
-    if (productPrice) {
-        productPrice.addEventListener('input', function() {
-            const value = this.value.replace(/\D/g, '');
-            this.value = value ? parseInt(value).toLocaleString('id-ID') : '';
-        });
-    }
-
-    // Add interactive effects to form elements
+    // Add interactive focus effects to form elements
     const formElements = document.querySelectorAll('.form-control, .form-select');
     formElements.forEach(element => {
         element.addEventListener('focus', function() {
@@ -1387,181 +1872,17 @@ function confirmDelete() {
         });
     });
 @endif
-
-// OPEN GENERATE ALL MODAL
-document.getElementById('openGenerateAllModal').addEventListener('click', () => {
-    new bootstrap.Modal(document.getElementById('generateAllModal')).show();
-});
-
-// CONFIRM GENERATE ALL DISCOUNT
-document.getElementById('confirmGenerateAll').addEventListener('click', async () => {
-    const res = await fetch(`/admin/products/generate-all-discount`, {
-        method: 'POST',
-        headers: { 'X-CSRF-TOKEN': csrfToken }
-    });
-
-    Swal.fire({
-        icon: 'success',
-        title: 'Berhasil!',
-        text: 'Semua harga coret berhasil digenerate.',
-        timer: 1500,
-        showConfirmButton: false
-    });
-
-    setTimeout(() => location.reload(), 1200);
-});
-
-// RESET SEMUA HARGA CORET
-document.getElementById('bulkResetDiscount').addEventListener('click', async () => {
-    Swal.fire({
-        title: 'Reset Semua Harga Coret?',
-        text: 'Semua original_price dan promo_price akan dihapus.',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Ya, Reset',
-        cancelButtonText: 'Batal'
-    }).then(async result => {
-        if (result.isConfirmed) {
-            const res = await fetch(`/admin/products/reset-all-discount`, {
-                method: 'POST',
-                headers: { 'X-CSRF-TOKEN': csrfToken }
-            });
-
-            Swal.fire({
-                icon: 'success',
-                title: 'Berhasil!',
-                text: 'Semua harga coret berhasil direset.',
-                timer: 1400,
-                showConfirmButton: false
-            });
-
-            setTimeout(() => location.reload(), 1200);
-        }
-    });
-});
-
-// GENERATE DISCOUNT PER PRODUK
-document.querySelectorAll('.btn-generate-discount').forEach(btn => {
-    btn.addEventListener('click', async function () {
-        const id = this.dataset.id;
-
-        await fetch(`/admin/products/${id}/generate-discount`, {
-            method: 'POST',
-            headers: { 'X-CSRF-TOKEN': csrfToken }
-        });
-
-        Swal.fire({
-            icon: 'success',
-            title: 'Berhasil!',
-            text: 'Harga coret produk berhasil dibuat.',
-            timer: 1500,
-            showConfirmButton: false
-        });
-
-        setTimeout(() => location.reload(), 1200);
-    });
-});
-
-// QUICK EDIT OPEN MODAL
-document.querySelectorAll('.btn-quick-edit').forEach(btn => {
-    btn.addEventListener('click', function () {
-        document.getElementById('qe_id').value = this.dataset.id;
-        document.getElementById('qe_original').value = this.dataset.original || "";
-        document.getElementById('qe_promo').value = this.dataset.promo || "";
-
-        new bootstrap.Modal(document.getElementById('quickEditModal')).show();
-    });
-});
-
-// SAVE QUICK EDIT
-document.getElementById('saveQuickEdit').addEventListener('click', async () => {
-    const id = document.getElementById('qe_id').value;
-    const original = document.getElementById('qe_original').value;
-    const promo = document.getElementById('qe_promo').value;
-
-    await fetch(`/admin/products/${id}/update`, {
-        method: 'PUT',
-        headers: {
-            'X-CSRF-TOKEN': csrfToken,
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            original_price: original,
-            promo_price: promo
-        })
-    });
-
-    Swal.fire({
-        icon: 'success',
-        title: 'Berhasil!',
-        text: 'Harga coret diperbarui.',
-        timer: 1500,
-        showConfirmButton: false
-    });
-
-    setTimeout(() => location.reload(), 1200);
-});
-
 </script>
-<!-- QUICK EDIT MODAL -->
-<div class="modal fade" id="quickEditModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content rounded-4">
-            <div class="modal-header">
-                <h5 class="modal-title">Quick Edit Harga Coret</h5>
-                <button class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
 
-            <div class="modal-body">
-                <form id="quickEditForm">
-                    @csrf
-                    <input type="hidden" id="qe_id">
-
-                    <label class="fw-bold">Harga Asli (Coret)</label>
-                    <input type="number" id="qe_original" class="form-control mb-3">
-
-                    <label class="fw-bold">Harga Promo</label>
-                    <input type="number" id="qe_promo" class="form-control mb-3">
-                </form>
-            </div>
-
-            <div class="modal-footer">
-                <button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                <button id="saveQuickEdit" class="btn btn-primary">Simpan</button>
-            </div>
-        </div>
-    </div>
-</div>
-<!-- GENERATE ALL MODAL -->
-<div class="modal fade" id="generateAllModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4">
-            <div class="modal-header">
-                <h5 class="modal-title text-warning"><i class="fas fa-percent me-2"></i>Generate Harga Coret Semua Produk</h5>
-                <button class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-
-            <div class="modal-body text-center">
-                <p class="fs-5">Apakah Anda yakin ingin membuat harga coret untuk semua produk?</p>
-                <p class="text-muted">Ini akan menambahkan harga coret otomatis berdasarkan harga normal.</p>
-            </div>
-
-            <div class="modal-footer">
-                <button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                <button id="confirmGenerateAll" class="btn btn-warning">
-                    <i class="fas fa-percent me-2"></i>Lanjutkan
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
 @if ($errors->any())
 <script>
-    Swal.fire({
-        icon: 'error',
-        title: 'Oops...',
-        html: '<ul style="text-align:left; color:#dc2626;">@foreach($errors->all() as $error)<li>{{$error}}</li>@endforeach</ul>',
-        confirmButtonColor: '#7c3aed'
+    document.addEventListener('DOMContentLoaded', function() {
+        Swal.fire({
+            icon: 'error',
+            title: 'Gagal Menyimpan',
+            html: '<ul style="text-align:left; color:#c62828; font-size: 0.9rem; padding-left: 1.2rem;">@foreach($errors->all() as $error)<li>{{$error}}</li>@endforeach</ul>',
+            confirmButtonColor: '#AA617C'
+        });
     });
 </script>
 @endif

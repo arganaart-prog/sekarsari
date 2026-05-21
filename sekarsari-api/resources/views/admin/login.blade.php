@@ -4,392 +4,280 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Admin - Sekarsari Florist</title>
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    
+
     <style>
         :root {
-            --primary: #7c3aed;
-            --primary-dark: #6d28d9;
-            --primary-light: #8b5cf6;
-            --accent: #10b981;
-            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --primary: #AA617C;
+            --primary-dark: #812940;
+            --soft-primary: #fff1f4;
+            --text-main: #2c1e21;
+            --text-muted: #8c7a7e;
+            --border: #f0e6e8;
+            --bg: #faf7f8;
+            --white: #ffffff;
+            --success: #2e7d32;
+            --danger: #c62828;
+            --shadow: 0 24px 70px rgba(139, 58, 90, 0.06);
         }
 
         * {
-            margin: 0;
-            padding: 0;
             box-sizing: border-box;
         }
 
         body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background: var(--gradient);
+            margin: 0;
             min-height: 100vh;
-            overflow-x: hidden;
+            font-family: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text-main);
+            background:
+                radial-gradient(circle at top left, rgba(170, 97, 124, 0.12), transparent 34%),
+                radial-gradient(circle at bottom right, rgba(212, 175, 55, 0.08), transparent 30%),
+                var(--bg);
         }
 
-        .login-container {
+        .auth-page {
             min-height: 100vh;
+            min-height: 100svh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 2rem;
-            position: relative;
+            padding: clamp(1rem, 3vw, 2.5rem);
         }
 
-        /* Animated Background */
-        .login-container::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: 
-                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
-                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
-                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
-            animation: float 6s ease-in-out infinite;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-20px) rotate(1deg); }
-        }
-
-        /* Floating Elements */
-        .floating-element {
-            position: absolute;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 50%;
-            animation: floatElement 8s ease-in-out infinite;
-        }
-
-        .floating-element:nth-child(1) {
-            width: 80px;
-            height: 80px;
-            top: 10%;
-            left: 10%;
-            animation-delay: 0s;
-        }
-
-        .floating-element:nth-child(2) {
-            width: 120px;
-            height: 120px;
-            top: 20%;
-            right: 10%;
-            animation-delay: 2s;
-        }
-
-        .floating-element:nth-child(3) {
-            width: 60px;
-            height: 60px;
-            bottom: 20%;
-            left: 15%;
-            animation-delay: 4s;
-        }
-
-        @keyframes floatElement {
-            0%, 100% { transform: translateY(0px) scale(1); }
-            50% { transform: translateY(-30px) scale(1.1); }
-        }
-
-        /* Login Card */
-        .login-card {
-            border: none;
-            border-radius: 24px;
-            box-shadow: 
-                0 25px 50px rgba(0, 0, 0, 0.15),
-                0 0 0 1px rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(20px);
-            background: rgba(255, 255, 255, 0.95);
-            position: relative;
-            z-index: 10;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        .auth-shell {
+            width: min(100%, 980px);
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
             overflow: hidden;
-            max-width: 420px;
-            width: 100%;
+            border: 1px solid rgba(229, 231, 235, 0.9);
+            border-radius: 28px;
+            background: rgba(255, 255, 255, 0.86);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(14px);
         }
 
-        .login-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 4px;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
-        }
-
-        .login-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 
-                0 35px 60px rgba(0, 0, 0, 0.2),
-                0 0 0 1px rgba(255, 255, 255, 0.2);
-        }
-
-        /* Header */
-        .login-header {
-            text-align: center;
-            padding: 3rem 2rem 1.5rem;
+        .brand-panel {
             position: relative;
+            min-height: 560px;
+            padding: clamp(2rem, 4vw, 3rem);
+            color: #ffffff;
+            background:
+                linear-gradient(135deg, rgba(170, 97, 124, 0.95), rgba(129, 41, 64, 0.95)),
+                url("data:image/svg+xml,%3Csvg width='500' height='500' viewBox='0 0 500 500' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='rgba(255,255,255,.16)' stroke-width='1'%3E%3Cpath d='M0 80h500M0 160h500M0 240h500M0 320h500M0 400h500M80 0v500M160 0v500M240 0v500M320 0v500M400 0v500'/%3E%3C/g%3E%3C/svg%3E");
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .brand-panel::after {
+            content: "";
+            position: absolute;
+            right: -90px;
+            bottom: -90px;
+            width: 260px;
+            height: 260px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.10);
         }
 
-        .brand-logo {
-            font-size: 3.5rem;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 1rem;
-            display: inline-block;
-            animation: pulse 2s ease-in-out infinite;
+        .brand-badge {
+            width: fit-content;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.55rem 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            font-size: 0.88rem;
+            font-weight: 600;
         }
 
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
+        .brand-content {
+            position: relative;
+            z-index: 1;
+            max-width: 420px;
         }
 
-        .brand-text {
-            font-size: 1.8rem;
+        .brand-icon {
+            width: 64px;
+            height: 64px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 1.25rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.16);
+            font-size: 2rem;
+        }
+
+        .brand-title {
+            margin: 0 0 1rem;
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            line-height: 1.05;
             font-weight: 800;
-            background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 0.5rem;
+            letter-spacing: -0.04em;
         }
 
-        .brand-subtitle {
-            color: #6b7280;
+        .brand-desc {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        .brand-points {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            gap: 0.75rem;
+            margin-top: 2rem;
+        }
+
+        .brand-point {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: rgba(255, 255, 255, 0.85);
             font-size: 0.95rem;
-            font-weight: 500;
         }
 
-        /* Form Styling */
-        .card-body {
-            padding: 0 2rem 2.5rem;
+        .brand-point span {
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            font-size: 0.8rem;
+        }
+
+        .login-panel {
+            padding: clamp(1.5rem, 4vw, 3rem);
+            display: flex;
+            align-items: center;
+            background: var(--white);
+        }
+
+        .login-inner {
+            width: 100%;
+            max-width: 430px;
+            margin-inline: auto;
+        }
+
+        .mobile-brand {
+            display: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .mobile-logo {
+            width: 54px;
+            height: 54px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 0.75rem;
+            border-radius: 18px;
+            background: var(--soft-primary);
+            color: var(--primary);
+            font-size: 1.7rem;
+        }
+
+        .login-title {
+            margin: 0;
+            font-size: clamp(1.65rem, 4vw, 2.15rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .login-subtitle {
+            margin: 0.5rem 0 1.75rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .alert {
+            border: 0;
+            border-radius: 16px;
+            padding: 0.95rem 1rem;
+            font-size: 0.92rem;
+        }
+
+        .alert-danger {
+            color: #991b1b;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+
+        .alert-success {
+            color: #065f46;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
         }
 
         .form-group {
-            margin-bottom: 1.5rem;
-            position: relative;
+            margin-bottom: 1.15rem;
         }
 
         .form-label {
-            font-weight: 600;
+            margin-bottom: 0.55rem;
             color: #374151;
-            margin-bottom: 0.5rem;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .input-group {
-            position: relative;
-            transition: all 0.3s ease;
-        }
-
-        .input-group:focus-within {
-            transform: translateY(-2px);
-        }
-
-        .input-group-text {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            border: none;
-            border-radius: 12px 0 0 12px;
-            color: white;
-            padding: 0 1rem;
-            transition: all 0.3s ease;
-        }
-
-        .input-group:focus-within .input-group-text {
-            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
-            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+            font-size: 0.92rem;
+            font-weight: 700;
         }
 
         .form-control {
-            border: 2px solid #e5e7eb;
-            border-left: none;
-            border-radius: 0 12px 12px 0;
-            padding: 14px 16px;
-            font-size: 1rem;
-            transition: all 0.3s ease;
+            min-height: 52px;
+            padding: 0.85rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            color: var(--text-main);
             background: #ffffff;
-            height: 52px;
+            box-shadow: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .form-control:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
-            background: #fafafa;
+            box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.10);
         }
 
         .form-control::placeholder {
             color: #9ca3af;
-            font-weight: 400;
         }
 
-        /* Alert Styling */
-        .alert {
-            border: none;
-            border-radius: 12px;
-            padding: 1rem 1.25rem;
-            margin-bottom: 1.5rem;
-            font-weight: 500;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            animation: slideIn 0.5s ease;
-        }
-
-        .alert-danger {
-            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
-            color: #dc2626;
-            border-left: 4px solid #ef4444;
-        }
-
-        .alert-success {
-            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
-            color: #065f46;
-            border-left: 4px solid #10b981;
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Button Styling */
-        .btn-login {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            border: none;
-            border-radius: 12px;
-            padding: 16px 24px;
-            font-weight: 700;
-            font-size: 1.1rem;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            color: white;
+        .password-wrap {
             position: relative;
-            overflow: hidden;
-            width: 100%;
-            box-shadow: 0 8px 25px rgba(124, 58, 237, 0.3);
         }
 
-        .btn-login::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-            transition: left 0.5s;
+        .password-wrap .form-control {
+            padding-right: 5.2rem;
         }
 
-        .btn-login:hover {
-            transform: translateY(-3px);
-            box-shadow: 
-                0 15px 35px rgba(124, 58, 237, 0.4),
-                0 0 0 1px rgba(255, 255, 255, 0.1);
-        }
-
-        .btn-login:hover::before {
-            left: 100%;
-        }
-
-        .btn-login:active {
-            transform: translateY(-1px);
-        }
-
-        /* Password Toggle */
         .password-toggle {
             position: absolute;
-            right: 12px;
             top: 50%;
+            right: 0.7rem;
             transform: translateY(-50%);
-            background: none;
-            border: none;
-            color: #6b7280;
-            cursor: pointer;
-            transition: color 0.3s ease;
-            z-index: 5;
+            border: 0;
+            border-radius: 999px;
+            padding: 0.45rem 0.7rem;
+            color: var(--primary);
+            background: var(--soft-primary);
+            font-size: 0.82rem;
+            font-weight: 700;
         }
 
         .password-toggle:hover {
-            color: var(--primary);
+            background: #ebe4ff;
         }
 
-        /* Loading Animation */
-        .loading-spinner {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            border-top-color: #fff;
-            animation: spin 1s ease-in-out infinite;
-            margin-right: 8px;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* Footer */
-        .login-footer {
-            text-align: center;
-            padding: 1.5rem 0 0;
-            border-top: 1px solid #e5e7eb;
-            margin-top: 2rem;
-        }
-
-        .footer-text {
-            color: #6b7280;
-            font-size: 0.875rem;
-        }
-
-        /* Responsive */
-        @media (max-width: 480px) {
-            .login-container {
-                padding: 1rem;
-            }
-            
-            .login-card {
-                margin: 0;
-            }
-            
-            .login-header {
-                padding: 2rem 1.5rem 1rem;
-            }
-            
-            .card-body {
-                padding: 0 1.5rem 2rem;
-            }
-            
-            .brand-logo {
-                font-size: 3rem;
-            }
-            
-            .brand-text {
-                font-size: 1.5rem;
-            }
-        }
-
-        /* Focus States */
-        .form-control:focus {
-            outline: none;
-        }
-
-        /* Custom Checkbox for Remember Me */
         .form-check {
-            margin: 1.5rem 0;
+            margin: 1.25rem 0;
+        }
+
+        .form-check-input {
+            border-color: #cbd5e1;
         }
 
         .form-check-input:checked {
@@ -398,119 +286,190 @@
         }
 
         .form-check-label {
-            color: #6b7280;
-            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 0.94rem;
         }
 
-        /* Particle Effects */
-        .particles {
-            position: absolute;
-            top: 0;
-            left: 0;
+        .btn-login {
             width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
+            min-height: 54px;
+            border: 0;
+            border-radius: 16px;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            font-weight: 800;
+            box-shadow: 0 14px 30px rgba(124, 58, 237, 0.24);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
         }
 
-        .particle {
-            position: absolute;
-            background: rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            animation: floatParticle 15s linear infinite;
+        .btn-login:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 36px rgba(124, 58, 237, 0.28);
         }
 
-        @keyframes floatParticle {
-            0% {
-                transform: translateY(100vh) rotate(0deg);
-                opacity: 0;
+        .btn-login:disabled {
+            opacity: 0.75;
+            transform: none;
+            cursor: not-allowed;
+        }
+
+        .login-footer {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            text-align: center;
+        }
+
+        @media (max-width: 900px) {
+            .auth-shell {
+                grid-template-columns: 1fr;
+                max-width: 520px;
+                border-radius: 24px;
             }
-            10% {
-                opacity: 1;
+
+            .brand-panel {
+                display: none;
             }
-            90% {
-                opacity: 1;
+
+            .login-panel {
+                padding: 2rem;
             }
-            100% {
-                transform: translateY(-100px) rotate(360deg);
-                opacity: 0;
+
+            .mobile-brand {
+                display: block;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-page {
+                align-items: stretch;
+                padding: 0.85rem;
+            }
+
+            .auth-shell {
+                border-radius: 22px;
+            }
+
+            .login-panel {
+                padding: 1.35rem;
+            }
+
+            .login-subtitle {
+                margin-bottom: 1.35rem;
+                font-size: 0.95rem;
+            }
+
+            .form-control,
+            .btn-login {
+                min-height: 50px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                transition: none !important;
+                scroll-behavior: auto !important;
             }
         }
     </style>
 </head>
 <body>
-    <div class="floating-element"></div>
-    <div class="floating-element"></div>
-    <div class="floating-element"></div>
-
-    <div class="particles" id="particles"></div>
-
-    <div class="login-container">
-        <div class="col-md-4 col-sm-8 col-12">
-            <div class="card login-card">
-                <div class="login-header">
-                    <div class="brand-logo">
-                        <i class="fas fa-spa"></i>
-                    </div>
-                    <h1 class="brand-text">Sekarsari Florist</h1>
-                    <p class="brand-subtitle">Admin Dashboard</p>
+    <main class="auth-page">
+        <section class="auth-shell">
+            <aside class="brand-panel">
+                <div class="brand-badge">
+                    <span>●</span>
+                    Admin Area
                 </div>
-                
-                <div class="card-body">
+
+                <div class="brand-content">
+                    <div class="brand-icon">✿</div>
+                    <h1 class="brand-title">Sekarsari Florist</h1>
+                    <p class="brand-desc">
+                        Kelola produk, pesanan, kategori, dan konten toko dari satu halaman admin yang sederhana dan ringan.
+                    </p>
+                </div>
+
+                <div class="brand-points">
+                    <div class="brand-point">
+                        <span>✓</span>
+                        Tampilan ringan untuk kerja harian admin
+                    </div>
+                    <div class="brand-point">
+                        <span>✓</span>
+                        Responsive untuk laptop, tablet, dan mobile
+                    </div>
+                    <div class="brand-point">
+                        <span>✓</span>
+                        Fokus ke fungsi, bukan animasi berlebihan
+                    </div>
+                </div>
+            </aside>
+
+            <section class="login-panel">
+                <div class="login-inner">
+                    <div class="mobile-brand">
+                        <div class="mobile-logo">✿</div>
+                        <h1 class="login-title">Sekarsari Florist</h1>
+                        <p class="login-subtitle">
+                            Masuk ke dashboard admin untuk mengelola toko.
+                        </p>
+                    </div>
+
+                    <div class="d-none d-lg-block">
+                        <h2 class="login-title">Masuk Admin</h2>
+                        <p class="login-subtitle">
+                            Gunakan akun administrator untuk mengakses dashboard toko.
+                        </p>
+                    </div>
+
                     @if ($errors->has('login_error'))
-                        <div class="alert alert-danger d-flex align-items-center">
-                            <i class="fas fa-exclamation-triangle me-3 fa-lg"></i>
-                            <div>
-                                <strong>Login Gagal!</strong><br>
-                                {{ $errors->first('login_error') }}
-                            </div>
+                        <div class="alert alert-danger">
+                            <strong>Login gagal.</strong><br>
+                            {{ $errors->first('login_error') }}
                         </div>
                     @endif
 
                     @if (session('success'))
-                        <div class="alert alert-success d-flex align-items-center">
-                            <i class="fas fa-check-circle me-3 fa-lg"></i>
-                            <div>
-                                <strong>Berhasil!</strong><br>
-                                {{ session('success') }}
-                            </div>
+                        <div class="alert alert-success">
+                            <strong>Berhasil.</strong><br>
+                            {{ session('success') }}
                         </div>
                     @endif
 
                     <form method="POST" action="{{ route('admin.login.submit') }}" id="loginForm">
                         @csrf
-                        
+
                         <div class="form-group">
-                            <label class="form-label">Email Administrator</label>
-                            <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="fas fa-envelope"></i>
-                                </span>
-                                <input type="email" 
-                                       name="email" 
-                                       class="form-control" 
-                                       placeholder="admin@sekarsariflorist.com" 
-                                       required
-                                       value="{{ old('email') }}"
-                                       autocomplete="email">
-                            </div>
+                            <label class="form-label" for="email">Email Administrator</label>
+                            <input
+                                type="email"
+                                name="email"
+                                id="email"
+                                class="form-control"
+                                placeholder="admin@sekarsariflorist.com"
+                                required
+                                value="{{ old('email') }}"
+                                autocomplete="email"
+                            >
                         </div>
 
                         <div class="form-group">
-                            <label class="form-label">Password</label>
-                            <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="fas fa-lock"></i>
-                                </span>
-                                <input type="password" 
-                                       name="password" 
-                                       class="form-control" 
-                                       placeholder="Masukkan password Anda" 
-                                       required
-                                       id="passwordField"
-                                       autocomplete="current-password">
+                            <label class="form-label" for="passwordField">Password</label>
+                            <div class="password-wrap">
+                                <input
+                                    type="password"
+                                    name="password"
+                                    id="passwordField"
+                                    class="form-control"
+                                    placeholder="Masukkan password"
+                                    required
+                                    autocomplete="current-password"
+                                >
                                 <button type="button" class="password-toggle" id="passwordToggle">
-                                    <i class="fas fa-eye"></i>
+                                    Lihat
                                 </button>
                             </div>
                         </div>
@@ -518,141 +477,50 @@
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" name="remember" id="remember">
                             <label class="form-check-label" for="remember">
-                                Ingat saya
+                                Ingat saya di perangkat ini
                             </label>
                         </div>
 
-                        <button type="submit" class="btn btn-login" id="loginButton">
-                            <i class="fas fa-sign-in-alt me-2"></i>Masuk ke Dashboard
+                        <button type="submit" class="btn-login" id="loginButton">
+                            Masuk ke Dashboard
                         </button>
                     </form>
 
                     <div class="login-footer">
-                        <p class="footer-text">
-                            <i class="fas fa-shield-alt me-1"></i>
-                            Area Terproteksi - Hak Akses Terbatas
-                        </p>
+                        Area terproteksi untuk pengelolaan toko.
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
+            </section>
+        </section>
+    </main>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Password toggle functionality
+        document.addEventListener('DOMContentLoaded', function () {
             const passwordToggle = document.getElementById('passwordToggle');
             const passwordField = document.getElementById('passwordField');
-            
-            passwordToggle.addEventListener('click', function() {
-                const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
-                passwordField.setAttribute('type', type);
-                this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
-            });
-
-            // Form submission with loading state
             const loginForm = document.getElementById('loginForm');
             const loginButton = document.getElementById('loginButton');
-            
-            loginForm.addEventListener('submit', function(e) {
-                const originalText = loginButton.innerHTML;
-                loginButton.innerHTML = '<div class="loading-spinner"></div>Memproses Login...';
-                loginButton.disabled = true;
-                
-                // Simulate loading for better UX
-                setTimeout(() => {
-                    // Form will submit normally
-                }, 1000);
-                
-                // Fallback - re-enable button after 5 seconds
-                setTimeout(() => {
-                    loginButton.innerHTML = originalText;
-                    loginButton.disabled = false;
-                }, 5000);
-            });
+            const emailField = document.getElementById('email');
 
-            // Create particles
-            createParticles();
-
-            // Add input focus effects
-            const inputs = document.querySelectorAll('.form-control');
-            inputs.forEach(input => {
-                input.addEventListener('focus', function() {
-                    this.parentElement.classList.add('focused');
+            if (passwordToggle && passwordField) {
+                passwordToggle.addEventListener('click', function () {
+                    const isPassword = passwordField.type === 'password';
+                    passwordField.type = isPassword ? 'text' : 'password';
+                    passwordToggle.textContent = isPassword ? 'Tutup' : 'Lihat';
                 });
-                
-                input.addEventListener('blur', function() {
-                    this.parentElement.classList.remove('focused');
-                });
-            });
+            }
 
-            // Auto-focus email field
-            const emailField = document.querySelector('input[name="email"]');
+            if (loginForm && loginButton) {
+                loginForm.addEventListener('submit', function () {
+                    loginButton.disabled = true;
+                    loginButton.textContent = 'Memproses...';
+                });
+            }
+
             if (emailField && !emailField.value) {
-                setTimeout(() => {
-                    emailField.focus();
-                }, 500);
+                emailField.focus();
             }
         });
-
-        function createParticles() {
-            const particlesContainer = document.getElementById('particles');
-            const particleCount = 15;
-            
-            for (let i = 0; i < particleCount; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                
-                // Random properties
-                const size = Math.random() * 4 + 1;
-                const left = Math.random() * 100;
-                const animationDuration = Math.random() * 20 + 10;
-                const animationDelay = Math.random() * 5;
-                
-                particle.style.width = `${size}px`;
-                particle.style.height = `${size}px`;
-                particle.style.left = `${left}%`;
-                particle.style.animationDuration = `${animationDuration}s`;
-                particle.style.animationDelay = `${animationDelay}s`;
-                
-                particlesContainer.appendChild(particle);
-            }
-        }
-
-        // Success message from session dengan SweetAlert
-        @if (session('success'))
-            setTimeout(() => {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Berhasil!',
-                    text: '{{ session('success') }}',
-                    timer: 3000,
-                    showConfirmButton: false,
-                    background: '#ffffff',
-                    color: '#1f2937',
-                    customClass: {
-                        popup: 'animated bounceIn'
-                    }
-                });
-            }, 500);
-        @endif
-
-        // Error message from session dengan SweetAlert
-        @if ($errors->has('login_error'))
-            setTimeout(() => {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Login Gagal',
-                    text: '{{ $errors->first('login_error') }}',
-                    confirmButtonColor: '#ef4444',
-                    background: '#ffffff',
-                    color: '#1f2937',
-                    customClass: {
-                        popup: 'animated shake'
-                    }
-                });
-            }, 500);
-        @endif
     </script>
 </body>
 </html>

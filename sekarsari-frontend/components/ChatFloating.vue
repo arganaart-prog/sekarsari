@@ -4,13 +4,13 @@
     <!-- WHATSAPP VERTICAL TAB (Sisi Kanan) - Hanya Desktop -->
     <div class="wa-tab-wrapper fixed right-0 top-[58%] -translate-y-1/2 z-[10000] pointer-events-auto hidden lg:block">
       <a 
-        href="https://wa.me/6281234567890" 
+        :href="waMainLink" 
         target="_blank"
         rel="noopener noreferrer"
         class="group flex w-[46px] flex-col items-center rounded-l-2xl border border-r-0 border-[#B45A72]/15 bg-white/95 backdrop-blur-sm px-1.5 py-3 shadow-[-4px_2px_16px_rgba(132,60,82,0.08)] transition-all duration-300 ease-out hover:w-[50px] hover:-translate-x-0.5 hover:shadow-[-6px_4px_24px_rgba(132,60,82,0.14)]"
       >
         <!-- Ikon WhatsApp -->
-        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#25D366] text-white transition-transform duration-300 group-hover:scale-105">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#C18098] to-[#843C52] text-white transition-transform duration-300 group-hover:scale-105">
           <i class="ri-whatsapp-line text-lg"></i>
         </div>
 
@@ -76,7 +76,7 @@
                 <input v-model="formData.name" type="text" placeholder="Siapa nama kamu?" class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#B45A72] focus:ring-1 focus:ring-[#B45A72]/20 text-[13px] bg-white transition-all" />
               </div>
               <div class="relative">
-                <i class="ri-whatsapp-line absolute left-3.5 top-1/2 -translate-y-1/2 text-[#25D366]/60"></i>
+                <i class="ri-whatsapp-line absolute left-3.5 top-1/2 -translate-y-1/2 text-[#B45A72]/60"></i>
                 <input v-model="formData.phone" type="tel" placeholder="Nomor WhatsApp" class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#B45A72] focus:ring-1 focus:ring-[#B45A72]/20 text-[13px] bg-white transition-all" />
               </div>
               <button @click="startSession" class="w-full bg-[#B45A72] text-white py-3 rounded-xl text-[13px] font-semibold hover:bg-[#9a4a62] transition-all active:scale-[0.98] pointer-events-auto flex items-center justify-center gap-2">
@@ -112,16 +112,16 @@
                       <div class="overflow-hidden rounded-2xl shadow-sm border border-pink-100/50">
                         <!-- SINGLE PRODUCT VIEW -->
                         <div v-if="msg.payload.products.length === 1" class="bg-white overflow-hidden group/prod">
-                          <div class="relative aspect-[16/10] overflow-hidden">
-                            <img :src="useNormalizeAssetUrl(msg.payload.products[0].image_url)" class="w-full h-full object-cover transition-transform duration-500 group-hover/prod:scale-110" />
-                            <div class="absolute top-2 left-2">
-                              <span class="bg-[#B45A72] text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow-sm uppercase tracking-wider">Rekomendasi</span>
+                          <div class="relative aspect-square overflow-hidden bg-gray-50">
+                            <img :src="useNormalizeAssetUrl(msg.payload.products[0].image_url)" class="w-full h-full object-cover transition-transform duration-500 group-hover/prod:scale-105" />
+                            <div class="absolute top-2.5 left-2.5">
+                              <span class="bg-[#B45A72] text-white text-[9px] font-bold px-2.5 py-1 rounded-md shadow-sm uppercase tracking-wider">Rekomendasi</span>
                             </div>
                           </div>
                           <div class="p-4 flex flex-col">
-                            <h5 class="text-[13px] font-bold text-gray-800 mb-1 leading-snug">{{ msg.payload.products[0].name }}</h5>
-                            <div class="flex items-center gap-2 mb-3">
-                              <span class="text-[14px] font-extrabold text-[#B45A72]">{{ formatPrice(msg.payload.products[0].promo_price || msg.payload.products[0].price) }}</span>
+                            <h5 class="text-[13px] font-bold text-gray-800 mb-1.5 leading-snug">{{ msg.payload.products[0].name }}</h5>
+                            <div class="flex items-baseline gap-2 mb-3">
+                              <span class="text-[15px] font-black text-[#B45A72]">{{ formatPrice(msg.payload.products[0].promo_price || msg.payload.products[0].price) }}</span>
                               <span v-if="msg.payload.products[0].promo_price" class="text-[11px] text-gray-400 line-through">{{ formatPrice(msg.payload.products[0].price) }}</span>
                             </div>
                             <a :href="productPath(msg.payload.products[0])" class="block w-full bg-gradient-to-r from-[#B45A72] to-[#8a3d52] text-white text-center py-2.5 rounded-xl text-[12px] font-bold shadow-md hover:shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2">
@@ -130,48 +130,37 @@
                           </div>
                         </div>
 
-                        <!-- MULTI PRODUCT CAROUSEL -->
-                        <div v-else class="flex transition-transform duration-500 ease-out" :style="{transform: `translateX(-${(carouselIndex[msg.id] || 0) * 100}%)`}">
-                          <div v-for="(page, pageIdx) in productPages(msg.payload.products)" :key="pageIdx" class="w-full flex-shrink-0 bg-gray-50/30">
-                            <div class="grid grid-cols-2 gap-2 p-2">
-                              <div v-for="prod in page" :key="prod.id" class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden flex flex-col group/item">
-                                <div class="relative h-28 overflow-hidden">
-                                  <img :src="useNormalizeAssetUrl(prod.image_url)" class="w-full h-full object-cover transition-transform duration-500 group-hover/item:scale-110" />
-                                </div>
-                                <div class="p-2 flex flex-col flex-1">
-                                  <h5 class="text-[10px] font-bold text-gray-800 line-clamp-2 mb-1 h-7 leading-tight">{{ prod.name }}</h5>
-                                  <span class="text-[11px] font-extrabold text-[#B45A72] mb-2">{{ formatPrice(prod.promo_price || prod.price) }}</span>
-                                  <a :href="productPath(prod)" class="mt-auto block w-full bg-[#B45A72]/10 text-[#B45A72] text-center py-1.5 rounded-lg text-[9px] font-bold hover:bg-[#B45A72] hover:text-white transition-all">
-                                    Beli Sekarang
-                                  </a>
-                                </div>
+                        <!-- MULTI PRODUCT DYNAMIC SWIPER / GRID -->
+                        <div v-else class="flex gap-2 overflow-x-auto p-2 bg-gray-50/50 scrollbar-thin no-scrollbar-on-mobile w-full">
+                          <div 
+                            v-for="prod in msg.payload.products" 
+                            :key="prod.id" 
+                            class="w-[calc(50%-4px)] flex-shrink-0 bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden flex flex-col group/item transition-all duration-300 hover:shadow-md"
+                          >
+                            <div class="relative aspect-square overflow-hidden bg-gray-50">
+                              <img :src="useNormalizeAssetUrl(prod.image_url)" class="w-full h-full object-cover transition-transform duration-500 group-hover/item:scale-105" />
+                              <div v-if="prod.promo_price" class="absolute top-1.5 left-1.5 bg-red-500 text-white text-[8px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider">
+                                Sale
                               </div>
+                            </div>
+                            <div class="p-2 flex flex-col flex-1">
+                              <h5 class="text-[10.5px] font-bold text-gray-800 line-clamp-2 mb-1.5 min-h-[30px] leading-tight group-hover/item:text-[#B45A72] transition-colors">{{ prod.name }}</h5>
+                              
+                              <div class="flex flex-col gap-0.5 mb-2 mt-auto">
+                                <span class="text-[11.5px] font-extrabold text-[#B45A72] leading-none">
+                                  {{ formatPrice(prod.promo_price || prod.price) }}
+                                </span>
+                                <span v-if="prod.promo_price" class="text-[9px] text-gray-400 line-through leading-none">
+                                  {{ formatPrice(prod.price) }}
+                                </span>
+                              </div>
+                              
+                              <a :href="productPath(prod)" class="block w-full bg-[#B45A72]/10 hover:bg-[#B45A72] text-[#B45A72] hover:text-white text-center py-1.5 rounded-lg text-[9.5px] font-bold transition-all duration-200">
+                                Detail Beli
+                              </a>
                             </div>
                           </div>
                         </div>
-                      </div>
-
-                      <!-- NAVIGATION (Hanya untuk Multi Produk) -->
-                      <div v-if="msg.payload.products.length > 2" class="flex items-center justify-between absolute top-1/2 -translate-y-1/2 -left-2 -right-2 pointer-events-none">
-                        <button 
-                          @click="slideCarousel(msg.id, -1, productPages(msg.payload.products).length)" 
-                          :disabled="(carouselIndex[msg.id] || 0) === 0" 
-                          :class="['w-7 h-7 rounded-full flex items-center justify-center transition-all shadow-md pointer-events-auto', (carouselIndex[msg.id] || 0) === 0 ? 'bg-white/50 text-gray-300 cursor-not-allowed opacity-0' : 'bg-white text-[#B45A72] hover:scale-110']"
-                        >
-                          <i class="ri-arrow-left-s-line text-lg"></i>
-                        </button>
-                        <button 
-                          @click="slideCarousel(msg.id, 1, productPages(msg.payload.products).length)" 
-                          :disabled="(carouselIndex[msg.id] || 0) >= productPages(msg.payload.products).length - 1" 
-                          :class="['w-7 h-7 rounded-full flex items-center justify-center transition-all shadow-md pointer-events-auto', (carouselIndex[msg.id] || 0) >= productPages(msg.payload.products).length - 1 ? 'bg-white/50 text-gray-300 cursor-not-allowed opacity-0' : 'bg-white text-[#B45A72] hover:scale-110']"
-                        >
-                          <i class="ri-arrow-right-s-line text-lg"></i>
-                        </button>
-                      </div>
-
-                      <!-- DOTS (Hanya untuk Multi Produk) -->
-                      <div v-if="msg.payload.products.length > 2" class="flex justify-center gap-1.5 mt-2">
-                        <span v-for="(_, pi) in productPages(msg.payload.products)" :key="pi" :class="['h-1 rounded-full transition-all duration-300', (carouselIndex[msg.id] || 0) === pi ? 'bg-[#B45A72] w-4' : 'bg-gray-200 w-1']" />
                       </div>
                     </div>
 
@@ -260,6 +249,7 @@
 
 <script setup>
 const { productPath } = useSeoUtils()
+const { waMainLink } = useSiteConfig()
 const isOpen = ref(false)
 const sessionStarted = ref(false)
 const messages = ref([])
@@ -298,6 +288,55 @@ const config = useRuntimeConfig()
 const sessionId = ref('')
 const chatEndpoint = computed(() => `${useApiBase()}/chat`)
 
+/* ── Polling & Performance Optimization ── */
+let pollTimeoutId = null
+const currentPollInterval = ref(4000)
+let inactivePollCount = 0
+
+const startPolling = () => {
+  if (pollTimeoutId) clearTimeout(pollTimeoutId)
+  
+  const poll = async () => {
+    if (isOpen.value && sessionStarted.value) {
+      const hasNew = await fetchMessages()
+      if (hasNew) {
+        inactivePollCount = 0
+        currentPollInterval.value = 4000
+      } else {
+        inactivePollCount++
+        if (inactivePollCount > 5) {
+          currentPollInterval.value = Math.min(20000, currentPollInterval.value + 4000)
+        }
+      }
+    }
+    
+    if (isOpen.value && sessionStarted.value) {
+      pollTimeoutId = setTimeout(poll, currentPollInterval.value)
+    }
+  }
+  
+  pollTimeoutId = setTimeout(poll, currentPollInterval.value)
+}
+
+const stopPolling = () => {
+  if (pollTimeoutId) {
+    clearTimeout(pollTimeoutId)
+    pollTimeoutId = null
+  }
+}
+
+const resetPollingInterval = () => {
+  inactivePollCount = 0
+  currentPollInterval.value = 4000
+  if (isOpen.value && sessionStarted.value) {
+    startPolling()
+  }
+}
+
+onBeforeUnmount(() => {
+  stopPolling()
+})
+
 onMounted(() => {
   const timestamp = localStorage.getItem('chat_session_timestamp')
   const now = Date.now()
@@ -330,13 +369,8 @@ onMounted(() => {
     formData.value.phone = savedPhone
     sessionStarted.value = true
     fetchMessages()
+    resetPollingInterval()
   }
-
-  setInterval(() => {
-    if (isOpen.value && sessionStarted.value) {
-      fetchMessages()
-    }
-  }, 4000)
 })
 
 const startSession = () => {
@@ -350,11 +384,12 @@ const startSession = () => {
   localStorage.setItem('chat_session_timestamp', Date.now().toString())
   sessionStarted.value = true
   sendMessage(`Halo! Aku ${formData.value.name}, mau tanya-tanya soal bunga dong 😊`)
+  resetPollingInterval()
 }
 
 const fetchMessages = async () => {
-  if (!sessionId.value) return
-  if (isSending.value) return // Jangan polling saat menunggu respons kirim
+  if (!sessionId.value) return false
+  if (isSending.value) return false // Jangan polling saat menunggu respons kirim
   try {
     const data = await $fetch(chatEndpoint.value, {
       params: { session_id: sessionId.value }
@@ -391,8 +426,10 @@ const fetchMessages = async () => {
         setTimeout(() => scrollToBottom(true, 'smooth'), 800)
       })
     }
+    return hasNew
   } catch (err) {
     console.error('Gagal memuat pesan:', err)
+    return false
   }
 }
 
@@ -418,7 +455,7 @@ const handleSend = () => {
 
 const handleButtonClick = (btnLabel) => {
   if (btnLabel === 'Tanya Admin') {
-    window.open('https://wa.me/6281234567890', '_blank')
+    window.open(waMainLink.value, '_blank')
   } else {
     messages.value.push({
       id: 'local_' + Date.now(),
@@ -455,6 +492,7 @@ const sendMessage = async (msg) => {
     // Jangan hapus pesan lokal di sini agar tidak berkedip
     isSending.value = false // Buka guard sebelum fetch
     await fetchMessages()
+    resetPollingInterval() // Reset polling interval on active message send
   } catch (err) {
     console.error('Gagal mengirim pesan:', err)
     messages.value.push({
@@ -493,8 +531,11 @@ const formatTime = (dateStr) => {
 watch(isOpen, (newVal) => {
   if (newVal && sessionStarted.value) {
     fetchMessages()
+    resetPollingInterval()
     // Beri sedikit delay agar DOM selesai render sebelum scroll
     setTimeout(() => scrollToBottom(true, 'auto'), 100)
+  } else {
+    stopPolling()
   }
 })
 </script>
@@ -506,6 +547,7 @@ watch(isOpen, (newVal) => {
 }
 .scrollbar-thin::-webkit-scrollbar {
   width: 3px;
+  height: 4px;
 }
 .scrollbar-thin::-webkit-scrollbar-track {
   background: transparent;
@@ -520,6 +562,15 @@ watch(isOpen, (newVal) => {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+@media (max-width: 640px) {
+  .no-scrollbar-on-mobile::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar-on-mobile {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }
 .typing-dot {
   width: 6px;
@@ -547,4 +598,5 @@ watch(isOpen, (newVal) => {
     width: 100vw;
   }
 }
+
 </style>

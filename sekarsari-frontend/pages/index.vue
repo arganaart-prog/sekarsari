@@ -1,22 +1,11 @@
 <script setup>
-import GallerySection from '~/components/GallerySection.vue'
-import Header from '~/components/Header.vue'
-import BestSeller from '~/components/BestSeller.vue'
-import FallingPetals from '~/components/FallingPetals.vue'
-import HeroBanner from '~/components/HeroBanner.vue'
-import HomeCaraOrder from '~/components/HomeCaraOrder.vue'
-import HomeFaq from '~/components/HomeFaq.vue'
-import HomeKategori from '~/components/HomeKategori.vue'
-import HomeWhyChoose from '~/components/HomeWhyChoose.vue'
-import HomeProductCatalog from '~/components/HomeProductCatalog.vue'
-import ConsultantCTA from '~/components/ConsultantCTA.vue'
-import HomeCityShowcase from '~/components/HomeCityShowcase.vue'
-import ServiceFeatures from '~/components/ServiceFeatures.vue'
-import Testimonials from '~/components/Testimonials.vue'
 import { ref, computed, onMounted } from 'vue'
 
-const { data, pending, error } = await useApi('/home')
-const { data: citiesData } = await useApi('/cities')
+const homePromise = useApi('/home')
+const citiesPromise = useApi('/cities')
+await Promise.all([homePromise, citiesPromise])
+const { data, pending, error } = homePromise
+const { data: citiesData } = citiesPromise
 const config = useRuntimeConfig()
 
 const findCat = (name) => {
@@ -64,12 +53,6 @@ useSeo({
 
 const isClient = ref(false)
 
-if (import.meta.client) {
-  if ('scrollRestoration' in window.history) {
-    window.history.scrollRestoration = 'manual'
-  }
-}
-
 onMounted(() => {
   isClient.value = true
 
@@ -111,11 +94,6 @@ onMounted(() => {
   <div class="min-h-screen bg-white">
     <!-- HEADER -->
     <Header />
-
-    <!-- Falling petals overlay (ringan, tidak ganggu klik) -->
-    <ClientOnly>
-      <FallingPetals :count="14" />
-    </ClientOnly>
 
     <!-- HERO BANNER -->
     <HeroBanner :popularCities="popularCities" />
@@ -192,207 +170,32 @@ onMounted(() => {
   transform: translateX(0) !important;
 }
 
-/* =========================================================
-   PRODUCT CATALOG — Professional Editorial Layout
-   ========================================================= */
-.product-catalog {
-  position: relative;
-  width: min(100%, 1240px);
-  margin: 0 auto;
-  padding: 80px 20px 72px;
-}
-
-/* ── Intro: Centered editorial header ── */
-.product-catalog__intro {
-  text-align: center;
-  max-width: 620px;
-  margin: 0 auto 64px;
-}
-
-.product-catalog__eyebrow {
-  display: block;
-  margin: 0 0 14px;
-  color: #b45a72;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-.product-catalog__heading {
-  margin: 0;
-  color: #3a1a24;
-  font-family: Georgia, 'Playfair Display', serif;
-  font-size: clamp(30px, 3.8vw, 44px);
-  font-weight: 800;
-  line-height: 1.12;
-}
-
-.product-catalog__accent-line {
-  display: flex;
-  justify-content: center;
-  margin: 22px 0;
-}
-
-.product-catalog__accent-line span {
-  width: 52px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #c8899a, transparent);
-  border-radius: 2px;
-}
-
-.product-catalog__desc {
-  max-width: 520px;
-  margin: 0 auto 30px;
-  color: #6a6a6a;
-  font-size: 15px;
-  line-height: 1.72;
-}
-
-.product-catalog__main-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 13px 30px;
-  border: 1.5px solid #843c52;
-  border-radius: 8px;
-  background: transparent;
-  color: #843c52;
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: all 0.3s ease;
-}
-
-.product-catalog__main-link:hover {
-  background: #843c52;
-  color: #fff;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(132, 60, 82, 0.2);
-}
-
-/* ── Product Section: Clean, borderless ── */
-.product-section {
-  margin-top: 52px;
-  padding: 0;
-}
-
-.product-section__head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 24px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid #ede5e7;
-}
-
-.product-section__label {
-  margin: 0 0 4px;
-  color: #b45a72;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.product-section__head h2 {
-  margin: 0;
-  color: #3a1a24;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(24px, 2.6vw, 34px);
-  font-weight: 800;
-  line-height: 1.15;
-}
-
-.product-section__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: #843c52;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 0.25s ease;
-}
-
-.product-section__link:hover {
-  color: #b45a72;
-}
-
-.product-section__link i {
-  font-size: 18px;
-  transition: transform 0.2s ease;
-}
-
-.product-section__link:hover i {
-  transform: translateX(3px);
-}
-
-
-/* ── Mobile Small ── */
-@media (max-width: 420px) {
-  .product-catalog {
-    padding: 48px 12px 52px;
+/* OPTIMASI SCROLL SCENE DI MOBILE (Buttery Smooth 60 FPS) */
+@media (max-width: 768px) {
+  .animate-on-scroll:not(.no-vertical-animation) {
+    transform: translateY(6px) !important; /* Perkecil jarak translasi agar performa sangat enteng di GPU mobile */
+    transition: opacity 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+    will-change: opacity, transform;
+  }
+  
+  .animate-fade-in-up:not(.no-vertical-animation) {
+    transform: translateY(0) !important;
+    opacity: 1 !important;
   }
 
-  .product-section__head {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    margin-bottom: 16px;
-    padding-bottom: 12px;
+  .slide-left,
+  .slide-right {
+    transform: translateX(0) !important; /* Nonaktifkan geseran menyamping yang memotong lebar layar & berat di mobile */
+    transition: opacity 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
+    will-change: opacity;
   }
-
-  .product-section__head h2 {
-    font-size: 22px;
-  }
-
-  .product-section__link {
-    font-size: 13px;
-  }
-
-  .product-catalog__main-link {
-    width: 100%;
-    justify-content: center;
-    white-space: normal;
-    text-align: center;
-  }
-
-  .product-catalog__heading {
-    font-size: 28px;
-  }
-
-  .product-catalog__desc {
-    font-size: 14px;
-  }
-
-  .product-section {
-    margin-top: 36px;
+  
+  .slide-left.enter,
+  .slide-right.enter {
+    opacity: 1 !important;
+    transform: translateX(0) !important;
   }
 }
 
 
-
-
-
-/* ── Large Desktop ── */
-@media (min-width: 1600px) {
-  .product-catalog {
-    max-width: 1480px;
-    padding: 100px 32px 88px;
-  }
-
-
-
-  .product-catalog__heading {
-    font-size: 48px;
-  }
-
-  .product-section__head h2 {
-    font-size: 36px;
-  }
-}
 </style>

@@ -119,7 +119,7 @@
           <div class="order-panel__rating">
             <span class="order-panel__rating-icon"><i class="ri-shield-star-fill"></i></span>
             <div>
-              <strong>4.8/5 <small>dari 2.500+ pelanggan puas</small></strong>
+              <strong>4.8/5 <small>dari 1.000+ pelanggan puas</small></strong>
               <div class="order-panel__stars">
                 <i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i><i class="ri-star-fill"></i>
               </div>
@@ -510,25 +510,47 @@
   .order-steps__line { display: none; }
   .order-step { gap: 10px; align-items: flex-start; }
   .order-step__number { width: 34px; height: 34px; font-size: 16px; }
-  .order-step__card { padding: 12px; min-height: auto; }
+  .order-step__card {
+    padding: 12px;
+    min-height: auto;
+    box-shadow: 0 4px 12px rgba(118, 24, 57, 0.03);
+  }
   .order-step__icon { width: 42px; height: 42px; font-size: 22px; }
   .order-step__content h3 { font-size: 17px; }
   .order-step__content p { font-size: 12px; }
+  
+  .order-steps__cta {
+    box-shadow: 0 6px 16px rgba(150, 42, 94, 0.18);
+  }
+  .order-steps__cta::before {
+    display: none !important;
+    animation: none !important;
+  }
   .order-steps__cta-text strong { font-size: 16px; }
   .order-steps__cta-text small { font-size: 12px; }
-  .order-panel { padding: 16px 14px; border-radius: 20px; }
+  
+  .order-panel {
+    padding: 16px 14px;
+    border-radius: 20px;
+    box-shadow: 0 6px 18px rgba(101, 27, 52, 0.05);
+  }
   .order-panel h3 { font-size: 28px; white-space: normal; }
   .order-panel__visual {
     padding: 0;
   }
   .order-panel__visual img { max-width: 320px; margin: 0 auto; transform: translateY(10px); }
-  .order-panel__visual::after { left: 46%; bottom: 2px; width: 200px; height: 30px; }
+  .order-panel__visual::after {
+    display: none;
+  }
   .order-panel__benefits {
     position: relative;
     inset: auto;
     margin-top: 18px;
     grid-template-columns: 1fr;
   }
-  .order-panel__benefit { width: 100%; }
+  .order-panel__benefit {
+    width: 100%;
+    box-shadow: 0 4px 10px rgba(101, 27, 52, 0.03);
+  }
 }
 </style>

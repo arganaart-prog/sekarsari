@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue'
 import Header from '~/components/Header.vue'
 
+const { waAdmin1Link } = useSiteConfig()
+
 useSeo({
   title: 'Area Pengiriman Bunga Indonesia | Sekarsari Florist Malang',
   description: 'Lihat daftar kota jangkauan pengiriman Sekarsari Florist Malang untuk pesan bunga online, karangan bunga, buket, dan bunga papan di Indonesia.',
@@ -226,7 +228,8 @@ const groupedCities = computed(() => {
           <p class="text-white/80 text-lg font-light mb-8 max-w-2xl mx-auto">
             Jangan khawatir! Hubungi tim layanan pelanggan kami via WhatsApp untuk meminta layanan pengiriman khusus ke kota Anda.
           </p>
-          <a href="https://wa.me/6281111111111" target="_blank" class="inline-flex items-center gap-3 bg-white text-[#B45A72] px-8 py-4 rounded-full font-bold text-base hover:bg-pink-50 transition-colors shadow-lg hover:shadow-xl hover:-translate-y-1">
+          <a :href="waAdmin1Link" target="_blank" class="inline-flex items-center gap-3 bg-white text-[#B45A72] px-8 py-4 rounded-full font-bold text-base hover:bg-pink-50 transition-colors shadow-lg hover:shadow-xl hover:-translate-y-1">
+
             <i class="ri-whatsapp-fill text-2xl"></i>
             Chat dengan CS Kami
           </a>

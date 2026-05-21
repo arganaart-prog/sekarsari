@@ -59,6 +59,8 @@ if (product.value && route.path !== productCanonical.value) {
   await navigateTo(productCanonical.value, { redirectCode: 301 })
 }
 
+const { getWhatsAppOrderLinkWithUrl } = useSiteConfig()
+
 const getWhatsAppLink = () => {
   if (!product.value) return '#'
   
@@ -69,8 +71,7 @@ const getWhatsAppLink = () => {
     url = '#'
   }
   
-  const message = `Halo Kak, saya ingin pesan produk:\n*${product.value.name}*\nRp ${Number(product.value.promo_price || product.value.price).toLocaleString("id-ID")}\n\nLink: ${url}`;
-  return `https://wa.me/6281234567890?text=${encodeURIComponent(message)}`;
+  return getWhatsAppOrderLinkWithUrl(product.value, url)
 }
 
 const shareTo = (platform) => {
@@ -174,11 +175,50 @@ const shareTo = (platform) => {
               </div>
             </div>
 
-            <!-- Features as dynamic tags or simple list -->
-            <div class="feature-tags mt-6">
-              <span class="feat-tag" v-if="product.size"><i class="ri-ruler-2-line"></i> Ukuran: {{ product.size }}</span>
-              <span class="feat-tag"><i class="ri-award-line"></i> Kualitas Premium</span>
-              <span class="feat-tag"><i class="ri-focus-3-line"></i> Real Pict Guarantee</span>
+            <!-- Specifications & Composition -->
+            <div class="specs-section mt-8">
+              <h3 class="section-title">Spesifikasi Detail</h3>
+              
+              <div class="specs-grid">
+                <!-- Spec: Flower Composition -->
+                <div class="spec-card">
+                  <div class="spec-icon">
+                    <i class="ri-blossom-line"></i>
+                  </div>
+                  <div class="spec-body">
+                    <h4 class="spec-title">Rangkaian Bunga</h4>
+                    <p class="spec-desc">
+                      {{ product.flower_type || 'Kombinasi bunga segar berkualitas tinggi pilihan florist.' }}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Spec: Size/Dimension -->
+                <div class="spec-card">
+                  <div class="spec-icon">
+                    <i class="ri-ruler-2-line"></i>
+                  </div>
+                  <div class="spec-body">
+                    <h4 class="spec-title">Ukuran Rangkaian</h4>
+                    <p class="spec-desc">
+                      {{ product.size || 'Ukuran standar rangkaian bunga premium Sekarsari.' }}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Spec: Wrapping / Accessories -->
+                <div class="spec-card">
+                  <div class="spec-icon">
+                    <i class="ri-gift-line"></i>
+                  </div>
+                  <div class="spec-body">
+                    <h4 class="spec-title">Kemasan & Aksesoris</h4>
+                    <p class="spec-desc">
+                      {{ product.additional_specs || 'Kertas wrapping premium, pita satin elegan, gratis kartu ucapan.' }}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -230,6 +270,64 @@ const shareTo = (platform) => {
 </template>
 
 <style scoped>
+/* Specifications Grid */
+.specs-section {
+  margin-top: 32px;
+}
+
+.specs-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.spec-card {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 12px;
+  background: #fdfbfb;
+  border: 1px solid #f8f1f3;
+  transition: all 0.2s ease;
+}
+
+.spec-card:hover {
+  border-color: #f3e6e9;
+  background: #fdf9fa;
+  transform: translateX(4px);
+}
+
+.spec-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f5e7ea;
+  color: #843c52;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.spec-body {
+  flex-grow: 1;
+}
+
+.spec-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 4px;
+}
+
+.spec-desc {
+  font-size: 14px;
+  color: #555;
+  line-height: 1.5;
+}
+
 .product-preview-container {
   max-width: 1240px;
   margin: 0 auto;

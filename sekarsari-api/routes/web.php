@@ -22,7 +22,7 @@ Route::get('/storage/{path}', [StorageController::class, 'show'])
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', fn() => view('welcome'));
+Route::get('/', fn() => redirect()->route('admin.login'));
 
 /*
 |--------------------------------------------------------------------------
@@ -99,6 +99,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     */
     Route::get('/admin/categories', [AdminController::class, 'categories'])->name('admin.categories');
     Route::post('/admin/categories/store', [AdminController::class, 'storeCategory'])->name('admin.categories.store');
+    Route::put('/admin/categories/{category}/update', [AdminController::class, 'updateCategory'])->name('admin.categories.update');
     Route::delete('/admin/categories/{category}/delete', [AdminController::class, 'destroyCategory'])->name('admin.categories.destroy');
 
     /*

@@ -140,6 +140,7 @@ class ProductController extends Controller
             'promo_price'    => 'nullable|numeric',
             'best_seller'    => 'nullable|boolean',
             'size'           => 'nullable|string|max:255',
+            'card_style'     => 'nullable|string|in:standard,arch',
             'city_ids'       => 'nullable|array',
             'city_ids.*'     => 'exists:cities,id',
         ]);
@@ -176,6 +177,7 @@ class ProductController extends Controller
             'promo_price'    => 'nullable|numeric',
             'best_seller'    => 'nullable|boolean',
             'size'           => 'nullable|string|max:255',
+            'card_style'     => 'nullable|string|in:standard,arch',
             'city_ids'       => 'nullable|array',
             'city_ids.*'     => 'exists:cities,id',
         ]);
@@ -223,6 +225,69 @@ class ProductController extends Controller
             'status'  => 'success',
             'message' => 'Produk berhasil diduplikasi',
             'product' => $clone,
+        ]);
+    }
+
+    /* ============================================================
+     * UNIFIED SEARCH (Categories, Subcategories, Products)
+     * ============================================================ */
+    public function search(Request $request)
+    {
+        $queryStr = trim((string) $request->query('q', ''));
+
+        if (mb_strlen($queryStr) < 2) {
+            return response()->json([
+                'categories' => [],
+                'products' => [],
+            ]);
+        }
+
+        // Search categories
+        $categories = \App\Models\Category::where('name', 'LIKE', "%{$queryStr}%")
+            ->orderBy('sort_order')
+            ->limit(5)
+            ->get(['id', 'name', 'slug'])
+            ->map(function ($cat) {
+                return [
+                    'id'   => $cat->id,
+                    'name' => $cat->name,
+                    'slug' => $cat->slug,
+                    'type' => 'category',
+                ];
+            });
+
+        // Search subcategories
+        $subcategories = \App\Models\Subcategory::with('category')
+            ->where('name', 'LIKE', "%{$queryStr}%")
+            ->orderBy('sort_order')
+            ->limit(5)
+            ->get()
+            ->map(function ($sub) {
+                return [
+                    'id'            => $sub->id,
+                    'name'          => $sub->name . ' (' . ($sub->category->name ?? '') . ')',
+                    'slug'          => $sub->slug,
+                    'category_slug' => $sub->category->slug ?? '',
+                    'type'          => 'subcategory',
+                ];
+            });
+
+        // Merge categories and subcategories, then limit to 5
+        $mergedCategories = $categories->concat($subcategories)->take(5);
+
+        // Search products
+        $products = \App\Models\Product::active()
+            ->where(function ($q) use ($queryStr) {
+                $q->where('name', 'LIKE', "%{$queryStr}%")
+                  ->orWhere('product_code', 'LIKE', "%{$queryStr}%")
+                  ->orWhere('short_description', 'LIKE', "%{$queryStr}%");
+            })
+            ->limit(8)
+            ->get(['id', 'name', 'slug', 'price', 'original_price', 'promo_price', 'image']);
+
+        return response()->json([
+            'categories' => $mergedCategories,
+            'products'   => $products,
         ]);
     }
 }

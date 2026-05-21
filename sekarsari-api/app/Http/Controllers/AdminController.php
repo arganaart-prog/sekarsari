@@ -21,6 +21,29 @@ class AdminController extends Controller
         private \App\Services\CacheService $cacheService,
     ) {}
 
+    /**
+     * Fallback for mobile browsers where DataTransfer for file inputs fails.
+     * Extracts base64 cropped image and places it as an UploadedFile in the request.
+     */
+    private function handleBase64Image(Request $request)
+    {
+        if ($request->filled('cropped_image_base64')) {
+            $base64 = $request->input('cropped_image_base64');
+            @list($type, $file_data) = explode(';', $base64);
+            @list(, $file_data) = explode(',', $file_data);
+            $file_data = base64_decode($file_data);
+
+            if ($file_data !== false) {
+                $tempPath = sys_get_temp_dir() . '/' . uniqid('crop_', true) . '.jpg';
+                file_put_contents($tempPath, $file_data);
+                $uploadedFile = new \Illuminate\Http\UploadedFile($tempPath, 'image.jpg', 'image/jpeg', null, true);
+                
+                // Replace the 'image' file in the request with our dynamically created UploadedFile
+                $request->files->set('image', $uploadedFile);
+            }
+        }
+    }
+
     /* ---------------------------------------------
      * DASHBOARD
      * --------------------------------------------- */
@@ -63,6 +86,8 @@ class AdminController extends Controller
 
     public function store(Request $request)
     {
+        $this->handleBase64Image($request);
+
         $validated = $request->validate([
             'category_id'    => 'required|exists:categories,id',
             'subcategory_id' => 'nullable|exists:subcategories,id',
@@ -81,6 +106,10 @@ class AdminController extends Controller
             'best_seller'    => 'nullable',
             'city_ids'       => 'nullable|array',
             'city_ids.*'     => 'exists:cities,id',
+            'size'             => 'nullable|string|max:255',
+            'flower_type'      => 'nullable|string|max:1000',
+            'additional_specs' => 'nullable|string|max:1000',
+            'card_style'       => 'nullable|string|in:standard,arch',
         ]);
 
         $validated['city_ids'] = $request->input('city_ids', []);
@@ -101,6 +130,8 @@ class AdminController extends Controller
 
     public function update(Request $request, Product $product)
     {
+        $this->handleBase64Image($request);
+
         $validated = $request->validate([
             'category_id'    => 'required|exists:categories,id',
             'subcategory_id' => 'nullable|exists:subcategories,id',
@@ -119,6 +150,10 @@ class AdminController extends Controller
             'best_seller'    => 'nullable',
             'city_ids'       => 'nullable|array',
             'city_ids.*'     => 'exists:cities,id',
+            'size'             => 'nullable|string|max:255',
+            'flower_type'      => 'nullable|string|max:1000',
+            'additional_specs' => 'nullable|string|max:1000',
+            'card_style'       => 'nullable|string|in:standard,arch',
         ]);
 
         $validated['city_ids'] = $request->input('city_ids', []);
@@ -310,13 +345,30 @@ class AdminController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255|unique:categories,name',
+            'mobile_layout_type' => 'required|string|in:slider,grid',
         ]);
 
         $this->categoryService->createCategory([
             'name' => $request->name,
+            'mobile_layout_type' => $request->mobile_layout_type,
         ]);
 
         return redirect()->route('admin.categories')->with('success', 'Kategori berhasil dibuat');
+    }
+
+    public function updateCategory(Request $request, Category $category)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255|unique:categories,name,' . $category->id,
+            'mobile_layout_type' => 'required|string|in:slider,grid',
+        ]);
+
+        $this->categoryService->updateCategory($category, [
+            'name' => $request->name,
+            'mobile_layout_type' => $request->mobile_layout_type,
+        ]);
+
+        return redirect()->route('admin.categories')->with('success', 'Kategori berhasil diperbarui');
     }
 
     public function destroyCategory(Category $category)

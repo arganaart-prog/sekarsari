@@ -31,25 +31,108 @@
       <!-- RIGHT: Search + CTA -->
       <div class="flex items-center gap-4 flex-1 justify-end">
 
-        <!-- SEARCH BAR -->
-        <div class="search-bar flex items-center px-4 py-2 w-full max-w-md shadow-lg">
-          <input
-            type="text"
-            placeholder="Cari produk bunga..."
-            class="w-full bg-transparent text-white placeholder-white/80 outline-none text-sm"
-          />
-          <button class="p-1 hover:bg-white/20 rounded-full transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
-            </svg>
-          </button>
+        <!-- SEARCH BAR CONTAINER -->
+        <div class="relative w-full max-w-md z-[100]">
+          <form @submit.prevent="handleSearch" class="search-bar flex items-center px-4 py-2 w-full shadow-lg">
+            <input
+              v-model="searchQuery"
+              @input="onSearchInput"
+              @focus="isSearchFocused = true"
+              @blur="onSearchBlur"
+              type="text"
+              placeholder="Cari produk bunga..."
+              class="w-full bg-transparent text-white placeholder-white/80 outline-none text-sm"
+            />
+            <button type="submit" class="p-1 hover:bg-white/20 rounded-full transition" aria-label="Search">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+              </svg>
+            </button>
+          </form>
+
+          <!-- SUGGESTIONS DROPDOWN (Premium Visual Glassmorphism) -->
+          <Transition name="fade-slide">
+            <div 
+              v-if="isSearchFocused && searchQuery.trim().length >= 2 && (suggestions.categories.length > 0 || suggestions.products.length > 0 || isLoadingSuggestions || noSuggestionsFound)"
+              class="absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-md border border-pink-100 rounded-2xl shadow-2xl overflow-hidden z-[100] text-gray-800"
+            >
+              <!-- Loading State -->
+              <div v-if="isLoadingSuggestions" class="p-4 text-center text-sm text-gray-500 flex items-center justify-center gap-2">
+                <svg class="animate-spin h-5 w-5 text-pink-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>Mencari di database...</span>
+              </div>
+
+              <!-- No Results State -->
+              <div v-else-if="noSuggestionsFound" class="p-4 text-center text-sm text-gray-500">
+                Tidak ada hasil untuk "<span class="font-semibold text-pink-600">{{ searchQuery }}</span>"
+              </div>
+
+              <!-- Suggestions Content -->
+              <div v-else class="max-h-[380px] overflow-y-auto custom-scrollbar">
+                <!-- Kategori Section -->
+                <div v-if="suggestions.categories.length > 0" class="p-3 border-b border-gray-100">
+                  <h3 class="text-xs font-bold text-pink-700/80 uppercase tracking-wider px-3 mb-2 flex items-center gap-1.5">
+                    <i class="ri-price-tag-3-line"></i> Kategori Bunga
+                  </h3>
+                  <div class="space-y-0.5">
+                    <button 
+                      v-for="cat in suggestions.categories" 
+                      :key="cat.slug"
+                      @mousedown="selectCategory(cat)"
+                      class="w-full text-left px-3 py-2 rounded-xl hover:bg-pink-50/60 hover:text-pink-700 transition flex items-center justify-between text-sm font-medium"
+                    >
+                      <span class="truncate">{{ cat.name }}</span>
+                      <i class="ri-arrow-right-line text-xs text-pink-400"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Produk Section -->
+                <div v-if="suggestions.products.length > 0" class="p-3">
+                  <h3 class="text-xs font-bold text-pink-700/80 uppercase tracking-wider px-3 mb-2 flex items-center gap-1.5">
+                    <i class="ri-flower-line"></i> Produk Bunga
+                  </h3>
+                  <div class="space-y-0.5">
+                    <button 
+                      v-for="prod in suggestions.products" 
+                      :key="prod.id"
+                      @mousedown="selectProduct(prod)"
+                      class="w-full text-left px-3 py-2 rounded-xl hover:bg-pink-50/60 transition flex items-center gap-3"
+                    >
+                      <img 
+                        :src="resolveImage(prod.image)" 
+                        :alt="prod.name"
+                        class="w-10 h-10 rounded-lg object-cover border border-pink-100/50"
+                      />
+                      <div class="flex-1 min-w-0">
+                        <h4 class="text-sm font-semibold text-gray-800 truncate">{{ prod.name }}</h4>
+                        <div class="flex items-center gap-2 mt-0.5">
+                          <span class="text-xs font-bold text-pink-600">
+                            {{ formatPrice(prod.promo_price || prod.price) }}
+                          </span>
+                          <span v-if="prod.promo_price" class="text-[10px] text-gray-400 line-through">
+                            {{ formatPrice(prod.price) }}
+                          </span>
+                        </div>
+                      </div>
+                      <i class="ri-arrow-right-line text-xs text-pink-400"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Transition>
         </div>
 
         <!-- WHATSAPP CTA -->
         <a 
-          href="https://wa.me/6281234567890"
+          :href="waMainLink"
           target="_blank"
+          rel="noopener noreferrer"
           class="bg-white text-sekarsari-dark px-5 py-2.5 rounded-full font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 flex items-center gap-2 whitespace-nowrap"
         >
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
@@ -68,41 +151,31 @@
     <nav ref="navbarEl" class="navbar relative z-50 w-full transition-all duration-300" :class="{ 'shadow-md': isScrolled || ($route.path !== '/' && !$route.path.startsWith('/kota-')) }">
       <div class="container mx-auto flex items-center justify-between px-3 py-2 lg:px-6 lg:py-3">
 
-        <!-- MOBILE LEFT BRAND -->
-        <NuxtLink to="/" class="mobile-brand-container lg:hidden" @click="closeDropdowns">
-          <span class="mobile-brand-logo-wrapper">
-            <img src="/images/logo-sekarsari 1.png" alt="Logo Sekarsari" />
-          </span>
-          <span class="flex flex-col">
-            <span class="mobile-brand-title-text">Sekarsari Florist</span>
-            <span class="mobile-brand-subtitle-text">Malang</span>
-          </span>
-        </NuxtLink>
+        <!-- MOBILE NAVBAR (Professional & Clean) -->
+        <div class="lg:hidden flex items-center justify-between w-full py-1 px-1">
+          <!-- LEFT: Brand -->
+          <NuxtLink to="/" class="flex items-center gap-3 z-[60]" @click="closeDropdowns">
+            <div class="bg-white rounded-full p-1.5 shadow-sm flex items-center justify-center w-[40px] h-[40px]">
+              <img src="/images/logo-sekarsari 1.png" alt="Logo Sekarsari" class="h-7 w-7 object-contain" />
+            </div>
+            <span class="font-playfair text-white text-[20px] font-bold tracking-wide">Sekarsari Florist</span>
+          </NuxtLink>
 
-        <!-- MOBILE RIGHT CTA & MENU -->
-        <div class="lg:hidden flex items-center gap-2">
-          <a
-            href="https://wa.me/6281234567890"
-            target="_blank"
-            class="mobile-whatsapp-btn-modern"
-            aria-label="Order WhatsApp"
-          >
-            <i class="ri-whatsapp-line text-sm"></i>
-            <span>Order</span>
-          </a>
-          
-          <button
-            @click="toggleMobileMenu"
-            class="mobile-hamburger-btn-modern"
-            aria-label="Buka menu navigasi"
-          >
-            <svg v-if="!isMobileMenuOpen" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16m-16 6h16" />
-            </svg>
-            <svg v-else class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+          <!-- RIGHT: Icons & Hamburger -->
+          <div class="flex items-center gap-4 z-[60]">
+            <a :href="waMainLink" target="_blank" rel="noopener noreferrer" class="text-white hover:text-white/80 transition-colors flex items-center justify-center" aria-label="WhatsApp">
+              <i class="ri-whatsapp-line text-[26px]"></i>
+            </a>
+            <button
+              @click="toggleMobileMenu"
+              class="relative w-10 h-10 flex flex-col items-center justify-center gap-[6px] focus:outline-none"
+              aria-label="Toggle Menu"
+            >
+              <span class="block w-[26px] h-[2px] bg-white rounded-full transition-all duration-300 ease-in-out" :class="{ 'transform rotate-45 translate-y-[8px]': isMobileMenuOpen }"></span>
+              <span class="block w-[26px] h-[2px] bg-white rounded-full transition-all duration-300 ease-in-out" :class="{ 'opacity-0 translate-x-3': isMobileMenuOpen }"></span>
+              <span class="block w-[26px] h-[2px] bg-white rounded-full transition-all duration-300 ease-in-out" :class="{ 'transform -rotate-45 -translate-y-[8px]': isMobileMenuOpen }"></span>
+            </button>
+          </div>
         </div>
         
         <!-- LEFT: Logo (Sticky) -->
@@ -234,8 +307,9 @@
           :class="isScrolled || ($route.path !== '/' && !$route.path.startsWith('/kota-')) ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-4 pointer-events-none'"
         >
           <a 
-            href="https://wa.me/6281234567890"
+            :href="waMainLink"
             target="_blank"
+            rel="noopener noreferrer"
             class="bg-white text-sekarsari-dark px-4 py-1.5 rounded-full font-bold shadow hover:shadow-lg transition-all duration-300 hover:scale-105 flex items-center gap-1.5 text-sm whitespace-nowrap"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
@@ -277,8 +351,9 @@
             <div class="border-t border-gray-100/80 my-3"></div>
             
             <a 
-              href="https://wa.me/6281234567890"
+              :href="waMainLink"
               target="_blank"
+              rel="noopener noreferrer"
               class="mobile-menu__wa-btn-premium"
             >
               <i class="ri-whatsapp-line text-lg"></i>
@@ -293,20 +368,96 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 const route = useRoute();
-const isLargeHeaderRoute = computed(() => route.path === '/' || route.path.startsWith('/kota-'));
+const router = useRouter();
+const isLargeHeaderRoute = computed(() => {
+  const path = route.path.replace(/\/$/, '') || '/'
+  return path === '/' || path.startsWith('/kota-')
+});
 const isScrolled = ref(!isLargeHeaderRoute.value);
 const navbarEl = ref(null);
+const searchQuery = ref('');
 
-// Scroll restoration manual untuk mencegah browser mengembalikan scroll ke atas
-if (isLargeHeaderRoute.value && import.meta.client) {
-  if ('scrollRestoration' in window.history) {
-    window.history.scrollRestoration = 'manual';
+const isSearchFocused = ref(false);
+const isLoadingSuggestions = ref(false);
+const suggestions = ref({ categories: [], products: [] });
+const noSuggestionsFound = ref(false);
+
+let debounceTimer = null;
+
+const onSearchInput = () => {
+  if (debounceTimer) clearTimeout(debounceTimer);
+  
+  const query = searchQuery.value.trim();
+  if (query.length < 2) {
+    suggestions.value = { categories: [], products: [] };
+    noSuggestionsFound.value = false;
+    return;
   }
-}
 
+  isLoadingSuggestions.value = true;
+  noSuggestionsFound.value = false;
+
+  debounceTimer = setTimeout(async () => {
+    try {
+      const apiBase = useApiBase();
+      const response = await $fetch(`${apiBase}/search?q=${encodeURIComponent(query)}`);
+      if (response) {
+        suggestions.value = {
+          categories: response.categories || [],
+          products: response.products || []
+        };
+        noSuggestionsFound.value = suggestions.value.categories.length === 0 && suggestions.value.products.length === 0;
+      }
+    } catch (err) {
+      console.error('Error fetching suggestions:', err);
+    } finally {
+      isLoadingSuggestions.value = false;
+    }
+  }, 300);
+};
+
+const onSearchBlur = () => {
+  setTimeout(() => {
+    isSearchFocused.value = false;
+  }, 200);
+};
+
+const selectCategory = (cat) => {
+  searchQuery.value = '';
+  isSearchFocused.value = false;
+  if (cat.type === 'subcategory') {
+    router.push(`/kategori/${cat.category_slug}?sub=${cat.slug}`);
+  } else {
+    router.push(`/kategori/${cat.slug}`);
+  }
+};
+
+const selectProduct = (prod) => {
+  searchQuery.value = '';
+  isSearchFocused.value = false;
+  router.push(`/produk/${prod.id}`);
+};
+
+const formatPrice = (value) => {
+  if (!value) return '';
+  return 'Rp ' + Number(value).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+};
+
+const resolveImage = (imagePath) => {
+  return useImageUrl(imagePath);
+};
+
+const { waMainLink } = useSiteConfig()
 const handleScroll = () => {
   isScrolled.value = window.scrollY > 120;
 };
+
+const handleSearch = () => {
+  if (!searchQuery.value.trim()) return
+  // Ambil kategori pertama sebagai default slug tujuan, atau fallback ke bucket-bunga (sesuai database)
+  const targetSlug = categories.value[0]?.slug || 'bucket-bunga'
+  router.push(`/kategori/${targetSlug}?search=${encodeURIComponent(searchQuery.value.trim())}`)
+}
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll);
@@ -332,7 +483,7 @@ const toggleMobileMenu = () => {
 
 // Fetch categories for dynamic navbar
 // Gunakan lazy: true agar API call tidak memblokir setup komponen
-const { data: categoriesData } = await useApi('/categories', { lazy: true });
+const { data: categoriesData } = useApi('/categories', { lazy: true });
 const categories = computed(() => categoriesData.value || []);
 
 // Function untuk close dropdowns
@@ -342,8 +493,6 @@ const closeDropdowns = () => {
 </script>
 
 <style scoped>
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Inter:wght@300;400;500;600;700&family=Lato:wght@300;400;700&display=swap');
-
 .font-playfair {
   font-family: 'Playfair Display', serif;
 }
@@ -394,119 +543,25 @@ const closeDropdowns = () => {
 /* MOBILE NAVBAR REDESIGN STYLE */
 @media (max-width: 1023px) {
   .navbar {
-    background: rgba(193, 128, 152, 0.92) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+    background: rgba(193, 128, 152, 0.95) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-top: none !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
-  }
-
-  .mobile-brand-container {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .mobile-brand-logo-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 38px;
-    width: 38px;
-    border-radius: 50%;
-    background: white;
-    padding: 4px;
-    box-shadow: 0 4px 12px rgba(132, 60, 82, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    transition: transform 0.25s ease;
-  }
-
-  .mobile-brand-logo-wrapper img {
-    height: 100%;
-    width: 100%;
-    object-fit: contain;
-  }
-
-  .mobile-brand-title-text {
-    font-family: 'Playfair Display', serif;
-    font-size: 15.5px;
-    font-weight: 800;
-    color: #ffffff;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  }
-
-  .mobile-brand-subtitle-text {
-    font-size: 9.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.18em;
-    color: rgba(255, 255, 255, 0.85);
-    line-height: 1;
-    margin-top: 1px;
-  }
-
-  .mobile-whatsapp-btn-modern {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 36px;
-    padding: 0 14px;
-    border-radius: 999px;
-    background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
-    color: white;
-    font-size: 12px;
-    font-weight: 700;
-    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.28);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    text-decoration: none;
-  }
-
-  .mobile-whatsapp-btn-modern:active {
-    transform: scale(0.96);
-    box-shadow: 0 2px 6px rgba(37, 211, 102, 0.15);
-  }
-
-  .mobile-hamburger-btn-modern {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 36px;
-    width: 36px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.12);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .mobile-hamburger-btn-modern:active {
-    transform: scale(0.95);
-    background: rgba(255, 255, 255, 0.18);
-  }
-}
-
-@media (min-width: 1024px) {
-  .mobile-brand-container {
-    display: none !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
   }
 }
 
 .mobile-menu-slide-enter-active,
 .mobile-menu-slide-leave-active {
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  max-height: 450px;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+  will-change: transform, opacity;
 }
 
 .mobile-menu-slide-enter-from,
 .mobile-menu-slide-leave-to {
   opacity: 0;
-  transform: translateY(-8px);
-  max-height: 0;
+  transform: translateY(-12px);
 }
 
 .nav-link {
@@ -640,17 +695,47 @@ const closeDropdowns = () => {
   gap: 8px;
   padding: 13px 18px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+  background: linear-gradient(135deg, #C18098 0%, #843C52 100%);
   color: white;
   font-size: 14.5px;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 6px 22px rgba(37, 211, 102, 0.3);
+  box-shadow: 0 6px 22px rgba(132, 60, 82, 0.2);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .mobile-menu__wa-btn-premium:active {
   transform: scale(0.97);
-  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
+  box-shadow: 0 4px 12px rgba(132, 60, 82, 0.15);
+}
+
+/* FADE SLIDE TRANSITION */
+.fade-slide-enter-active,
+.fade-slide-leave-active {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fade-slide-enter-from,
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+/* CUSTOM SCROLLBAR FOR SUGGESTIONS */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(193, 128, 152, 0.3);
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(193, 128, 152, 0.5);
 }
 </style>

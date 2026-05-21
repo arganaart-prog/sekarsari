@@ -4,35 +4,35 @@ const serviceCards = [
     title: "Bunga Fresh dari Petani Kami",
     description: "Menggunakan bunga segar berkualitas tinggi langsung dari petani setiap hari.",
     icon: "https://api.iconify.design/mdi/flower-outline.svg?color=%23ffffff",
-    image: "/images/layanan-unggulan/cards/card-fresh.png",
+    image: "/images/layanan-unggulan/cards/card-fresh.webp",
     tag: "Fresh Daily"
   },
   {
     title: "Pengerjaan Cepat 1-2 Jam",
     description: "Pesanan dikerjakan cepat tanpa mengurangi kualitas rangkaian bunga.",
     icon: "https://api.iconify.design/mdi/clock-time-eight-outline.svg?color=%23ffffff",
-    image: "/images/layanan-unggulan/cards/card-fast.png",
+    image: "/images/layanan-unggulan/cards/card-fast.webp",
     tag: "Fast Order"
   },
   {
     title: "Mesin Printing Sendiri",
     description: "Printing papan ucapan lebih cepat, rapi, dan bebas antrian.",
     icon: "https://api.iconify.design/mdi/printer-outline.svg?color=%23ffffff",
-    image: "/images/layanan-unggulan/cards/card-print.png",
+    image: "/images/layanan-unggulan/cards/card-print.webp",
     tag: "In House"
   },
   {
     title: "Perangkai Profesional",
     description: "Ditangani florist berpengalaman dengan standar kualitas tinggi.",
     icon: "https://api.iconify.design/mdi/account-tie-outline.svg?color=%23ffffff",
-    image: "/images/layanan-unggulan/cards/card-professional.png",
+    image: "/images/layanan-unggulan/cards/card-professional.webp",
     tag: "Expert"
   },
   {
     title: "Gratis Ongkir Dalam Kota",
     description: "Nikmati free ongkir khusus wilayah dalam kota Malang.",
     icon: "https://api.iconify.design/mdi/truck-fast-outline.svg?color=%23ffffff",
-    image: "/images/layanan-unggulan/cards/card-delivery.png",
+    image: "/images/layanan-unggulan/cards/card-delivery.webp",
     tag: "Free Delivery"
   }
 ];
@@ -71,19 +71,15 @@ const serviceHighlights = [
     <div class="soft-blur blur-one"></div>
     <div class="soft-blur blur-two"></div>
 
-    <img
-      src="/images/bunga-kiri.png"
-      alt=""
-      class="deco deco-left pointer-events-none"
+    <div
+      class="deco-left pointer-events-none"
       aria-hidden="true"
-    />
+    ></div>
 
-    <img
-      src="/images/bunga-kanan.png"
-      alt=""
-      class="deco deco-right pointer-events-none"
+    <div
+      class="deco-right pointer-events-none"
       aria-hidden="true"
-    />
+    ></div>
 
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 relative z-10">
 
@@ -243,28 +239,39 @@ const serviceHighlights = [
 }
 
 /* DECORATION */
-.deco {
+.deco-left,
+.deco-right {
   position: absolute;
   opacity: 0;
   z-index: 0;
+  pointer-events: none;
+  background-size: contain;
+  background-repeat: no-repeat;
+  width: 0;
+  height: 0;
 }
 
 .deco-left {
   left: 0;
   top: 0;
   transform: translate(-35%, -30%);
+  background-image: url('/images/bunga-kiri.png');
 }
 
 .deco-right {
   right: 0;
   top: 0;
   transform: translate(35%, -30%);
+  background-image: url('/images/bunga-kanan.png');
 }
 
 @media (min-width: 768px) {
-  .deco {
+  .deco-left,
+  .deco-right {
     opacity: 0.42;
     width: clamp(14rem, 18vw, 22rem);
+    height: clamp(14rem, 18vw, 22rem);
+    aspect-ratio: 1 / 1;
   }
 }
 
@@ -440,8 +447,8 @@ const serviceHighlights = [
   justify-content: center;
 }
 
-/* MOBILE */
-@media (max-width: 639px) {
+/* MOBILE & TABLET */
+@media (max-width: 768px) {
   .service-features {
     padding: 3.5rem 0;
   }
@@ -472,6 +479,13 @@ const serviceHighlights = [
 
   .feature-card {
     border-radius: 1.5rem;
+    backdrop-filter: none !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+  }
+
+  .card-tag {
+    backdrop-filter: none !important;
+    background: rgba(255, 255, 255, 0.95) !important;
   }
 
   .card-image-wrap {
@@ -496,7 +510,61 @@ const serviceHighlights = [
   }
 
   .feature-badges {
-    border-radius: 1.5rem;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    margin-top: 24px !important;
+  }
+
+  .feature-badge {
+    width: 100%;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    text-align: center !important;
+    background: #fff !important;
+    border: 1px solid rgba(232, 205, 214, 0.6) !important;
+    border-radius: 16px;
+    padding: 14px 8px !important;
+    box-shadow: 0 4px 12px rgba(132, 60, 82, 0.03);
+    gap: 8px !important;
+  }
+
+  .feature-badge .badge-icon {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, #fff3f6, #ffeaf0);
+    border: 1px solid rgba(214, 178, 190, 0.3);
+    border-radius: 12px;
+    box-shadow: none;
+    margin: 0 auto;
+  }
+
+  .feature-badge .badge-icon img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .feature-badge .flex-col {
+    align-items: center;
+    gap: 2px;
+  }
+
+  .feature-badge .font-bold {
+    font-size: 13px;
+    color: #35212b;
+  }
+
+  .feature-badge .opacity-80 {
+    font-size: 11.5px;
+    color: #6d545f;
+    opacity: 1;
   }
 }
 

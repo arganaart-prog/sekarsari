@@ -10,7 +10,7 @@ class Category extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'slug', 'icon', 'sort_order'];
+    protected $fillable = ['name', 'slug', 'icon', 'sort_order', 'mobile_layout_type'];
 
     protected static function booted(): void
     {

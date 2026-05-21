@@ -157,7 +157,7 @@ class SecurityHardeningTest extends TestCase
 
     public function test_security_headers_are_present(): void
     {
-        $this->get('/')
+        $this->get('/admin/login')
             ->assertOk()
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')

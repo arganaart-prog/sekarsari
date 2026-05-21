@@ -45,10 +45,10 @@ const petals = computed(() => {
 
 <style scoped>
 .petals {
-  position: fixed;
+  position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 30;
+  z-index: 2;
   overflow: hidden;
 }
 

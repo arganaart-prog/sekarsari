@@ -1,9 +1,15 @@
 <script setup>
-defineProps({
+const props = defineProps({
   cityName: {
     type: String,
     default: 'Malang'
   }
+})
+
+const { waMainLink } = useSiteConfig()
+const consultantWaLink = computed(() => {
+  const text = "Halo Sekarsari, saya butuh bantuan memilih rangkaian bunga yang elegan."
+  return `${waMainLink.value}?text=${encodeURIComponent(text)}`
 })
 </script>
 
@@ -22,8 +28,9 @@ defineProps({
           yang mampu mewakili pesan hati Anda untuk pengiriman ke {{ cityName }}.
         </p>
         <a 
-          href="https://wa.me/628123456789?text=Halo%20Sekarsari,%20saya%20butuh%20bantuan%20memilih%20rangkaian%20bunga%20yang%20elegan." 
+          :href="consultantWaLink" 
           target="_blank" 
+          rel="noopener noreferrer"
           class="wa-button"
         >
           <i class="ri-whatsapp-line"></i>

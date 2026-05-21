@@ -1,2 +1,0 @@
-"      <a\n        :href=\"getWhatsAppLink(product)\"\n        target=\"_blank\"\n        class=\"w-full mt-auto py-2.5 rounded-[12px] font-bold flex items-center justify-center gap-1.5\n               bg-[#F5E7EA] text-[#7A324E] hover:bg-[#E8CED3] transit
-<truncated 177 bytes>

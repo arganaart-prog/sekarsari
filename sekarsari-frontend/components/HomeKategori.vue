@@ -29,7 +29,7 @@ function getLink(base) {
     </div>
 
     <div class="kategori-section__container container mx-auto px-4">
-      <div class="kategori-section__header animate-on-scroll">
+      <div class="kategori-section__header">
         <span class="kategori-section__subtitle">PILIHAN TERBAIK</span>
         <h2 class="kategori-section__title">Kategori Produk {{ cityName }}</h2>
         <div class="kategori-section__divider">
@@ -41,7 +41,7 @@ function getLink(base) {
       </div>
 
       <div class="kategori-section__grid">
-        <NuxtLink :to="getLink('/kategori/bunga-papan?sub=congratulations')" class="kategori-card animate-on-scroll" style="animation-delay: 50ms;">
+        <NuxtLink :to="getLink('/kategori/bunga-papan?sub=congratulations')" class="kategori-card">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-congratulation 1.png" class="kategori-card__img" alt="Congratulations" />
@@ -51,7 +51,7 @@ function getLink(base) {
           </div>
         </NuxtLink>
 
-        <NuxtLink :to="getLink('/kategori/bunga-papan?sub=duka-cita')" class="kategori-card animate-on-scroll" style="animation-delay: 100ms;">
+        <NuxtLink :to="getLink('/kategori/bunga-papan?sub=duka-cita')" class="kategori-card">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-dukacita 1.png" class="kategori-card__img" alt="Duka Cita" />
@@ -61,7 +61,7 @@ function getLink(base) {
           </div>
         </NuxtLink>
 
-        <NuxtLink :to="getLink('/kategori/bunga-papan?sub=wedding')" class="kategori-card animate-on-scroll" style="animation-delay: 150ms;">
+        <NuxtLink :to="getLink('/kategori/bunga-papan?sub=wedding')" class="kategori-card">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-wedding 1.png" class="kategori-card__img" alt="Wedding" />
@@ -71,7 +71,7 @@ function getLink(base) {
           </div>
         </NuxtLink>
 
-        <NuxtLink :to="getLink('/kategori/bucket-bunga')" class="kategori-card animate-on-scroll" style="animation-delay: 100ms;">
+        <NuxtLink :to="getLink('/kategori/bucket-bunga')" class="kategori-card">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-bucket 1.png" class="kategori-card__img" alt="Hand Bouquet" />
@@ -81,7 +81,7 @@ function getLink(base) {
           </div>
         </NuxtLink>
 
-        <NuxtLink :to="getLink('/kategori/standing-flower')" class="kategori-card animate-on-scroll" style="animation-delay: 150ms;">
+        <NuxtLink :to="getLink('/kategori/standing-flower')" class="kategori-card">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-standing 1.png" class="kategori-card__img" alt="Standing Flower" />
@@ -91,7 +91,7 @@ function getLink(base) {
           </div>
         </NuxtLink>
 
-        <NuxtLink :to="getLink('/kategori/bunga-meja')" class="kategori-card animate-on-scroll" style="animation-delay: 200ms;">
+        <NuxtLink :to="getLink('/kategori/bunga-meja')" class="kategori-card">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-meja 1.png" class="kategori-card__img" alt="Bunga Meja" />
@@ -101,7 +101,7 @@ function getLink(base) {
           </div>
         </NuxtLink>
 
-        <NuxtLink :to="getLink('/kategori/paper-flower')" class="kategori-card animate-on-scroll" style="animation-delay: 250ms;">
+        <NuxtLink :to="getLink('/kategori/paper-flower')" class="kategori-card">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
             <img src="/images/cat-paper 1.png" class="kategori-card__img" alt="Paper Flower" />

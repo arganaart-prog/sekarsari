@@ -8,7 +8,7 @@
        <!-- ===============================
              1. BRAND + SOSMED (lebih besar)
         =============================== -->
-        <div class="md:ml-[10px]">
+        <div>
           <div class="flex items-center gap-4 mb-4">
             <div class="w-20 h-20 rounded-xl bg-white shadow flex items-center justify-center">
               <img src="/images/logo-sekarsari 1.png" class="w-16 h-16 object-contain" alt="Sekarsari Florist Malang Logo" />
@@ -25,19 +25,25 @@
           </p>
 
           <!-- SOSMED pindah ke bawah brand -->
-          <div class="flex items-center gap-3">
-            <a href="#" aria-label="TikTok" class="social-btn"><i class="ri-tiktok-fill"></i></a>
-            <a href="#" aria-label="Instagram" class="social-btn"><i class="ri-instagram-line"></i></a>
-            <a href="#" aria-label="X (Twitter)" class="social-btn"><i class="ri-twitter-x-line"></i></a>
-            <a href="#" aria-label="Facebook" class="social-btn"><i class="ri-facebook-circle-fill"></i></a>
-            <a href="#" aria-label="Threads" class="social-btn"><i class="ri-threads-line"></i></a>
+          <div v-if="socialLinks.length" class="flex items-center gap-3">
+            <a 
+              v-for="link in socialLinks" 
+              :key="link.name" 
+              :href="link.url" 
+              :aria-label="link.name" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              class="social-btn"
+            >
+              <i :class="link.icon"></i>
+            </a>
           </div>
         </div>
 
         <!-- ===============================
              2. Kategori Produk (digeser ke kiri)
         =============================== -->
-        <div class="md:ml-[120px]">
+        <div class="lg:justify-self-center">
           <h4 class="footer-title">Kategori Produk</h4>
 
           <ul class="footer-list-tight">
@@ -52,7 +58,7 @@
         <!-- ===============================
              3. Informasi (digeser ke kanan)
         =============================== -->
-        <div class="md:ml-[50px]">
+        <div class="lg:justify-self-center">
           <h4 class="footer-title">Informasi</h4>
 
           <ul class="footer-list-tight">
@@ -80,12 +86,12 @@
           </p>
 
           <p class="footer-contact-lg"><i class="ri-mail-line"></i> sekarsariflorist@gmail.com</p>
-          <a href="https://wa.me/6281111111111" target="_blank" class="footer-contact-lg hover:text-white/70 transition-colors block"><i class="ri-whatsapp-line"></i> +62 811 1111 1111 (Admin 1)</a>
-          <a href="https://wa.me/6282222222222" target="_blank" class="footer-contact-lg mb-3 hover:text-white/70 transition-colors block"><i class="ri-whatsapp-line"></i> +62 822 2222 2222 (Admin 2)</a>
+          <a :href="waAdmin1Link" target="_blank" rel="noopener noreferrer" class="footer-contact-lg hover:text-white/70 transition-colors block"><i class="ri-whatsapp-line"></i> {{ waAdmin1Display }} ({{ waAdmin1Label }})</a>
+          <a :href="waAdmin2Link" target="_blank" rel="noopener noreferrer" class="footer-contact-lg mb-3 hover:text-white/70 transition-colors block"><i class="ri-whatsapp-line"></i> {{ waAdmin2Display }} ({{ waAdmin2Label }})</a>
 
           <div class="pt-2 border-t border-white/20 mb-4">
             <p class="text-base font-medium">Buka Setiap Hari</p>
-            <p class="text-sm text-white/80">01:30 - 00:59 WIB</p>
+            <p class="text-sm text-white/80">03:00 - 24:00 WIB</p>
           </div>
 
           <!-- Metode pembayaran diposisikan rapat di kanan -->
@@ -114,7 +120,16 @@
 </template>
 
 <script setup>
-const { data: categories } = await useApi('/categories');
+const { data: categories } = useApi('/categories', { lazy: true });
+const { 
+  waAdmin1Link, 
+  waAdmin1Display, 
+  waAdmin1Label, 
+  waAdmin2Link, 
+  waAdmin2Display, 
+  waAdmin2Label,
+  socialLinks 
+} = useSiteConfig()
 </script>
 
 <style scoped>

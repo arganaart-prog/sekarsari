@@ -51,8 +51,9 @@
                 </NuxtLink>
 
                 <a
-                  href="https://wa.me/6281234567890"
+                  :href="waMainLink"
                   target="_blank"
+                  rel="noopener noreferrer"
                   class="w-full sm:w-auto px-6 py-3 bg-white border-2 border-pink-100 text-[#B45A72] hover:bg-pink-50 hover:border-pink-200 rounded-full transition-all flex items-center justify-center gap-2 font-medium text-sm shadow-sm"
                 >
                   <i class="ri-whatsapp-line text-lg"></i> Pesan Sekarang
@@ -269,7 +270,7 @@
         <div class="flex flex-col lg:flex-row items-center gap-16">
           <div class="lg:w-1/2">
              <div class="relative rounded-t-full p-2 border border-white/20 shadow-2xl">
-               <img src="/images/why-choose-florist.png" alt="Elegance" class="w-full aspect-[4/5] object-cover rounded-t-full" />
+               <img src="/images/why-choose-florist-1.webp" alt="Elegance" class="w-full aspect-[4/5] object-cover rounded-t-full" />
              </div>
           </div>
           <div class="lg:w-1/2 space-y-8 text-white">
@@ -307,7 +308,7 @@
             </ul>
             
             <div class="pt-8">
-              <a href="https://wa.me/6281234567890" target="_blank" class="inline-flex items-center gap-3 px-8 py-4 bg-white text-[#843C52] rounded-none hover:bg-pink-50 transition-colors uppercase tracking-wider text-xs font-bold shadow-xl hover:-translate-y-1">
+              <a :href="waMainLink" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 px-8 py-4 bg-white text-[#843C52] rounded-none hover:bg-pink-50 transition-colors uppercase tracking-wider text-xs font-bold shadow-xl hover:-translate-y-1">
                 Hubungi Konsultan Kami <span>→</span>
               </a>
             </div>
@@ -396,7 +397,7 @@
           Konsultasikan kebutuhan rangkaian bunga Anda kepada florist profesional kami. Kami siap mewujudkan visualisasi impian Anda.
         </p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
-          <a href="https://wa.me/6281234567890" target="_blank" class="px-10 py-4 bg-white text-[#843C52] hover:bg-pink-50 transition-all text-sm uppercase tracking-widest font-semibold rounded-none">
+          <a :href="waMainLink" target="_blank" rel="noopener noreferrer" class="px-10 py-4 bg-white text-[#843C52] hover:bg-pink-50 transition-all text-sm uppercase tracking-widest font-semibold rounded-none">
             Pesan via WhatsApp
           </a>
           <NuxtLink to="/kategori" class="px-10 py-4 bg-transparent border border-white/30 text-white hover:bg-white/10 transition-all text-sm uppercase tracking-widest font-semibold rounded-none">
@@ -412,6 +413,9 @@
 import Header from '~/components/Header.vue'
 import GallerySection from '~/components/GallerySection.vue'
 import Testimonials from '~/components/Testimonials.vue'
+
+const { waMainLink } = useSiteConfig()
+
 
 useSeo({
   title: 'Tentang Sekarsari Florist Malang | Toko Bunga Premium',
@@ -434,10 +438,10 @@ const values = [
 ]
 
 const services = [
-  { image: '/images/layanan-unggulan/cards/card-delivery.png', title: 'Pengiriman Cepat & Tepat Waktu', desc: 'Pesanan Anda dikirim dengan cepat dan aman untuk setiap jadwal.' },
-  { image: '/images/layanan-unggulan/cards/card-professional.png', title: 'Custom Design Sesuai Keinginan', desc: 'Kami menerima request desain sesuai referensi atau budget Anda.' },
-  { image: '/images/layanan-unggulan/cards/card-fast.png', title: 'Respon Cepat & Ramah', desc: 'Tim kami siap merespon dengan cepat melalui WhatsApp.' },
-  { image: '/images/layanan-unggulan/cards/card-fresh.png', title: 'Bunga Segar Berkualitas', desc: 'Kami hanya menggunakan bunga segar pilihan dengan standar terbaik.' },
+  { image: '/images/layanan-unggulan/cards/card-delivery.webp', title: 'Pengiriman Cepat & Tepat Waktu', desc: 'Pesanan Anda dikirim dengan cepat dan aman untuk setiap jadwal.' },
+  { image: '/images/layanan-unggulan/cards/card-professional.webp', title: 'Custom Design Sesuai Keinginan', desc: 'Kami menerima request desain sesuai referensi atau budget Anda.' },
+  { image: '/images/layanan-unggulan/cards/card-fast.webp', title: 'Respon Cepat & Ramah', desc: 'Tim kami siap merespon dengan cepat melalui WhatsApp.' },
+  { image: '/images/layanan-unggulan/cards/card-fresh.webp', title: 'Bunga Segar Berkualitas', desc: 'Kami hanya menggunakan bunga segar pilihan dengan standar terbaik.' },
 ]
 
 const stats = [

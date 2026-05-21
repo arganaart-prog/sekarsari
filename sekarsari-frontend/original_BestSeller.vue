@@ -1,2 +1,0 @@
-"          <!-- CONTENT (space putih diperkecil) -->\n          <div class=\"p-3 pt-2.5 text-center\">\n\n            <h3 class=\"name\">\n              {{ item.name }}\n            </h3>\n\n            <!-- PRODUCT CODE -->\n            <p class=\"text-[1
-<truncated 1217 bytes>

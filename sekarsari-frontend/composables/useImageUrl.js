@@ -9,5 +9,6 @@ export const useImageUrl = (imagePath) => {
   }
 
   // Gabungkan baseUrl storage
-  return `${useApiBase().replace('/api', '')}/storage/${imagePath}`;
+  const rawUrl = `${useApiBase().replace('/api', '')}/storage/${imagePath}`;
+  return useNormalizeAssetUrl(rawUrl);
 };

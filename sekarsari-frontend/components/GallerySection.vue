@@ -105,6 +105,9 @@ const bottomRowDesktop = ref(null)
 const topRowMobile = ref(null)
 const bottomRowMobile = ref(null)
 
+const isSectionVisible = ref(false)
+let observer = null
+
 let topDesktopPaused = false
 let bottomDesktopPaused = false
 let topMobilePaused = false
@@ -131,14 +134,16 @@ const animateDesktop = () => {
     return
   }
 
-  if (!topDesktopPaused) {
-    top.scrollLeft += 0.9
-    if (top.scrollLeft >= top.scrollWidth / 2) top.scrollLeft = 0
-  }
+  if (isSectionVisible.value) {
+    if (!topDesktopPaused) {
+      top.scrollLeft += 0.9
+      if (top.scrollLeft >= top.scrollWidth / 2) top.scrollLeft = 0
+    }
 
-  if (!bottomDesktopPaused) {
-    bottom.scrollLeft -= 0.9
-    if (bottom.scrollLeft <= 0) bottom.scrollLeft = bottom.scrollWidth / 2
+    if (!bottomDesktopPaused) {
+      bottom.scrollLeft -= 0.9
+      if (bottom.scrollLeft <= 0) bottom.scrollLeft = bottom.scrollWidth / 2
+    }
   }
 
   desktopFrame = requestAnimationFrame(animateDesktop)
@@ -153,20 +158,32 @@ const animateMobile = () => {
     return
   }
 
-  if (!topMobilePaused) {
-    top.scrollLeft += 0.65
-    if (top.scrollLeft >= top.scrollWidth / 2) top.scrollLeft = 0
-  }
+  if (isSectionVisible.value) {
+    if (!topMobilePaused) {
+      top.scrollLeft += 0.65
+      if (top.scrollLeft >= top.scrollWidth / 2) top.scrollLeft = 0
+    }
 
-  if (!bottomMobilePaused) {
-    bottom.scrollLeft -= 0.65
-    if (bottom.scrollLeft <= 0) bottom.scrollLeft = bottom.scrollWidth / 2
+    if (!bottomMobilePaused) {
+      bottom.scrollLeft -= 0.65
+      if (bottom.scrollLeft <= 0) bottom.scrollLeft = bottom.scrollWidth / 2
+    }
   }
 
   mobileFrame = requestAnimationFrame(animateMobile)
 }
 
 onMounted(() => {
+  const el = document.getElementById('galeri')
+  if (el) {
+    observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        isSectionVisible.value = entry.isIntersecting
+      })
+    }, { threshold: 0.02 })
+    observer.observe(el)
+  }
+
   setTimeout(() => {
     if (topRowDesktop.value) topRowDesktop.value.scrollLeft = 0
     if (bottomRowDesktop.value) bottomRowDesktop.value.scrollLeft = bottomRowDesktop.value.scrollWidth / 2
@@ -179,6 +196,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  if (observer) observer.disconnect()
   if (desktopFrame) cancelAnimationFrame(desktopFrame)
   if (mobileFrame) cancelAnimationFrame(mobileFrame)
 })

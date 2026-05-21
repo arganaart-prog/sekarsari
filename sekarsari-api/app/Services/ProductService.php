@@ -78,6 +78,7 @@ class ProductService
                     'id'            => $c->id,
                     'name'          => $c->name,
                     'slug'          => $c->slug,
+                    'mobile_layout_type' => $c->mobile_layout_type ?? 'slider',
                     'subcategories' => $c->subcategories->map(fn($s) => [
                         'id'   => $s->id,
                         'name' => $s->name,
@@ -119,6 +120,7 @@ class ProductService
                         'type'          => 'subcategorized',
                         'name'          => $cat->name,
                         'slug'          => $cat->slug,
+                        'mobile_layout_type' => $cat->mobile_layout_type ?? 'slider',
                         'subcategories' => $grouped,
                     ];
                 } else {
@@ -129,6 +131,7 @@ class ProductService
                         'type'  => 'regular',
                         'name'  => $cat->name,
                         'slug'  => $cat->slug,
+                        'mobile_layout_type' => $cat->mobile_layout_type ?? 'slider',
                         'items' => $items,
                     ];
                 }
@@ -151,6 +154,7 @@ class ProductService
                     'id'            => $c->id,
                     'name'          => $c->name,
                     'slug'          => $c->slug,
+                    'mobile_layout_type' => $c->mobile_layout_type ?? 'slider',
                     'subcategories' => $c->subcategories->map(fn($s) => [
                         'id'   => $s->id,
                         'name' => $s->name,
@@ -195,6 +199,7 @@ class ProductService
                         'type'          => 'subcategorized',
                         'name'          => $cat->name,
                         'slug'          => $cat->slug,
+                        'mobile_layout_type' => $cat->mobile_layout_type ?? 'slider',
                         'subcategories' => $grouped,
                     ];
                 } else {
@@ -205,6 +210,7 @@ class ProductService
                         'type'  => 'regular',
                         'name'  => $cat->name,
                         'slug'  => $cat->slug,
+                        'mobile_layout_type' => $cat->mobile_layout_type ?? 'slider',
                         'items' => $items,
                     ];
                 }

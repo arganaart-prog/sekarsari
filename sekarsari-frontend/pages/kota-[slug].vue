@@ -14,11 +14,14 @@ const endpoint = computed(() => {
   return `/cities/${route.params.slug}`
 })
 
-const { data, pending, error, refresh } = await useApi(endpoint, {
-  key: computed(() => `city-page-${route.params.slug}`),
+const cityPagePromise = useApi(endpoint, {
+  key: `city-page-${route.params.slug}`,
   watch: [endpoint]
 })
-const { data: citiesData } = await useApi('/cities')
+const citiesPromise = useApi('/cities')
+await Promise.all([cityPagePromise, citiesPromise])
+const { data, pending, error, refresh } = cityPagePromise
+const { data: citiesData } = citiesPromise
 const config = useRuntimeConfig()
 const allCities = computed(() => citiesData.value?.cities || [])
 
@@ -191,10 +194,7 @@ useSeo({
     <!-- HEADER -->
     <Header />
 
-    <!-- Falling petals overlay -->
-    <ClientOnly>
-      <FallingPetals :count="14" />
-    </ClientOnly>
+
 
     <div v-if="pending" class="state-box py-20 text-center">
       Memuat toko kota...

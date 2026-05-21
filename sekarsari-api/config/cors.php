@@ -17,6 +17,23 @@ if (empty($configuredOrigins)) {
             'http://127.0.0.1:3001',
         ]);
 
+        // Secara dinamis menambahkan Origin saat ini jika berasal dari jaringan lokal atau terowongan tunneling
+        if (isset($_SERVER['HTTP_ORIGIN'])) {
+            $origin = $_SERVER['HTTP_ORIGIN'];
+            if (
+                str_starts_with($origin, 'http://192.168.') || 
+                str_starts_with($origin, 'http://10.') || 
+                str_starts_with($origin, 'http://172.') ||
+                str_starts_with($origin, 'http://localhost:') ||
+                str_starts_with($origin, 'http://127.0.0.1:') ||
+                str_ends_with($origin, '.loca.lt') ||
+                str_ends_with($origin, '.ngrok-free.app') ||
+                str_ends_with($origin, '.ngrok.io')
+            ) {
+                $configuredOrigins[] = $origin;
+            }
+        }
+
         $allowedOriginPatterns = [
             '#^http://10(?:\.\d{1,3}){3}:(?:3000|3001)$#',
             '#^http://172\.(?:1[6-9]|2\d|3[0-1])(?:\.\d{1,3}){2}:(?:3000|3001)$#',
