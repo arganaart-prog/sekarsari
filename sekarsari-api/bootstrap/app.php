@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             );
         }
 
+        $middleware->append(\App\Http\Middleware\XRequestIdMiddleware::class);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
 
         $middleware->api(prepend: [
@@ -41,13 +42,16 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
+            $traceId = (string) ($request->attributes->get('request_id')
+                ?? $request->header('X-Request-Id', ''));
+
             if ($e instanceof ValidationException) {
                 return response()->json([
                     'code' => 'VALIDATION_ERROR',
                     'message' => 'Data yang dikirim tidak valid.',
                     'errors' => $e->errors(),
-                    'trace_id' => $request->header('X-Request-Id'),
-                ], 422);
+                    'trace_id' => $traceId,
+                ], 422)->header('X-Request-Id', $traceId);
             }
 
             $status = $e instanceof HttpExceptionInterface
@@ -62,7 +66,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     ? ($status >= 500 ? 'Terjadi gangguan pada server.' : ($e->getMessage() ?: 'Permintaan tidak dapat diproses.'))
                     : $e->getMessage(),
                 'errors' => [],
-                'trace_id' => $request->header('X-Request-Id'),
-            ], $status);
+                'trace_id' => $traceId,
+            ], $status)->header('X-Request-Id', $traceId);
         });
     })->create();
