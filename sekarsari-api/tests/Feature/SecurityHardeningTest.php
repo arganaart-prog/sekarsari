@@ -131,21 +131,35 @@ class SecurityHardeningTest extends TestCase
     {
         config(['services.gemini.key' => null]);
 
+        $first = $this->postJson('/api/chat', [
+            'name' => 'User',
+            'phone' => '+6281234567890',
+            'message' => 'Halo pertama',
+        ]);
+        $first->assertOk();
+
+        $sessionId = (string) $first->json('session_id');
+        $sessionToken = (string) $first->json('session_token');
+
         for ($i = 0; $i < 10; $i++) {
-            $this->postJson('/api/chat', [
-                'session_id' => 'sess_limit',
+            $response = $this->postJson('/api/chat', [
+                'session_id' => $sessionId,
+                'session_token' => $sessionToken,
                 'name' => 'User',
                 'phone' => '+6281234567890',
                 'message' => 'Halo '.$i,
-            ])->assertOk();
+            ]);
+            $response->assertOk();
+            $sessionToken = (string) $response->json('session_token', $sessionToken);
         }
 
         $this->postJson('/api/chat', [
-            'session_id' => 'sess_limit',
+            'session_id' => $sessionId,
+            'session_token' => $sessionToken,
             'name' => 'User',
             'phone' => '+6281234567890',
             'message' => 'Halo lagi',
-        ])->assertTooManyRequests();
+        ])->assertStatus(429);
     }
 
     public function test_public_api_mutations_are_disabled(): void

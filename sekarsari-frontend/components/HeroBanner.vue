@@ -439,7 +439,7 @@ onBeforeUnmount(() => {
   from { opacity: 0; transform: translateX(40px); }
   to { opacity: 1; transform: translateX(0); }
 }
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .hero__container {
     grid-template-columns: 1fr;
     text-align: center;
@@ -475,6 +475,47 @@ onBeforeUnmount(() => {
   .hero__fade-bottom { height: 80px; }
 }
 
+@media (min-width: 1024px) {
+  .hero {
+    max-height: none;
+    min-height: 680px;
+  }
+}
+
+/* Desktop Site on Mobile (1024px - 1279px) */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .hero__container {
+    max-width: 960px;
+    padding: 80px 32px 60px;
+    gap: 24px;
+  }
+  .hero__title {
+    font-size: clamp(34px, 4vw, 48px);
+  }
+  .hero__subtitle {
+    font-size: 15px;
+  }
+  .hero__bouquet {
+    max-width: 480px;
+  }
+  .hero__cta-btn {
+    padding: 13px 24px;
+    font-size: 14px;
+  }
+  .hero__city {
+    font-size: 17px;
+    margin-top: 20px;
+  }
+  .hero__city-name {
+    font-size: 22px;
+  }
+  .hero__bg::before,
+  .hero__bg::after {
+    width: min(180px, 18vw);
+    height: min(280px, 35vh);
+  }
+}
+
 @media (min-width: 1600px) {
   .hero {
     min-height: 860px;
@@ -482,6 +523,92 @@ onBeforeUnmount(() => {
 
   .hero__title {
     font-size: 68px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .hero {
+    max-height: 1080px;
+  }
+  .hero__container {
+    max-width: 1600px;
+  }
+  .hero__title {
+    font-size: 76px;
+  }
+  .hero__subtitle {
+    font-size: 20px;
+  }
+  .hero__bouquet {
+    max-width: 600px;
+  }
+}
+
+@media (min-width: 2560px) {
+  .hero {
+    max-height: 1360px;
+  }
+  .hero__container {
+    max-width: 2100px;
+    gap: 80px;
+  }
+  .hero__title {
+    font-size: 92px;
+  }
+  .hero__subtitle {
+    font-size: 24px;
+    margin-top: 28px;
+  }
+  .hero__bouquet {
+    max-width: 760px;
+  }
+  .hero__actions {
+    margin-top: 40px;
+    gap: 24px;
+  }
+  .hero__cta-btn {
+    padding: 20px 42px;
+    font-size: 18px;
+    border-radius: 16px;
+  }
+}
+
+@media (min-width: 3840px) {
+  .hero {
+    max-height: 1800px;
+  }
+  .hero__container {
+    max-width: 2800px;
+    gap: 120px;
+  }
+  .hero__title {
+    font-size: 120px;
+  }
+  .hero__subtitle {
+    font-size: 32px;
+    margin-top: 36px;
+  }
+  .hero__bouquet {
+    max-width: 1000px;
+  }
+  .hero__actions {
+    margin-top: 60px;
+    gap: 36px;
+  }
+  .hero__cta-btn {
+    padding: 26px 56px;
+    font-size: 24px;
+    border-radius: 20px;
+  }
+  .hero__city {
+    margin-top: 40px;
+    font-size: 28px;
+  }
+  .hero__city-name {
+    font-size: 36px;
+  }
+  .hero__city-static i {
+    font-size: 36px;
   }
 }
 </style>

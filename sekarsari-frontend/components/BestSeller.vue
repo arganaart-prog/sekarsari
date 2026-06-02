@@ -304,6 +304,30 @@ function stopAutoSlide() {
   scrollbar-width: none;
 }
 
+/* ── Desktop Site on Mobile / Low-Res Desktop (1024px - 1279px) ── */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .best-card {
+    min-width: 180px !important;
+  }
+  .best-image-wrapper {
+    height: 150px !important;
+  }
+  .name {
+    font-size: 13.5px !important;
+  }
+  .price-promo,
+  .price-normal {
+    font-size: 15.5px !important;
+  }
+  .price-original {
+    font-size: 12px !important;
+  }
+  .buy-button {
+    padding: 9px 0 !important;
+    font-size: 12px !important;
+  }
+}
+
 @media (max-width: 767px) {
   #bestSellerSlider {
     gap: 12px !important;

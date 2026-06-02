@@ -285,6 +285,29 @@ const getWhatsAppLink = (product) => {
   }
 }
 
+/* ── Desktop Site on Mobile / Low-Res Desktop (1024px - 1279px) ── */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .product-card__cta {
+    padding: 10px 4px !important;
+    font-size: 12px !important;
+    gap: 4px !important;
+  }
+  .product-card__cta-icon {
+    width: 14px !important;
+    height: 14px !important;
+  }
+  .product-card__name {
+    font-size: 13.5px !important;
+  }
+  .product-card__price {
+    font-size: 15.5px !important;
+  }
+  .product-card__price-original {
+    font-size: 12px !important;
+  }
+}
+
+
 /* ── Extra Mobile (max-width: 480px) ── */
 @media (max-width: 480px) {
   .product-card__cta-icon {

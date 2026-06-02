@@ -306,6 +306,29 @@ const isFaqOpen = (index) => openFaq.value === index
   height: 24px;
 }
 
+/* Desktop Site on Mobile / Low-Res Desktop (1024px - 1279px) */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .faq-section__container {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+  .faq-section__header {
+    margin-bottom: 40px !important;
+  }
+  .faq-section__desc {
+    font-size: 16px !important;
+  }
+  .faq-question {
+    padding: 18px 20px !important;
+  }
+  .faq-question h3 {
+    font-size: 16px !important;
+  }
+  .faq-answer__inner {
+    padding: 18px 20px !important;
+  }
+}
+
 @media (max-width: 640px) {
   .faq-section {
     padding: 56px 0;

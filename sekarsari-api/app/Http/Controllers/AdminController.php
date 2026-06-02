@@ -27,21 +27,32 @@ class AdminController extends Controller
      */
     private function handleBase64Image(Request $request)
     {
-        if ($request->filled('cropped_image_base64')) {
-            $base64 = $request->input('cropped_image_base64');
-            @list($type, $file_data) = explode(';', $base64);
-            @list(, $file_data) = explode(',', $file_data);
-            $file_data = base64_decode($file_data);
-
-            if ($file_data !== false) {
-                $tempPath = sys_get_temp_dir() . '/' . uniqid('crop_', true) . '.jpg';
-                file_put_contents($tempPath, $file_data);
-                $uploadedFile = new \Illuminate\Http\UploadedFile($tempPath, 'image.jpg', 'image/jpeg', null, true);
-                
-                // Replace the 'image' file in the request with our dynamically created UploadedFile
-                $request->files->set('image', $uploadedFile);
-            }
+        if (!$request->filled('cropped_image_base64')) {
+            return;
         }
+
+        $base64 = (string) $request->input('cropped_image_base64');
+
+        // Validate data URI format and allowed MIME types
+        if (!preg_match('#^data:(image/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=\r\n]+)$#', $base64, $matches)) {
+            return;
+        }
+
+        $cleanBase64 = preg_replace('/\s+/', '', $matches[2]);
+        $fileData = base64_decode($cleanBase64, true);
+
+        if ($fileData === false || strlen($fileData) > 2 * 1024 * 1024) {
+            return;
+        }
+
+        $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        $ext = $extensions[$matches[1]] ?? 'jpg';
+
+        $tempPath = sys_get_temp_dir() . '/' . uniqid('crop_', true) . '.' . $ext;
+        file_put_contents($tempPath, $fileData);
+
+        $uploadedFile = new \Illuminate\Http\UploadedFile($tempPath, 'image.' . $ext, $matches[1], null, true);
+        $request->files->set('image', $uploadedFile);
     }
 
     /* ---------------------------------------------
@@ -57,7 +68,7 @@ class AdminController extends Controller
         $query = Product::with(['category', 'subcategory', 'cities'])->orderBy('sort_order');
 
         if (!empty($filters['search'])) {
-            $search = $filters['search'];
+            $search = str_replace(['%', '_'], ['\\%', '\\_'], $filters['search']);
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'LIKE', "%{$search}%")
                   ->orWhere('product_code', 'LIKE', "%{$search}%");

@@ -133,7 +133,26 @@ const consultantWaLink = computed(() => {
   font-size: 22px;
 }
 
-@media (max-width: 1024px) {
+/* Desktop Site on Mobile / Low-Res Desktop (1024px - 1279px) */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .consultant-content {
+    padding: 30px !important;
+  }
+  .consultant-content h3 {
+    font-size: 23px !important;
+    margin-bottom: 12px !important;
+  }
+  .consultant-content p {
+    font-size: 14px !important;
+    margin-bottom: 20px !important;
+  }
+  .wa-button {
+    padding: 12px 24px !important;
+    font-size: 14px !important;
+  }
+}
+
+@media (max-width: 1023px) {
   .consultant-content {
     padding: 30px;
   }

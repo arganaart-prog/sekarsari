@@ -9,17 +9,17 @@
              1. BRAND + SOSMED (lebih besar)
         =============================== -->
         <div>
-          <div class="flex items-center gap-4 mb-4">
-            <div class="w-20 h-20 rounded-xl bg-white shadow flex items-center justify-center">
-              <img src="/images/logo-sekarsari 1.png" class="w-16 h-16 object-contain" alt="Sekarsari Florist Malang Logo" />
+          <div class="flex items-center gap-3 lg:gap-4 mb-4">
+            <div class="footer-logo-container w-14 h-14 lg:w-20 lg:h-20 rounded-xl bg-white shadow flex items-center justify-center flex-shrink-0">
+              <img src="/images/logo-sekarsari.png" class="footer-logo-img w-10 h-10 lg:w-16 lg:h-16 object-contain" alt="Sekarsari Florist Malang Logo" />
             </div>
-            <div class="flex-1">
-              <h3 class="text-3xl font-bold leading-tight">Sekarsari Florist Malang</h3>
-              <p class="text-lg text-white/85 -mt-1 leading-tight">Fresh Flower Everyday</p>
+            <div class="flex-1 min-w-0">
+              <h3 class="footer-brand-title text-xl lg:text-3xl font-bold leading-tight">Sekarsari Florist Malang</h3>
+              <p class="footer-brand-subtitle text-sm lg:text-lg text-white/85 -mt-1 leading-tight">Fresh Flower Everyday</p>
             </div>
           </div>
 
-          <p class="text-base text-white/90 leading-relaxed max-w-sm mb-6">
+          <p class="text-sm lg:text-base text-white/90 leading-relaxed max-w-sm mb-6">
             Sekarsari Florist Malang menyediakan bucket bunga, bunga papan, dan rangkaian premium
             dengan pengerjaan cepat & kualitas terbaik.
           </p>
@@ -162,5 +162,45 @@ const {
 
 .bank-icon-lg {
   @apply w-14 h-9 bg-white rounded-md shadow-sm p-1 object-contain;
+}
+
+/* Desktop Site on Mobile (1024px - 1279px) */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .footer-logo-container {
+    width: 56px !important;
+    height: 56px !important;
+  }
+  .footer-logo-img {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .footer-brand-title {
+    font-size: 20px !important;
+  }
+  .footer-brand-subtitle {
+    font-size: 13px !important;
+  }
+  .footer-title {
+    font-size: 17px;
+    margin-bottom: 10px;
+  }
+  .footer-link-lg {
+    font-size: 15px;
+  }
+  .footer-text-lg {
+    font-size: 14px;
+  }
+  .footer-contact-lg {
+    font-size: 14px;
+  }
+  .social-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+  .bank-icon-lg {
+    width: 48px;
+    height: 32px;
+  }
 }
 </style>

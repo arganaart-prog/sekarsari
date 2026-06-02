@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\ChatMessage;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 class ChatController extends Controller
 {
@@ -13,11 +15,21 @@ class ChatController extends Controller
     {
         $validated = $request->validate([
             'session_id' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'session_token' => ['nullable', 'string', 'max:128'],
         ]);
 
         $sessionId = $validated['session_id'] ?? null;
         if (!$sessionId) {
             return response()->json([]);
+        }
+
+        if (!$this->isRegisteredSession($sessionId)) {
+            return response()->json([]);
+        }
+
+        $providedToken = $validated['session_token'] ?? null;
+        if (!$providedToken || !$this->isValidSessionToken($sessionId, $providedToken)) {
+            return response()->json(['message' => 'Invalid or expired session token.'], 403);
         }
 
         $messages = ChatMessage::where('session_id', $sessionId)
@@ -30,13 +42,29 @@ class ChatController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'session_id' => ['required', 'string', 'max:80', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'session_id' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'session_token' => ['nullable', 'string', 'max:128'],
             'name' => ['nullable', 'string', 'max:80'],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+().\s-]+$/'],
             'message' => ['required', 'string', 'max:1200'],
         ]);
 
-        $message = ChatMessage::create($validated);
+        $sessionId = $validated['session_id'] ?? $this->generateSessionId();
+        $providedToken = $validated['session_token'] ?? null;
+        $isRegisteredSession = $this->isRegisteredSession($sessionId);
+
+        if ($isRegisteredSession && (!$providedToken || !$this->isValidSessionToken($sessionId, $providedToken))) {
+            return response()->json(['message' => 'Invalid or expired session token.'], 403);
+        }
+
+        $message = ChatMessage::create([
+            'session_id' => $sessionId,
+            'name' => $validated['name'] ?? null,
+            'phone' => $validated['phone'] ?? null,
+            'message' => $validated['message'],
+        ]);
+
+        $sessionToken = $this->issueSessionToken($sessionId);
 
         try {
             $this->generateAIResponse($message);
@@ -44,12 +72,64 @@ class ChatController extends Controller
             \Log::error('Chat Store Error: '.$e->getMessage());
         }
 
-        return response()->json($message);
+        return response()->json([
+            'session_id' => $sessionId,
+            'message' => $message,
+            'session_token' => $sessionToken,
+        ]);
+    }
+
+    private function generateSessionId(): string
+    {
+        return 'sess_'.Str::lower(Str::random(20));
+    }
+
+    private function sessionTokenCacheKey(string $sessionId): string
+    {
+        return 'chat_session_token:'.$sessionId;
+    }
+
+    private function issueSessionToken(string $sessionId): string
+    {
+        $token = Str::random(64);
+        Cache::put($this->sessionTokenCacheKey($sessionId), $token, now()->addDay());
+
+        return $token;
+    }
+
+    private function getStoredSessionToken(string $sessionId): ?string
+    {
+        $value = Cache::get($this->sessionTokenCacheKey($sessionId));
+
+        return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    private function isRegisteredSession(string $sessionId): bool
+    {
+        if ($this->getStoredSessionToken($sessionId)) {
+            return true;
+        }
+
+        return ChatMessage::where('session_id', $sessionId)->exists();
+    }
+
+    private function isValidSessionToken(string $sessionId, ?string $token): bool
+    {
+        if (!$token) {
+            return false;
+        }
+
+        $storedToken = $this->getStoredSessionToken($sessionId);
+        if (!$storedToken) {
+            return false;
+        }
+
+        return hash_equals($storedToken, $token);
     }
 
     private function generateAIResponse(ChatMessage $guestMessage): void
     {
-        $apiKey = config('services.gemini.key') ?? env('GEMINI_API_KEY');
+        $apiKey = config('services.gemini.key');
         if (!$apiKey) {
             \Log::warning('Gemini API Key tidak ditemukan.');
             $this->sendFallbackMessage($guestMessage);
@@ -120,16 +200,21 @@ PROMPT;
             $response = null;
 
             foreach ($models as $model) {
-                $apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
+                $apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
 
-                $response = Http::post($apiUrl, [
+                $response = Http::withHeaders([
+                    'x-goog-api-key' => $apiKey,
+                ])->connectTimeout(5)
+                    ->timeout(20)
+                    ->retry(2, 250)
+                    ->post($apiUrl, [
                     'contents' => [['parts' => [['text' => $prompt]]]],
                     'generationConfig' => [
                         'temperature' => 0.85,
                         'topP' => 0.92,
                         'topK' => 40,
                     ],
-                ]);
+                    ]);
 
                 if ($response->successful()) {
                     break;
@@ -214,16 +299,7 @@ PROMPT;
         ]);
     }
 
-    private function sendErrorMessage(string $sessionId): void
-    {
-        ChatMessage::create([
-            'session_id' => $sessionId,
-            'name' => 'Sekar',
-            'message' => 'Maaf Kak, Sekar sedang sibuk sebentar. Coba kirim pesan lagi dalam beberapa saat ya.',
-            'is_admin' => true,
-            'is_read' => false,
-        ]);
-    }
+
 
     /**
      * @return array<int, int>

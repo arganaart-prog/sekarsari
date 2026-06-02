@@ -269,7 +269,7 @@ onBeforeUnmount(() => { cancelAnimationFrame(raf) })
 }
 
 /* ── Responsive ── */
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .psc {
     min-height: 320px;
   }

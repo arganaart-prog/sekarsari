@@ -1,8 +1,8 @@
 <template>
   <div class="fixed inset-0 pointer-events-none z-[9999]">
     
-    <!-- WHATSAPP VERTICAL TAB (Sisi Kanan) - Hanya Desktop -->
-    <div class="wa-tab-wrapper fixed right-0 top-[58%] -translate-y-1/2 z-[10000] pointer-events-auto hidden lg:block">
+    <!-- WHATSAPP VERTICAL TAB (Sisi Kanan) - Desktop & Mobile -->
+    <div class="wa-tab-wrapper fixed right-0 bottom-[84px] lg:bottom-auto lg:top-[58%] translate-y-0 lg:-translate-y-1/2 z-[10000] pointer-events-auto block">
       <a 
         :href="waMainLink" 
         target="_blank"
@@ -15,9 +15,9 @@
         </div>
 
         <!-- Teks Vertikal -->
-        <div class="mt-2.5 flex flex-col items-center gap-2 transition-opacity duration-300 group-hover:opacity-100">
-          <div class="[writing-mode:vertical-lr] text-[7.5px] font-semibold uppercase tracking-[0.2em] text-[#843C52]/75 group-hover:text-[#843C52]">
-            Pesan WhatsApp
+        <div class="mt-2.5 flex flex-col items-center gap-2 transition-opacity duration-300">
+          <div class="[writing-mode:vertical-lr] text-[7.5px] font-bold uppercase tracking-[0.2em] text-[#843C52]/75 group-hover:text-[#843C52] whitespace-nowrap">
+            Pesan Sekarang
           </div>
           <div class="h-5 w-[2px] rounded-full bg-[#B45A72]/25 transition-all duration-300 group-hover:h-7 group-hover:bg-[#B45A72]/50"></div>
         </div>
@@ -37,6 +37,10 @@
       <div 
         v-if="isOpen" 
         ref="chatWindow"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="chat-title"
+        aria-describedby="chat-subtitle"
         class="chat-window fixed right-0 top-0 bottom-0 w-80 md:w-[400px] bg-white shadow-[-10px_0_40px_rgba(0,0,0,0.15)] overflow-hidden flex flex-col pointer-events-auto z-[10001] transition-all duration-300 ease-in-out"
       >
         <!-- Header -->
@@ -52,8 +56,8 @@
               <div class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-[#B45A72] animate-pulse"></div>
             </div>
             <div>
-              <h3 class="font-bold text-sm text-white leading-tight tracking-wide">Sekar</h3>
-              <p class="text-[10px] text-white/70 flex items-center gap-1"><span class="inline-block w-1.5 h-1.5 bg-emerald-400 rounded-full"></span> Online sekarang</p>
+              <h3 id="chat-title" class="font-bold text-sm text-white leading-tight tracking-wide">Sekar</h3>
+              <p id="chat-subtitle" class="text-[10px] text-white/70 flex items-center gap-1"><span class="inline-block w-1.5 h-1.5 bg-emerald-400 rounded-full"></span> Online sekarang</p>
             </div>
           </div>
           <button @click="isOpen = false" class="w-8 h-8 flex items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 hover:text-white transition-all">
@@ -73,12 +77,13 @@
             <div class="w-full px-4 space-y-3">
               <div class="relative">
                 <i class="ri-user-smile-line absolute left-3.5 top-1/2 -translate-y-1/2 text-[#B45A72]/50"></i>
-                <input v-model="formData.name" type="text" placeholder="Siapa nama kamu?" class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#B45A72] focus:ring-1 focus:ring-[#B45A72]/20 text-[13px] bg-white transition-all" />
+                <input v-model="formData.name" aria-label="Nama pengguna" type="text" placeholder="Siapa nama kamu?" class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#B45A72] focus:ring-1 focus:ring-[#B45A72]/20 text-[13px] bg-white transition-all" />
               </div>
               <div class="relative">
                 <i class="ri-whatsapp-line absolute left-3.5 top-1/2 -translate-y-1/2 text-[#B45A72]/60"></i>
-                <input v-model="formData.phone" type="tel" placeholder="Nomor WhatsApp" class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#B45A72] focus:ring-1 focus:ring-[#B45A72]/20 text-[13px] bg-white transition-all" />
+                <input v-model="formData.phone" aria-label="Nomor WhatsApp" type="tel" placeholder="Nomor WhatsApp" class="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:border-[#B45A72] focus:ring-1 focus:ring-[#B45A72]/20 text-[13px] bg-white transition-all" />
               </div>
+              <p v-if="formError" class="text-[11px] text-red-600 px-1">{{ formError }}</p>
               <button @click="startSession" class="w-full bg-[#B45A72] text-white py-3 rounded-xl text-[13px] font-semibold hover:bg-[#9a4a62] transition-all active:scale-[0.98] pointer-events-auto flex items-center justify-center gap-2">
                 <i class="ri-chat-smile-2-line"></i> Mulai Ngobrol
               </button>
@@ -204,6 +209,7 @@
               v-model="newMessage" 
               @keyup.enter="handleSend"
               type="text" 
+              aria-label="Ketik pesan untuk Sekar"
               placeholder="Ketik pesan..." 
               class="flex-1 px-3 py-2 bg-transparent border-none focus:ring-0 text-[13px] outline-none text-gray-700 placeholder-gray-400"
             />
@@ -222,6 +228,7 @@
 
     <!-- TOMBOL TOGGLE (Pojok Kanan Bawah) - Sembunyikan jika Chat Terbuka -->
     <div v-if="!isOpen" class="fixed bottom-5 right-4 lg:bottom-6 lg:right-6 z-[10001] pointer-events-auto">
+
       <!-- Desktop: Full button -->
       <button 
         @click="isOpen = true"
@@ -258,6 +265,7 @@ const msgContainer = ref(null)
 const unreadCount = ref(0)
 const isTyping = ref(false)
 const isSending = ref(false)
+const formError = ref('')
 const carouselIndex = ref({})
 
 const slideCarousel = (msgId, direction, total) => {
@@ -286,7 +294,20 @@ const formData = ref({
 
 const config = useRuntimeConfig()
 const sessionId = ref('')
+const sessionToken = ref('')
 const chatEndpoint = computed(() => `${useApiBase()}/chat`)
+
+const saveSessionId = (id) => {
+  if (!id) return
+  sessionId.value = id
+  localStorage.setItem('chat_session_id', id)
+}
+
+const saveSessionToken = (token) => {
+  if (!token) return
+  sessionToken.value = token
+  localStorage.setItem('chat_session_token', token)
+}
 
 /* ── Polling & Performance Optimization ── */
 let pollTimeoutId = null
@@ -344,27 +365,20 @@ onMounted(() => {
 
   if (timestamp && now - parseInt(timestamp) > oneDay) {
     localStorage.removeItem('chat_session_id')
+    localStorage.removeItem('chat_session_token')
     localStorage.removeItem('chat_user_name')
     localStorage.removeItem('chat_user_phone')
     localStorage.removeItem('chat_session_timestamp')
   }
 
-  let savedId = localStorage.getItem('chat_session_id')
-  
-  if (savedId && (savedId.startsWith('{') || savedId.startsWith('['))) {
-    savedId = null
-  }
-
-  if (!savedId) {
-    savedId = 'sess_' + Math.random().toString(36).substr(2, 9)
-    localStorage.setItem('chat_session_id', savedId)
-  }
-  sessionId.value = savedId
+  const savedId = localStorage.getItem('chat_session_id')
+  sessionId.value = savedId && !savedId.startsWith('{') && !savedId.startsWith('[') ? savedId : ''
+  sessionToken.value = localStorage.getItem('chat_session_token') || ''
 
   const savedName = localStorage.getItem('chat_user_name')
   const savedPhone = localStorage.getItem('chat_user_phone')
   
-  if (savedName && savedPhone) {
+  if (savedName && savedPhone && sessionId.value && sessionToken.value) {
     formData.value.name = savedName
     formData.value.phone = savedPhone
     sessionStarted.value = true
@@ -375,10 +389,10 @@ onMounted(() => {
 
 const startSession = () => {
   if (!formData.value.name || !formData.value.phone) {
-    alert('Mohon lengkapi nama dan nomor telepon Anda.')
+    formError.value = 'Mohon lengkapi nama dan nomor telepon Anda.'
     return
   }
-  localStorage.setItem('chat_session_id', sessionId.value)
+  formError.value = ''
   localStorage.setItem('chat_user_name', formData.value.name)
   localStorage.setItem('chat_user_phone', formData.value.phone)
   localStorage.setItem('chat_session_timestamp', Date.now().toString())
@@ -391,8 +405,13 @@ const fetchMessages = async () => {
   if (!sessionId.value) return false
   if (isSending.value) return false // Jangan polling saat menunggu respons kirim
   try {
+    if (!sessionToken.value) return false
+
     const data = await $fetch(chatEndpoint.value, {
-      params: { session_id: sessionId.value }
+      params: {
+        session_id: sessionId.value,
+        session_token: sessionToken.value
+      }
     })
     
     let hasNew = false
@@ -428,6 +447,14 @@ const fetchMessages = async () => {
     }
     return hasNew
   } catch (err) {
+    if (err?.statusCode === 403) {
+      localStorage.removeItem('chat_session_id')
+      localStorage.removeItem('chat_session_token')
+      sessionId.value = ''
+      sessionToken.value = ''
+      sessionStarted.value = false
+      messages.value = []
+    }
     console.error('Gagal memuat pesan:', err)
     return false
   }
@@ -475,7 +502,8 @@ const sendMessage = async (msg) => {
   if (!msg || !msg.trim()) return
 
   const payload = {
-    session_id: sessionId.value,
+    session_id: sessionId.value || null,
+    session_token: sessionToken.value || null,
     name: formData.value.name,
     phone: formData.value.phone,
     message: msg
@@ -485,10 +513,16 @@ const sendMessage = async (msg) => {
   isSending.value = true // Guard: hentikan polling selama proses kirim
   
   try {
-    await $fetch(chatEndpoint.value, {
+    const response = await $fetch(chatEndpoint.value, {
       method: 'POST',
       body: payload
     })
+    if (response?.session_id) {
+      saveSessionId(response.session_id)
+    }
+    if (response?.session_token) {
+      saveSessionToken(response.session_token)
+    }
     // Jangan hapus pesan lokal di sini agar tidak berkedip
     isSending.value = false // Buka guard sebelum fetch
     await fetchMessages()

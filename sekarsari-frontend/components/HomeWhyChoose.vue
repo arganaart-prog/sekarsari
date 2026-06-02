@@ -481,6 +481,47 @@
   display: none;
 }
 
+/* Desktop Site on Mobile / Low-Res Desktop (1024px - 1279px) */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .why-choose__container {
+    padding: 60px 24px !important;
+  }
+  .why-choose__grid {
+    gap: 32px !important;
+  }
+  .why-choose__image-layer {
+    min-height: 520px !important;
+  }
+  .why-choose__content {
+    padding: 24px !important;
+  }
+  .why-choose__title {
+    font-size: 34px !important;
+  }
+  .why-choose__desc {
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+    margin-bottom: 20px !important;
+  }
+  .why-choose__features {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    margin-bottom: 12px !important;
+  }
+  .why-choose__feature {
+    min-height: auto !important;
+    padding: 12px 14px !important;
+  }
+  .why-choose__feature-icon {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 16px !important;
+  }
+  .why-choose__feature-body strong {
+    font-size: 13px !important;
+  }
+}
+
 /* =========================================================
    LARGE SCREEN
    ========================================================= */
@@ -526,7 +567,7 @@
 /* =========================================================
    TABLET
    ========================================================= */
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .why-choose__container {
     padding: 56px 24px;
   }

@@ -319,6 +319,34 @@ function getLink(base) {
 }
 
 /* Responsive - Large Desktop */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .kategori-section__container {
+    max-width: 960px;
+  }
+  .kategori-section__header {
+    margin-bottom: 40px;
+  }
+  .kategori-section__title {
+    font-size: 30px;
+  }
+  .kategori-section__desc {
+    font-size: 14px;
+  }
+  .kategori-section__grid {
+    gap: 24px;
+  }
+  .kategori-card {
+    width: 90px;
+  }
+  .kategori-card__visual {
+    width: 72px;
+    height: 72px;
+  }
+  .kategori-card__title {
+    font-size: 13px;
+  }
+}
+
 @media (min-width: 1600px) {
   .kategori-section__grid {
     gap: 48px;

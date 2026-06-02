@@ -495,7 +495,7 @@
 .order-panel__rating strong small { color: #6f737a; font-weight: 500; }
 .order-panel__stars { color: #f4be24; font-size: 14px; }
 
-@media (max-width: 1024px) {
+@media (max-width: 1279px) {
   .order-section__grid { grid-template-columns: 1fr; }
   .order-steps { max-width: 100%; justify-self: stretch; }
   .order-panel { max-width: 620px; width: 100%; margin: 0 auto; min-height: 0; }

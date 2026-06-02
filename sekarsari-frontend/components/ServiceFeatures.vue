@@ -114,7 +114,7 @@ const serviceHighlights = [
 
       <!-- CARD GRID -->
       <!-- Desktop tetap sama: xl:grid-cols-5 -->
-      <div class="feature-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 xl:gap-4 2xl:gap-6 mt-6">
+      <div class="feature-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 lg:gap-3 xl:gap-4 2xl:gap-6 mt-6">
         <article
           v-for="card in serviceCards"
           :key="card.title"
@@ -432,6 +432,41 @@ const serviceHighlights = [
   .feature-desc {
     font-size: 0.84rem;
     min-height: 4.5rem;
+  }
+}
+
+/* Desktop Site on Mobile / Low-Res Desktop (1024px - 1279px) */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .card-image-wrap {
+    height: 130px !important;
+  }
+  .card-content {
+    padding: 0.75rem !important;
+  }
+  .feature-icon-wrap {
+    width: 2.5rem !important;
+    height: 2.5rem !important;
+    margin: -2.1rem auto 0.75rem !important;
+    border-radius: 0.75rem !important;
+  }
+  .feature-icon-wrap img {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  .feature-title {
+    font-size: 13px !important;
+    margin-bottom: 4px !important;
+  }
+  .feature-desc {
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+    min-height: auto !important;
+  }
+  .card-tag {
+    font-size: 8px !important;
+    padding: 0.2rem 0.45rem !important;
+    left: 0.6rem !important;
+    top: 0.6rem !important;
   }
 }
 

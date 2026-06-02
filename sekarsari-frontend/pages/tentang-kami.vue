@@ -172,7 +172,7 @@
               </div>
 
               <img
-                src="/images/logo-sekarsari 1.png"
+                src="/images/logo-sekarsari.png"
                 alt="Signature"
                 class="h-9 sm:h-10 opacity-40 grayscale"
               />

@@ -24,7 +24,7 @@ class AIController extends Controller
             'current_content' => 'nullable|string|max:50000',
         ]);
 
-        $apiKey = config('services.gemini.key') ?? env('GEMINI_API_KEY');
+        $apiKey = config('services.gemini.key');
         
         if (!$apiKey) {
             return response()->json(['error' => 'API Key Gemini belum terbaca. Coba jalankan "php artisan config:clear" atau pastikan .env sudah disimpan.'], 500);
@@ -102,11 +102,15 @@ class AIController extends Controller
 
             foreach ($models as $model) {
                 $usedModel = $model;
-                $apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
+                $apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
 
                 $response = Http::withHeaders([
                     'Content-Type' => 'application/json',
-                ])->post($apiUrl, [
+                    'x-goog-api-key' => $apiKey,
+                ])->connectTimeout(5)
+                    ->timeout(25)
+                    ->retry(2, 300)
+                    ->post($apiUrl, [
                     'contents' => [
                         [
                             'parts' => [
@@ -114,7 +118,7 @@ class AIController extends Controller
                             ]
                         ]
                     ]
-                ]);
+                    ]);
 
                 if ($response->successful()) {
                     break;
@@ -142,9 +146,11 @@ class AIController extends Controller
                 ]);
             }
 
-            return response()->json(['error' => 'Gagal menghubungi AI: ' . ($response ? $response->body() : 'No response')], 500);
+            \Log::error('AI Article Error', ['status' => $response?->status(), 'body' => $response?->body()]);
+            return response()->json(['error' => 'Gagal menghubungi layanan AI. Silakan coba lagi.'], 500);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            \Log::error('AI Article Exception', ['message' => $e->getMessage()]);
+            return response()->json(['error' => 'Terjadi kesalahan saat memproses permintaan AI.'], 500);
         }
     }
 
@@ -159,7 +165,7 @@ class AIController extends Controller
             'price' => 'nullable|string|max:80',
         ]);
 
-        $apiKey = config('services.gemini.key') ?? env('GEMINI_API_KEY');
+        $apiKey = config('services.gemini.key');
         if (!$apiKey) {
             return response()->json(['error' => 'API Key Gemini belum terbaca.'], 500);
         }
@@ -295,11 +301,15 @@ PROMPT;
             $response = null;
 
             foreach ($models as $model) {
-                $apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}";
+                $apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
 
                 $response = Http::withHeaders([
                     'Content-Type' => 'application/json',
-                ])->post($apiUrl, [
+                    'x-goog-api-key' => $apiKey,
+                ])->connectTimeout(5)
+                    ->timeout(30)
+                    ->retry(2, 300)
+                    ->post($apiUrl, [
                     'contents' => [
                         [
                             'parts' => [
@@ -313,7 +323,7 @@ PROMPT;
                             ]
                         ]
                     ]
-                ]);
+                    ]);
 
                 if ($response->successful()) {
                     break;
@@ -359,9 +369,11 @@ PROMPT;
                 return response()->json(['error' => 'Format AI tidak sesuai: ' . $rawContent], 500);
             }
 
-            return response()->json(['error' => 'Gagal menghubungi AI: ' . ($response ? $response->body() : 'No response')], 500);
+            \Log::error('AI Image Error', ['status' => $response?->status(), 'body' => $response?->body()]);
+            return response()->json(['error' => 'Gagal menghubungi layanan AI. Silakan coba lagi.'], 500);
         } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
+            \Log::error('AI Image Exception', ['message' => $e->getMessage()]);
+            return response()->json(['error' => 'Terjadi kesalahan saat memproses permintaan AI.'], 500);
         }
     }
 

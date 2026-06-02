@@ -393,7 +393,7 @@ const emit = defineEmits(['change-location'])
 }
 
 /* ── Responsive ── */
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .catalog-hero__inner {
     grid-template-columns: 1fr 1fr;
     gap: 40px;

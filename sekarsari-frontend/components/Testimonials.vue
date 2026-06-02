@@ -405,6 +405,34 @@ onUnmounted(() => {
   scrollbar-width: none;
 }
 
+/* Desktop Site on Mobile / Low-Res Desktop (1024px - 1279px) */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .testimonials-container {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+  .testimonials-head h2 {
+    font-size: 32px !important;
+  }
+  .testimonials-head p {
+    font-size: 14.5px !important;
+  }
+  .testimonial-card {
+    flex: 0 0 350px !important;
+    min-height: 230px !important;
+    padding: 20px !important;
+  }
+  .testimonial-text {
+    font-size: 15px !important;
+  }
+  .testimonial-card h3 {
+    font-size: 16px !important;
+  }
+  .testimonial-meta {
+    font-size: 12.5px !important;
+  }
+}
+
 @media (max-width: 767px) {
   .testimonials-section {
     padding: 52px 0;

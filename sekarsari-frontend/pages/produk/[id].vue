@@ -617,7 +617,7 @@ const shareTo = (platform) => {
   gap: 30px;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1023px) {
   .product-top-bar {
     flex-direction: column;
     align-items: flex-start;

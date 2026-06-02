@@ -451,7 +451,7 @@ class ProductService
         return [
             'category' => $slugValue('category'),
             'subcategory' => $slugValue('subcategory'),
-            'search' => mb_substr(trim(strip_tags((string) ($filters['search'] ?? ''))), 0, 80),
+            'search' => str_replace(['%', '_'], ['\\%', '\\_'], mb_substr(trim(strip_tags((string) ($filters['search'] ?? ''))), 0, 80)),
             'sort' => in_array($sort, $allowedSorts, true) ? $sort : 'latest',
             'city' => $slugValue('city'),
             'limit' => isset($filters['limit']) ? max(1, min(40, (int) $filters['limit'])) : null,

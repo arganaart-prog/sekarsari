@@ -7,17 +7,11 @@
  */
 export const useSiteConfig = () => {
   const config = useRuntimeConfig()
-  console.log('Site Config Public Values:', {
-    socialTiktok: config.public.socialTiktok,
-    socialInstagram: config.public.socialInstagram,
-    waMain: config.public.waMain,
-    rawPublic: config.public
-  })
 
   // ═══ WHATSAPP ═══
-  const waMain = computed(() => config.public.waMain || '6281234567890')
-  const waAdmin1 = computed(() => config.public.waAdmin1 || '6281111111111')
-  const waAdmin2 = computed(() => config.public.waAdmin2 || '6282222222222')
+  const waMain = computed(() => config.public.waMain || '6282244792209')
+  const waAdmin1 = computed(() => config.public.waAdmin1 || '6282244792209')
+  const waAdmin2 = computed(() => config.public.waAdmin2 || '6282245583374')
   const waAdmin1Label = computed(() => config.public.waAdmin1Label || 'Admin 1')
   const waAdmin2Label = computed(() => config.public.waAdmin2Label || 'Admin 2')
 

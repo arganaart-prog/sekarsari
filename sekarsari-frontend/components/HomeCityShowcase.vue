@@ -414,7 +414,37 @@ const filteredFeaturedCities = computed(() => {
   background: #6a1f33;
 }
 
-@media (max-width: 1024px) {
+/* Desktop Site on Mobile / Low-Res Desktop (1024px - 1279px) */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .city-showcase__container {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+  .city-showcase__grid {
+    gap: 16px !important;
+  }
+  .city-destination-card__content {
+    inset: auto 12px 12px !important;
+  }
+  .city-destination-card__content h3 {
+    font-size: 18px !important;
+  }
+  .city-destination-card p {
+    font-size: 12.5px !important;
+  }
+  .city-showcase__cta {
+    padding: 12px 20px !important;
+    max-width: 640px !important;
+  }
+  .city-showcase__cta-text h3 {
+    font-size: 16px !important;
+  }
+  .city-showcase__cta-text p {
+    font-size: 12.5px !important;
+  }
+}
+
+@media (max-width: 1023px) {
   .city-showcase__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

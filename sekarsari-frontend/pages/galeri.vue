@@ -28,7 +28,7 @@
         <div class="container mx-auto px-6 max-w-7xl relative z-10">
           
           <!-- Grid Area -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 sm:gap-8">
+          <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-8">
             <div 
               v-for="(img, index) in displayedImages" 
               :key="img.id"
@@ -109,9 +109,6 @@
       </section>
     </div>
 
-    <!-- FOOTER -->
-    <Footer />
-
     <!-- LIGHTBOX MODAL -->
     <transition name="fade">
       <div v-if="selectedImage" 
@@ -147,7 +144,6 @@
 <script setup>
 import { ref, computed } from 'vue'
 import Header from '~/components/Header.vue'
-import Footer from '~/components/Footer.vue'
 
 // --- LIGHTBOX STATE ---
 const selectedImage = ref(null)
