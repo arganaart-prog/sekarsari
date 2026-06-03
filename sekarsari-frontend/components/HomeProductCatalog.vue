@@ -708,4 +708,62 @@ const toggleSectionExpansion = (sectionId) => {
     gap: 32px;
   }
 }
+
+@media (min-width: 1920px) {
+  .product-catalog {
+    width: 100% !important;
+    max-width: 1860px !important;
+    padding: 120px 40px 100px !important;
+  }
+  .product-catalog__intro {
+    max-width: 800px !important;
+    margin-bottom: 80px !important;
+  }
+  .product-catalog__eyebrow {
+    font-size: 15px !important;
+    margin-bottom: 18px !important;
+  }
+  .product-catalog__heading {
+    font-size: 54px !important;
+  }
+  .product-catalog__desc {
+    max-width: 680px !important;
+    font-size: 18px !important;
+    margin-bottom: 40px !important;
+  }
+  .product-catalog__main-link {
+    padding: 16px 36px !important;
+    font-size: 16px !important;
+  }
+  .product-section {
+    margin-top: 72px !important;
+  }
+  .product-section__head {
+    margin-bottom: 36px !important;
+    padding-bottom: 24px !important;
+  }
+  .product-section__label {
+    font-size: 13.5px !important;
+    margin-bottom: 6px !important;
+  }
+  .product-section__head h2 {
+    font-size: 42px !important;
+  }
+  .product-section__link {
+    font-size: 18px !important;
+  }
+  .product-section__subtabs {
+    gap: 14px !important;
+    margin-bottom: 32px !important;
+  }
+  .product-section__subtab {
+    min-height: 48px !important;
+    padding: 0 24px !important;
+    font-size: 15px !important;
+  }
+  .product-section__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 48px !important;
+  }
+}
 </style>

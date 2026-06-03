@@ -553,4 +553,148 @@
     box-shadow: 0 4px 10px rgba(101, 27, 52, 0.03);
   }
 }
+
+@media (min-width: 1920px) {
+  .order-section__container {
+    max-width: 1680px !important;
+  }
+  .order-section {
+    padding: 120px 40px !important;
+  }
+  .order-section__header {
+    margin-bottom: 64px !important;
+  }
+  .order-section__header h2 {
+    font-size: 58px !important;
+  }
+  .order-section__header p {
+    font-size: 22px !important;
+    max-width: 800px !important;
+  }
+  .order-section__grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) !important;
+    gap: 48px !important;
+  }
+  .order-steps {
+    gap: 20px !important;
+  }
+  .order-steps__line {
+    left: 27px !important;
+    top: 40px !important;
+    bottom: 110px !important;
+  }
+  .order-step {
+    gap: 24px !important;
+  }
+  .order-step__number {
+    width: 56px !important;
+    height: 56px !important;
+    font-size: 26px !important;
+  }
+  .order-step__card {
+    padding: 24px 30px !important;
+    border-radius: 24px !important;
+    gap: 24px !important;
+  }
+  .order-step__icon {
+    width: 64px !important;
+    height: 64px !important;
+    border-radius: 18px !important;
+    font-size: 32px !important;
+  }
+  .order-step__content h3 {
+    font-size: 24px !important;
+    margin-bottom: 8px !important;
+  }
+  .order-step__content p {
+    font-size: 16px !important;
+    line-height: 1.6 !important;
+  }
+  .order-step__chip {
+    font-size: 13px !important;
+    padding: 4px 12px !important;
+  }
+  .order-step__note {
+    font-size: 13px !important;
+    padding: 8px 14px !important;
+    margin-top: 12px !important;
+  }
+  .order-steps__cta {
+    min-height: 90px !important;
+    padding: 16px 28px !important;
+    border-radius: 24px !important;
+    gap: 20px !important;
+  }
+  .order-steps__cta-icon,
+  .order-steps__cta-arrow {
+    width: 52px !important;
+    height: 52px !important;
+    font-size: 26px !important;
+  }
+  .order-steps__cta-text strong {
+    font-size: 24px !important;
+  }
+  .order-steps__cta-text small {
+    font-size: 15px !important;
+  }
+  
+  .order-panel {
+    max-width: 680px !important;
+    padding: 36px 30px 24px !important;
+    border-radius: 36px !important;
+  }
+  .order-panel__badge {
+    font-size: 14.5px !important;
+    padding: 8px 16px !important;
+  }
+  .order-panel h3 {
+    font-size: 38px !important;
+    margin-top: 24px !important;
+  }
+  .order-panel > p {
+    font-size: 18px !important;
+    max-width: 440px !important;
+  }
+  .order-panel__visual {
+    margin-top: 24px !important;
+    padding-right: 140px !important;
+  }
+  .order-panel__visual img {
+    max-width: 420px !important;
+  }
+  .order-panel__benefits {
+    right: -10px !important;
+    top: 48px !important;
+    gap: 16px !important;
+  }
+  .order-panel__benefit {
+    min-width: 190px !important;
+    padding: 12px 16px !important;
+    border-radius: 18px !important;
+    gap: 12px !important;
+  }
+  .order-panel__benefit i {
+    font-size: 24px !important;
+  }
+  .order-panel__benefit strong {
+    font-size: 15px !important;
+  }
+  .order-panel__benefit span {
+    font-size: 13px !important;
+  }
+  .order-panel__rating {
+    margin-top: 24px !important;
+    padding-top: 20px !important;
+  }
+  .order-panel__rating-icon {
+    width: 44px !important;
+    height: 44px !important;
+  }
+  .order-panel__rating strong {
+    font-size: 18px !important;
+  }
+  .order-panel__rating strong small {
+    font-size: 14px !important;
+  }
+}
 </style>

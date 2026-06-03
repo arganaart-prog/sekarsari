@@ -234,6 +234,65 @@ function scrollTo(id) {
   height: 140px; /* Adjust wave height */
 }
 
+@media (min-width: 1920px) {
+  .city-hero {
+    padding-bottom: 180px;
+  }
+
+  .city-hero__container {
+    width: min(100%, 1680px);
+    padding: 0 48px;
+  }
+
+  .city-hero__content {
+    max-width: 900px;
+    padding-top: 60px;
+  }
+
+  .city-hero__location {
+    gap: 16px;
+    margin-bottom: 48px;
+    padding: 16px 36px;
+    font-size: 20px;
+    border-radius: 120px;
+  }
+
+  .city-hero__location i {
+    font-size: 28px;
+  }
+
+  .city-hero__location-name {
+    font-size: 22px;
+  }
+
+  .city-hero__title {
+    font-size: 80px;
+    margin-bottom: 24px;
+  }
+
+  .city-hero__description {
+    font-size: 24px;
+    max-width: 750px;
+    margin-bottom: 50px;
+    line-height: 1.75;
+  }
+
+  .city-hero__actions {
+    gap: 24px;
+  }
+
+  .city-hero__btn {
+    padding: 20px 42px;
+    font-size: 20px;
+    gap: 14px;
+    border-radius: 16px;
+  }
+
+  .city-hero__wave svg {
+    height: 180px;
+  }
+}
+
 /* Responsive adjustments */
 @media (max-width: 900px) {
   .city-hero {

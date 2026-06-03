@@ -118,4 +118,39 @@ function toggle(index) {
   color: #666;
   line-height: 1.6;
 }
+
+@media (min-width: 1920px) {
+  .faq-section {
+    margin: 100px 0;
+  }
+  .faq-head {
+    margin-bottom: 60px;
+  }
+  .faq-head h2 {
+    font-size: 48px;
+    margin-bottom: 20px;
+  }
+  .faq-head p {
+    font-size: 24px;
+  }
+  .faq-list {
+    max-width: 1200px;
+    gap: 24px;
+  }
+  .faq-question {
+    font-size: 24px;
+    padding: 32px 40px;
+  }
+  .faq-question i {
+    font-size: 28px;
+  }
+  .faq-item.active .faq-answer {
+    max-height: 400px; /* Allow more space */
+  }
+  .faq-answer-inner {
+    padding: 0 40px 40px;
+    font-size: 20px;
+    line-height: 1.8;
+  }
+}
 </style>

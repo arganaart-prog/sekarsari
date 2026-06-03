@@ -95,6 +95,11 @@ onMounted(() => {
     <!-- HEADER -->
     <Header />
 
+    <!-- Falling petals overlay (ringan, tidak ganggu klik) -->
+    <ClientOnly>
+      <FallingPetals :count="14" />
+    </ClientOnly>
+
     <!-- HERO BANNER -->
     <HeroBanner :popularCities="popularCities" />
 

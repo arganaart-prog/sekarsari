@@ -394,4 +394,36 @@ function stopAutoSlide() {
     display: inline !important;
   }
 }
+
+@media (min-width: 1920px) {
+  .best-card {
+    min-width: 380px !important;
+  }
+  .best-image-wrapper {
+    height: 340px !important;
+  }
+  .discount-badge,
+  .best-seller-badge {
+    font-size: 15px !important;
+    padding: 8px 18px !important;
+  }
+  .name {
+    font-size: 22px !important;
+    margin-top: 8px !important;
+    margin-bottom: 8px !important;
+  }
+  .price-promo,
+  .price-normal {
+    font-size: 26px !important;
+  }
+  .price-original {
+    font-size: 18px !important;
+  }
+  .buy-button {
+    padding: 16px 0 !important;
+    font-size: 17px !important;
+    border-radius: 14px !important;
+    margin-top: 10px !important;
+  }
+}
 </style>

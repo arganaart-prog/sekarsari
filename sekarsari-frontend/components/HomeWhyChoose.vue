@@ -906,4 +906,66 @@
     font-size: 13px;
   }
 }
+
+@media (min-width: 1920px) {
+  .why-choose__container {
+    max-width: 1680px !important;
+    padding: 110px 60px !important;
+  }
+
+  .why-choose__grid {
+    grid-template-columns: 0.92fr 1.08fr !important;
+    gap: 100px !important;
+  }
+
+  .why-choose__image-layer {
+    min-height: 740px !important;
+  }
+
+  .why-choose__content {
+    padding: 56px 60px !important;
+    border-radius: 44px !important;
+  }
+
+  .why-choose__title {
+    font-size: 64px !important;
+  }
+
+  .why-choose__desc {
+    max-width: 720px !important;
+    font-size: 19px !important;
+    margin-bottom: 36px !important;
+  }
+
+  .why-choose__features {
+    gap: 20px !important;
+    margin-bottom: 24px !important;
+  }
+
+  .why-choose__feature {
+    min-height: 100px !important;
+    padding: 20px 24px !important;
+    border-radius: 24px !important;
+  }
+
+  .why-choose__feature-icon {
+    width: 52px !important;
+    height: 52px !important;
+    font-size: 24px !important;
+    border-radius: 16px !important;
+  }
+
+  .why-choose__feature-body strong {
+    font-size: 17px !important;
+  }
+
+  .why-choose__micro {
+    gap: 12px !important;
+  }
+
+  .why-choose__micro span:not(.why-choose__micro-dot) {
+    padding: 10px 16px !important;
+    font-size: 15px !important;
+  }
+}
 </style>

@@ -1,6 +1,5 @@
 <script setup>
 import HeroParticles from '~/components/HeroParticles.vue'
-import FallingPetals from '~/components/FallingPetals.vue'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 
 const props = defineProps({
@@ -62,7 +61,6 @@ onBeforeUnmount(() => {
 
     <ClientOnly>
       <HeroParticles :titleHovered="isHeroTitleHovered" />
-      <FallingPetals :count="10" />
     </ClientOnly>
 
     <div class="hero__container">
@@ -84,17 +82,13 @@ onBeforeUnmount(() => {
         </p>
 
         <div class="hero__city" v-if="heroPopularCities.length">
-          <div class="hero__city-static">
-            <i class="ri-map-pin-2-fill"></i>
-            <span>Kirim ke</span>
-          </div>
-          <div class="hero__city-dynamic">
-            <transition name="city-slide" mode="out-in">
-              <strong :key="currentCityName" class="hero__city-name">
-                {{ currentCityName }}
-              </strong>
-            </transition>
-          </div>
+          <i class="ri-map-pin-2-fill"></i>
+          <span>Kirim ke</span>
+          <transition name="city-slide" mode="out-in">
+            <strong :key="currentCityName" class="hero__city-name">
+              {{ currentCityName }}
+            </strong>
+          </transition>
         </div>
 
         <div class="hero__actions">
@@ -305,24 +299,9 @@ onBeforeUnmount(() => {
   height: 34px;
   overflow: hidden;
 }
-.hero__city-static {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-.hero__city-static i {
+.hero__city i {
   color: #b8375a;
   font-size: 24px;
-  flex-shrink: 0;
-}
-.hero__city-dynamic {
-  display: inline-flex;
-  align-items: center;
-  text-align: left;
-  position: relative;
-  width: 180px;
-  height: 34px;
   flex-shrink: 0;
 }
 .hero__city-name {
@@ -330,7 +309,6 @@ onBeforeUnmount(() => {
   color: #b8375a;
   font-size: 26px;
   font-weight: 900;
-  white-space: nowrap;
 }
 .city-slide-enter-active,
 .city-slide-leave-active {
@@ -439,7 +417,7 @@ onBeforeUnmount(() => {
   from { opacity: 0; transform: translateX(40px); }
   to { opacity: 1; transform: translateX(0); }
 }
-@media (max-width: 1023px) {
+@media (max-width: 1024px) {
   .hero__container {
     grid-template-columns: 1fr;
     text-align: center;
@@ -459,13 +437,9 @@ onBeforeUnmount(() => {
   .hero__title { font-size: clamp(30px, 8vw, 42px); }
   .hero__subtitle { font-size: 15px; }
   .hero__city {
-    height: 34px;
+    flex-wrap: wrap;
+    height: auto;
     font-size: 16px;
-    justify-content: center;
-    flex-wrap: nowrap;
-  }
-  .hero__city-dynamic {
-    width: 140px;
   }
   .hero__city-name { font-size: 20px; }
   .hero__bouquet { max-width: 260px; }
@@ -473,47 +447,6 @@ onBeforeUnmount(() => {
   .hero__cta-btn { width: 100%; padding: 14px 18px; }
   .hero__deco-petal, .hero__deco-leaf { display: none; }
   .hero__fade-bottom { height: 80px; }
-}
-
-@media (min-width: 1024px) {
-  .hero {
-    max-height: none;
-    min-height: 680px;
-  }
-}
-
-/* Desktop Site on Mobile (1024px - 1279px) */
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .hero__container {
-    max-width: 960px;
-    padding: 80px 32px 60px;
-    gap: 24px;
-  }
-  .hero__title {
-    font-size: clamp(34px, 4vw, 48px);
-  }
-  .hero__subtitle {
-    font-size: 15px;
-  }
-  .hero__bouquet {
-    max-width: 480px;
-  }
-  .hero__cta-btn {
-    padding: 13px 24px;
-    font-size: 14px;
-  }
-  .hero__city {
-    font-size: 17px;
-    margin-top: 20px;
-  }
-  .hero__city-name {
-    font-size: 22px;
-  }
-  .hero__bg::before,
-  .hero__bg::after {
-    width: min(180px, 18vw);
-    height: min(280px, 35vh);
-  }
 }
 
 @media (min-width: 1600px) {
@@ -527,88 +460,34 @@ onBeforeUnmount(() => {
 }
 
 @media (min-width: 1920px) {
-  .hero {
-    max-height: 1080px;
-  }
   .hero__container {
-    max-width: 1600px;
-  }
-  .hero__title {
-    font-size: 76px;
-  }
-  .hero__subtitle {
-    font-size: 20px;
+    max-width: 1860px !important;
   }
   .hero__bouquet {
-    max-width: 600px;
-  }
-}
-
-@media (min-width: 2560px) {
-  .hero {
-    max-height: 1360px;
-  }
-  .hero__container {
-    max-width: 2100px;
-    gap: 80px;
+    max-width: 680px !important;
   }
   .hero__title {
-    font-size: 92px;
+    font-size: 78px !important;
   }
   .hero__subtitle {
-    font-size: 24px;
-    margin-top: 28px;
-  }
-  .hero__bouquet {
-    max-width: 760px;
-  }
-  .hero__actions {
-    margin-top: 40px;
-    gap: 24px;
-  }
-  .hero__cta-btn {
-    padding: 20px 42px;
-    font-size: 18px;
-    border-radius: 16px;
-  }
-}
-
-@media (min-width: 3840px) {
-  .hero {
-    max-height: 1800px;
-  }
-  .hero__container {
-    max-width: 2800px;
-    gap: 120px;
-  }
-  .hero__title {
-    font-size: 120px;
-  }
-  .hero__subtitle {
-    font-size: 32px;
-    margin-top: 36px;
-  }
-  .hero__bouquet {
-    max-width: 1000px;
-  }
-  .hero__actions {
-    margin-top: 60px;
-    gap: 36px;
-  }
-  .hero__cta-btn {
-    padding: 26px 56px;
-    font-size: 24px;
-    border-radius: 20px;
+    font-size: 22px !important;
+    margin-top: 28px !important;
   }
   .hero__city {
-    margin-top: 40px;
-    font-size: 28px;
+    font-size: 26px !important;
+    margin-top: 36px !important;
+    height: 44px !important;
   }
   .hero__city-name {
-    font-size: 36px;
+    font-size: 32px !important;
   }
-  .hero__city-static i {
-    font-size: 36px;
+  .hero__actions {
+    margin-top: 40px !important;
+    gap: 24px !important;
+  }
+  .hero__cta-btn {
+    padding: 18px 40px !important;
+    font-size: 18px !important;
   }
 }
 </style>

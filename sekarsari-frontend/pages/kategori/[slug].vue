@@ -949,4 +949,82 @@ useSeo({
     justify-content: center;
   }
 }
+
+@media (min-width: 1920px) {
+  .catalog-container {
+    width: min(100%, 1860px);
+    padding: 60px 40px 120px;
+  }
+  .catalog-toolbar {
+    gap: 32px;
+    margin-bottom: 70px;
+    padding: 0 0 28px;
+  }
+  .results-count {
+    font-size: 26px;
+  }
+  .results-label {
+    font-size: 20px;
+  }
+  .filter-group select {
+    height: 54px;
+    padding: 0 24px;
+    font-size: 17px;
+    min-width: 220px;
+    border-radius: 14px;
+  }
+  .filter-reset-btn {
+    height: 54px;
+    padding: 0 28px;
+    font-size: 17px;
+  }
+  .product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 48px;
+  }
+  .subcategory-sections {
+    gap: 100px;
+    margin-bottom: 80px;
+  }
+  .subcategory-section {
+    gap: 40px;
+  }
+  .section-head {
+    padding-bottom: 24px;
+  }
+  .section-badge {
+    padding: 6px 14px;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  .section-title-box h2 {
+    font-size: 42px;
+  }
+  .section-link {
+    padding: 14px 28px;
+    font-size: 16px;
+  }
+  .board-subtabs {
+    gap: 14px;
+  }
+  .board-subtab {
+    min-height: 54px;
+    padding: 0 28px;
+    font-size: 16px;
+  }
+  .recommended-section {
+    margin-top: 120px;
+  }
+  .pagination {
+    gap: 28px;
+    margin: 80px 0;
+    font-size: 18px;
+  }
+  .page-btn {
+    min-height: 60px;
+    padding: 0 32px;
+    font-size: 18px;
+    border-radius: 20px;
+  }
+}
 </style>

@@ -497,4 +497,60 @@ onUnmounted(() => {
     opacity: 1 !important;
   }
 }
+
+@media (min-width: 1920px) {
+  .testimonials-container {
+    width: min(100% - 64px, 1860px) !important;
+  }
+  .testimonials-section {
+    padding: 120px 0 !important;
+  }
+  .testimonials-head {
+    margin-bottom: 56px !important;
+    max-width: 900px !important;
+  }
+  .testimonials-head h2 {
+    font-size: 52px !important;
+  }
+  .testimonials-head p {
+    font-size: 22px !important;
+  }
+  .testimonial-track {
+    gap: 32px !important;
+  }
+  .testimonial-card {
+    flex: 0 0 480px !important;
+    min-height: 320px !important;
+    padding: 36px !important;
+    border-radius: 20px !important;
+  }
+  .testimonial-rating {
+    font-size: 24px !important;
+    margin-bottom: 20px !important;
+    gap: 4px !important;
+  }
+  .testimonial-text {
+    font-size: 21px !important;
+    line-height: 1.75 !important;
+    margin-bottom: 28px !important;
+  }
+  .testimonial-card h3 {
+    font-size: 22px !important;
+  }
+  .testimonial-meta {
+    font-size: 17px !important;
+    margin-top: 10px !important;
+  }
+  .testimonial-dots {
+    margin-top: 40px !important;
+    gap: 12px !important;
+  }
+  .testimonial-dots div {
+    height: 12px !important;
+    width: 12px !important;
+  }
+  .testimonial-dots div.is-active {
+    width: 32px !important;
+  }
+}
 </style>

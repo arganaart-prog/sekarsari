@@ -161,12 +161,12 @@ const groupedCities = computed(() => {
               </div>
 
               <!-- Cities Grid -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 min-[1920px]:gap-8">
                 <NuxtLink
                   v-for="city in group.cities"
                   :key="city.id"
                   :to="`/kota-${city.slug}`"
-                  class="group relative h-48 md:h-56 rounded-2xl overflow-hidden block border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2 bg-white"
+                  class="group relative h-48 md:h-56 min-[1920px]:h-[340px] rounded-2xl overflow-hidden block border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2 bg-white"
                 >
                   <!-- Background Image or Fallback -->
                   <img
@@ -220,7 +220,7 @@ const groupedCities = computed(() => {
         </div>
 
         <!-- CTA Section -->
-        <div class="mt-20 max-w-4xl mx-auto bg-gradient-to-br from-[#B45A72] to-[#8d4255] rounded-[2rem] p-8 md:p-12 text-center text-white shadow-2xl relative overflow-hidden">
+        <div class="mt-20 max-w-4xl min-[1920px]:max-w-6xl mx-auto bg-gradient-to-br from-[#B45A72] to-[#8d4255] rounded-[2rem] p-8 md:p-12 min-[1920px]:p-16 text-center text-white shadow-2xl relative overflow-hidden">
           <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
           
           <i class="ri-customer-service-2-line text-5xl md:text-6xl text-white/80 mb-6 block"></i>
@@ -530,6 +530,41 @@ const groupedCities = computed(() => {
     padding: 16px 20px 16px 48px;
     font-size: 15px;
     border-radius: 14px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .kota-hero {
+    min-height: 640px;
+    padding-top: 160px;
+    padding-bottom: 120px;
+  }
+  .kota-hero__container {
+    width: min(100%, 1200px);
+  }
+  .kota-hero__title {
+    font-size: 76px;
+  }
+  .kota-hero__desc {
+    font-size: 20px;
+    max-width: 760px;
+  }
+  .kota-hero__trust-item {
+    font-size: 16px;
+  }
+  .kota-hero__trust-item i {
+    font-size: 20px;
+  }
+  .kota-hero__search {
+    max-width: 800px;
+  }
+  .kota-hero__search-input {
+    padding: 24px 32px 24px 64px;
+    font-size: 20px;
+  }
+  .kota-hero__search-icon {
+    font-size: 26px;
+    left: 24px;
   }
 }
 </style>

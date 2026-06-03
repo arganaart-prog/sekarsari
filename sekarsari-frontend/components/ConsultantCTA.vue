@@ -187,4 +187,39 @@ const consultantWaLink = computed(() => {
     justify-content: center;
   }
 }
+
+@media (min-width: 1920px) {
+  .consultant-cta {
+    padding: 0 40px !important;
+  }
+  .consultant-card {
+    max-width: 1440px !important;
+    border-radius: 40px !important;
+  }
+  .consultant-image {
+    min-height: 420px !important;
+  }
+  .consultant-content {
+    padding: 56px 72px 56px 56px !important;
+  }
+  .brand-tag {
+    font-size: 15px !important;
+    margin-bottom: 18px !important;
+  }
+  .consultant-content h3 {
+    font-size: 38px !important;
+    margin-bottom: 28px !important;
+  }
+  .consultant-content p {
+    font-size: 18.5px !important;
+    margin-bottom: 40px !important;
+  }
+  .wa-button {
+    padding: 18px 44px !important;
+    font-size: 18px !important;
+  }
+  .wa-button i {
+    font-size: 26px !important;
+  }
+}
 </style>

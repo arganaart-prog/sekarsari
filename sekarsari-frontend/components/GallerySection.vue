@@ -337,4 +337,31 @@ onUnmounted(() => {
     flex-shrink: 0 !important;
   }
 }
+
+@media (min-width: 1920px) {
+  .customer-gallery {
+    padding: 120px 0 !important;
+  }
+  .customer-gallery__head {
+    margin-bottom: 56px !important;
+    max-width: 900px !important;
+  }
+  .customer-gallery__head h2 {
+    font-size: 52px !important;
+  }
+  .customer-gallery__head p {
+    font-size: 22px !important;
+  }
+  .gallery-desktop {
+    gap: 24px !important;
+  }
+  .desk-card {
+    height: 360px !important;
+    width: 360px !important;
+    border-radius: 16px !important;
+  }
+  .loop-row-desktop {
+    gap: 24px !important;
+  }
+}
 </style>

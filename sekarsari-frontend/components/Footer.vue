@@ -5,21 +5,21 @@
       <!-- GRID 4 KOLOM — RAPAT & SEIMBANG -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
 
-       <!-- ===============================
+        <!-- ===============================
              1. BRAND + SOSMED (lebih besar)
         =============================== -->
-        <div>
-          <div class="flex items-center gap-3 lg:gap-4 mb-4">
-            <div class="footer-logo-container w-14 h-14 lg:w-20 lg:h-20 rounded-xl bg-white shadow flex items-center justify-center flex-shrink-0">
-              <img src="/images/logo-sekarsari.png" class="footer-logo-img w-10 h-10 lg:w-16 lg:h-16 object-contain" alt="Sekarsari Florist Malang Logo" />
+        <div class="md:ml-[10px]">
+          <div class="flex items-center gap-4 mb-4">
+            <div class="footer-logo-container w-20 h-20 rounded-xl bg-white shadow flex items-center justify-center flex-shrink-0">
+              <img src="/images/logo-sekarsari.png" class="footer-logo-img w-16 h-16 object-contain" alt="Sekarsari Florist Malang Logo" />
             </div>
             <div class="flex-1 min-w-0">
-              <h3 class="footer-brand-title text-xl lg:text-3xl font-bold leading-tight">Sekarsari Florist Malang</h3>
-              <p class="footer-brand-subtitle text-sm lg:text-lg text-white/85 -mt-1 leading-tight">Fresh Flower Everyday</p>
+              <h3 class="footer-brand-title text-2xl lg:text-3xl font-bold leading-tight whitespace-nowrap">Sekarsari Florist<br />Malang</h3>
+              <p class="footer-brand-subtitle text-base lg:text-lg text-white/85 mt-1 leading-tight whitespace-nowrap">Fresh Flower Everyday</p>
             </div>
           </div>
 
-          <p class="text-sm lg:text-base text-white/90 leading-relaxed max-w-sm mb-6">
+          <p class="text-base text-white/90 leading-relaxed max-w-sm mb-6">
             Sekarsari Florist Malang menyediakan bucket bunga, bunga papan, dan rangkaian premium
             dengan pengerjaan cepat & kualitas terbaik.
           </p>
@@ -43,7 +43,7 @@
         <!-- ===============================
              2. Kategori Produk (digeser ke kiri)
         =============================== -->
-        <div class="lg:justify-self-center">
+        <div class="md:ml-[120px]">
           <h4 class="footer-title">Kategori Produk</h4>
 
           <ul class="footer-list-tight">
@@ -58,7 +58,7 @@
         <!-- ===============================
              3. Informasi (digeser ke kanan)
         =============================== -->
-        <div class="lg:justify-self-center">
+        <div class="md:ml-[50px]">
           <h4 class="footer-title">Informasi</h4>
 
           <ul class="footer-list-tight">
@@ -164,43 +164,49 @@ const {
   @apply w-14 h-9 bg-white rounded-md shadow-sm p-1 object-contain;
 }
 
-/* Desktop Site on Mobile (1024px - 1279px) */
-@media (min-width: 768px) and (max-width: 1279px) {
+@media (min-width: 1920px) {
   .footer-logo-container {
-    width: 56px !important;
-    height: 56px !important;
+    width: 120px !important;
+    height: 120px !important;
   }
   .footer-logo-img {
-    width: 40px !important;
-    height: 40px !important;
+    width: 90px !important;
+    height: 90px !important;
   }
   .footer-brand-title {
-    font-size: 20px !important;
+    font-size: 40px !important;
+    line-height: 1.2 !important;
   }
   .footer-brand-subtitle {
-    font-size: 13px !important;
+    font-size: 24px !important;
+    margin-top: 0 !important;
   }
   .footer-title {
-    font-size: 17px;
-    margin-bottom: 10px;
+    font-size: 28px !important;
+    margin-bottom: 24px !important;
   }
   .footer-link-lg {
-    font-size: 15px;
+    font-size: 21px !important;
   }
   .footer-text-lg {
-    font-size: 14px;
+    font-size: 21px !important;
+    line-height: 1.8 !important;
   }
   .footer-contact-lg {
-    font-size: 14px;
+    font-size: 21px !important;
+    margin-bottom: 12px !important;
   }
   .social-btn {
-    width: 40px;
-    height: 40px;
-    font-size: 20px;
+    width: 64px !important;
+    height: 64px !important;
+    font-size: 32px !important;
   }
   .bank-icon-lg {
-    width: 48px;
-    height: 32px;
+    width: 80px !important;
+    height: 52px !important;
+  }
+  .container {
+    max-width: 1860px !important;
   }
 }
-</style>
+</style>tyle>

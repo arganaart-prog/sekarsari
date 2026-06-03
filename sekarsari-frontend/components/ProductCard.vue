@@ -340,6 +340,41 @@ const getWhatsAppLink = (product) => {
   }
 }
 
+/* ── TV screens ── */
+@media (min-width: 1920px) {
+  .product-card {
+    border-radius: 30px !important;
+  }
+  .product-card__body {
+    padding: 16px 24px 28px !important;
+  }
+  .product-card__name {
+    font-size: 24px !important;
+    line-height: 1.4 !important;
+    height: 2.8em !important;
+  }
+  .product-card__price {
+    font-size: 32px !important;
+  }
+  .product-card__price-original {
+    font-size: 20px !important;
+  }
+  .product-card__cta {
+    padding: 18px 20px !important;
+    font-size: 18px !important;
+    border-radius: 16px !important;
+    margin-top: 16px !important;
+  }
+  .product-card__code {
+    font-size: 14px !important;
+    margin-bottom: 8px !important;
+  }
+  .product-card__cta-icon {
+    width: 20px !important;
+    height: 20px !important;
+  }
+}
+
 /* ── Arch Variant Styles ── */
 .product-card--arch {
   border-radius: 999px 999px 20px 20px !important;

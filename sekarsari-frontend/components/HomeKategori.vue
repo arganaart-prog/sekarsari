@@ -365,4 +365,33 @@ function getLink(base) {
     font-size: 16px;
   }
 }
+
+@media (min-width: 1920px) {
+  .kategori-section__container {
+    max-width: 1860px !important;
+  }
+  .kategori-section__header {
+    max-width: 800px !important;
+    margin-bottom: 72px !important;
+  }
+  .kategori-section__title {
+    font-size: 48px !important;
+  }
+  .kategori-section__desc {
+    font-size: 18px !important;
+  }
+  .kategori-section__grid {
+    gap: 64px !important;
+  }
+  .kategori-card {
+    width: 140px !important;
+  }
+  .kategori-card__visual {
+    width: 120px !important;
+    height: 120px !important;
+  }
+  .kategori-card__title {
+    font-size: 18px !important;
+  }
+}
 </style>

@@ -624,4 +624,82 @@ const serviceHighlights = [
     opacity: 0.55;
   }
 }
+
+@media (min-width: 1920px) {
+  .service-features {
+    padding: 7rem 0 !important;
+  }
+  .feature-header {
+    max-width: 4xl !important;
+    margin-bottom: 72px !important;
+  }
+  .service-overline {
+    font-size: 0.85rem !important;
+  }
+  .service-title {
+    font-size: 3.5rem !important;
+  }
+  .service-subtitle {
+    font-size: 1.15rem !important;
+  }
+  .feature-grid {
+    gap: 32px !important;
+  }
+  .feature-card {
+    border-radius: 2.2rem !important;
+  }
+  .card-image-wrap {
+    height: 310px !important;
+  }
+  .card-tag {
+    font-size: 0.85rem !important;
+    padding: 0.6rem 1.1rem !important;
+  }
+  .card-content {
+    padding: 2rem 1.75rem 2.25rem !important;
+  }
+  .feature-icon-wrap {
+    width: 4.5rem !important;
+    height: 4.5rem !important;
+    margin: -4.25rem auto 1.5rem !important;
+    border-radius: 1.5rem !important;
+  }
+  .feature-icon-wrap img {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+  }
+  .feature-title {
+    font-size: 1.5rem !important;
+  }
+  .feature-desc {
+    font-size: 1.05rem !important;
+    min-height: 5.5rem !important;
+  }
+  .feature-badges {
+    margin-top: 64px !important;
+    padding: 24px 48px !important;
+    gap: 48px !important;
+    border-radius: 999px !important;
+  }
+  .feature-badge {
+    gap: 16px !important;
+  }
+  .badge-icon {
+    width: 3.5rem !important;
+    height: 3.5rem !important;
+  }
+  .badge-icon img {
+    width: 1.8rem !important;
+    height: 1.8rem !important;
+  }
+  .feature-badge .flex-col {
+    font-size: 1.05rem !important;
+  }
+  .feature-badge .font-bold {
+    font-size: 1.05rem !important;
+  }
+  .feature-badge .opacity-80 {
+    font-size: 0.95rem !important;
+  }
+}
 </style>

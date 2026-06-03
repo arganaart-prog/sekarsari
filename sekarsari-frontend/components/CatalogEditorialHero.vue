@@ -463,4 +463,67 @@ const emit = defineEmits(['change-location'])
     border-radius: 170px 170px 0 0;
   }
 }
+
+@media (min-width: 1920px) {
+  .catalog-hero {
+    padding: 140px 0 100px;
+  }
+  .catalog-hero__inner {
+    max-width: 1860px;
+    gap: 120px;
+  }
+  .catalog-hero__eyebrow {
+    font-size: 16px;
+    margin-bottom: 28px;
+  }
+  .catalog-hero__eyebrow-icon {
+    font-size: 20px;
+  }
+  .catalog-hero__title {
+    font-size: 82px;
+    margin-bottom: 32px;
+  }
+  .catalog-hero__desc {
+    font-size: 20px;
+    max-width: 600px;
+    margin-bottom: 40px;
+  }
+  .catalog-hero__meta {
+    gap: 20px;
+    margin-bottom: 48px;
+  }
+  .catalog-hero__city {
+    padding: 16px 28px;
+    font-size: 17px;
+    border-radius: 16px;
+  }
+  .catalog-hero__city i:first-child {
+    font-size: 22px;
+  }
+  .catalog-hero__city-arrow {
+    font-size: 22px;
+  }
+  .catalog-hero__badges {
+    gap: 20px;
+  }
+  .catalog-hero__badge {
+    padding: 12px 24px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+  .catalog-hero__badge i {
+    font-size: 22px;
+  }
+  .catalog-hero__btn-primary {
+    padding: 20px 48px;
+    font-size: 18px;
+    border-radius: 40px;
+  }
+  .catalog-hero__btn-primary i {
+    font-size: 22px;
+  }
+  .catalog-hero__arch-wrapper {
+    max-width: 580px;
+  }
+}
 </style>

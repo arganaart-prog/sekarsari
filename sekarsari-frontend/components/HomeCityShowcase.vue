@@ -461,4 +461,99 @@ const filteredFeaturedCities = computed(() => {
   .city-showcase__cta { flex-direction: column; text-align: center; }
   .city-showcase__cta-button { width: 100%; }
 }
+
+@media (min-width: 1920px) {
+  .city-showcase__container {
+    max-width: 1680px !important;
+  }
+  .city-showcase {
+    padding: 110px 40px 120px !important;
+  }
+  .city-showcase__header {
+    max-width: 900px !important;
+    margin-bottom: 36px !important;
+  }
+  .city-showcase__label {
+    font-size: 15px !important;
+    margin-bottom: 12px !important;
+  }
+  .city-showcase__ornament {
+    margin-bottom: 12px !important;
+  }
+  .city-showcase__header h2 {
+    font-size: 58px !important;
+  }
+  .city-showcase__header > p:last-child {
+    max-width: 800px !important;
+    font-size: 20px !important;
+    margin-top: 18px !important;
+  }
+  .city-showcase__search {
+    width: min(100%, 680px) !important;
+    margin-bottom: 28px !important;
+    border-radius: 36px !important;
+  }
+  .city-showcase__search input {
+    height: 56px !important;
+    font-size: 18px !important;
+  }
+  .city-showcase__search i {
+    font-size: 24px !important;
+  }
+  .city-showcase__actions {
+    margin-bottom: 48px !important;
+  }
+  .city-filter-btn {
+    min-height: 52px !important;
+    padding: 10px 30px !important;
+    font-size: 17px !important;
+  }
+  .city-filter-btn--primary {
+    min-width: 280px !important;
+  }
+  .city-showcase__grid {
+    gap: 32px !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .city-destination-card {
+    border-radius: 18px !important;
+  }
+  .city-destination-card__content {
+    inset: auto 28px 24px !important;
+  }
+  .city-destination-card h3 {
+    font-size: 32px !important;
+  }
+  .city-destination-card p {
+    font-size: 17px !important;
+  }
+  .city-destination-card__arrow {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 24px !important;
+  }
+  .city-showcase__cta {
+    max-width: 900px !important;
+    padding: 24px 36px !important;
+    border-radius: 18px !important;
+    margin-top: 56px !important;
+    gap: 24px !important;
+  }
+  .city-showcase__cta-icon {
+    width: 60px !important;
+    height: 60px !important;
+    font-size: 30px !important;
+  }
+  .city-showcase__cta-text h3 {
+    font-size: 22px !important;
+  }
+  .city-showcase__cta-text p {
+    font-size: 17px !important;
+  }
+  .city-showcase__cta-button {
+    min-height: 52px !important;
+    padding: 10px 24px !important;
+    font-size: 16px !important;
+  }
+}
 </style>

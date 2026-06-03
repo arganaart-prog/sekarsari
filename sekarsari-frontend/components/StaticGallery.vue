@@ -159,4 +159,30 @@ onUnmounted(() => {
     gap: 20px;
   }
 }
+
+@media (min-width: 1920px) {
+  .static-gallery {
+    padding: 100px 0;
+  }
+  .gallery-container {
+    width: min(100%, 1680px);
+  }
+  .gallery-head {
+    margin-bottom: 60px;
+  }
+  .gallery-head h2 {
+    font-size: 52px;
+    margin-bottom: 20px;
+  }
+  .gallery-head p {
+    font-size: 22px;
+    max-width: 800px;
+  }
+  .gallery-grid {
+    gap: 32px;
+  }
+  .gallery-item {
+    border-radius: 24px;
+  }
+}
 </style>
