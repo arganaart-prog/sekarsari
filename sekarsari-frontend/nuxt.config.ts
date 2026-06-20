@@ -61,6 +61,46 @@ export default defineNuxtConfig({
     "remixicon/fonts/remixicon.css"
   ],
 
+  routeRules: {
+    "/_nuxt/**": {
+      headers: {
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    "/images/**": {
+      headers: {
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    "/fonts/**": {
+      headers: {
+        "cache-control": "public, max-age=31536000, immutable"
+      }
+    },
+    "/favicon.ico": {
+      headers: {
+        "cache-control": "public, max-age=86400"
+      }
+    },
+    "/robots.txt": {
+      headers: {
+        "cache-control": "public, max-age=300, stale-while-revalidate=3600"
+      }
+    },
+    "/sitemap.xml": {
+      headers: {
+        "cache-control": "public, max-age=300, stale-while-revalidate=3600"
+      }
+    }
+  },
+
+  nitro: {
+    compressPublicAssets: {
+      gzip: true,
+      brotli: true
+    }
+  },
+
   tailwindcss: {
     configPath: "tailwind.config.js"
   },

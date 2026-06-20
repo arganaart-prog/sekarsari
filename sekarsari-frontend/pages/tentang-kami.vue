@@ -77,7 +77,7 @@
             <!-- RIGHT IMAGE -->
             <div class="relative z-10 flex justify-center lg:justify-end animate-fade-in-up pointer-events-none">
               <img
-                src="/images/about-hero-bouquet.png"
+                src="/images/about-hero.webp"
                 alt="Premium Flower Bouquet"
                 class="w-full max-w-[320px] sm:max-w-[420px] md:max-w-[500px] lg:max-w-[620px] xl:max-w-[700px] 2xl:max-w-[760px] min-[1920px]:max-w-[900px] object-contain drop-shadow-2xl lg:translate-x-8 xl:translate-x-14 min-[1920px]:translate-x-20"
               />
@@ -270,7 +270,7 @@
         <div class="flex flex-col lg:flex-row items-center gap-16 min-[1920px]:gap-24">
           <div class="lg:w-1/2">
              <div class="relative rounded-t-full p-2 border border-white/20 shadow-2xl">
-               <img src="/images/why-choose-florist-1.webp" alt="Elegance" class="w-full aspect-[4/5] object-cover rounded-t-full" />
+               <img src="/images/why-choose-florist.webp" alt="Elegance" class="w-full aspect-[4/5] object-cover rounded-t-full" />
              </div>
           </div>
           <div class="lg:w-1/2 space-y-8 min-[1920px]:space-y-12 text-white">
@@ -416,18 +416,37 @@ import Testimonials from '~/components/Testimonials.vue'
 
 const { waMainLink } = useSiteConfig()
 
+const config = useRuntimeConfig()
+
+const aboutSchema = computed(() => {
+  const biz = getBusinessSchema(config)
+  let _host = null
+  try { _host = useRequestURL().host } catch (e) {}
+  const siteUrl = resolveSiteUrl(config, _host)
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      biz,
+      {
+        '@type': 'AboutPage',
+        '@id': `${siteUrl}/tentang-kami#webpage`,
+        url: `${siteUrl}/tentang-kami`,
+        name: 'Tentang Sekarsari Florist Malang | Toko Bunga Premium',
+        description: 'Kenali Sekarsari Florist Malang, toko bunga premium untuk buket, karangan bunga, bunga papan, dekorasi acara, dan pengiriman bunga berkualitas.',
+        mainEntity: {
+          '@id': `${siteUrl}/#florist`
+        }
+      }
+    ]
+  }
+})
 
 useSeo({
   title: 'Tentang Sekarsari Florist Malang | Toko Bunga Premium',
   description: 'Kenali Sekarsari Florist Malang, toko bunga premium untuk buket, karangan bunga, bunga papan, dekorasi acara, dan pengiriman bunga berkualitas.',
   path: '/tentang-kami',
-  image: '/images/about-hero-bouquet.png',
-  schema: {
-    '@context': 'https://schema.org',
-    '@type': 'AboutPage',
-    name: 'Tentang Sekarsari Florist Malang',
-    description: 'Profil toko bunga Sekarsari Florist Malang dan layanan rangkaian bunga premium.'
-  }
+  image: '/images/about-hero.webp',
+  schema: aboutSchema
 })
 
 const values = [
@@ -440,7 +459,7 @@ const values = [
 const services = [
   { image: '/images/layanan-unggulan/cards/card-delivery.webp', title: 'Pengiriman Cepat & Tepat Waktu', desc: 'Pesanan Anda dikirim dengan cepat dan aman untuk setiap jadwal.' },
   { image: '/images/layanan-unggulan/cards/card-professional.webp', title: 'Custom Design Sesuai Keinginan', desc: 'Kami menerima request desain sesuai referensi atau budget Anda.' },
-  { image: '/images/layanan-unggulan/cards/card-fast.webp', title: 'Respon Cepat & Ramah', desc: 'Tim kami siap merespon dengan cepat melalui WhatsApp.' },
+  { image: '/images/layanan-unggulan/cards/card-fast.webp', title: 'Respon Cepat & Profesional', desc: 'Tim kami siap merespon dengan cepat melalui WhatsApp.' },
   { image: '/images/layanan-unggulan/cards/card-fresh.webp', title: 'Bunga Segar Berkualitas', desc: 'Kami hanya menggunakan bunga segar pilihan dengan standar terbaik.' },
 ]
 

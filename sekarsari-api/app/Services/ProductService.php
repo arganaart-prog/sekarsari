@@ -544,9 +544,10 @@ class ProductService
     {
         $cityIds = $data['city_ids'] ?? [];
         unset($data['city_ids']);
+        $oldImage = null;
 
         if ($imageFile) {
-            $this->imageService->delete($product->image);
+            $oldImage = $product->image;
             $data['image'] = $this->imageService->upload($imageFile);
         }
 
@@ -558,6 +559,10 @@ class ProductService
 
         $product->update($data);
         $product->cities()->sync($cityIds);
+
+        if ($oldImage && $oldImage !== $product->image) {
+            $this->imageService->delete($oldImage);
+        }
 
         event(new ProductChanged($product));
 

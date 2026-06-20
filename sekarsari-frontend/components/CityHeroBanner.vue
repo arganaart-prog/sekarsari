@@ -21,7 +21,7 @@ function scrollTo(id) {
     <!-- Background Image -->
     <div 
       class="city-hero__bg-image" 
-      :style="{ backgroundImage: `url(${props.imageUrl || '/images/showcase/hero-bouquet.png'})` }"
+      :style="{ backgroundImage: `url(${props.imageUrl || '/images/showcase/hero-bouquet.webp'})` }"
       aria-hidden="true"
     ></div>
     

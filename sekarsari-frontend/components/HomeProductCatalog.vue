@@ -204,7 +204,10 @@ const toggleSectionExpansion = (sectionId) => {
               :key="item.id"
               class="h-full w-full flex flex-col"
             >
-              <ProductCard :product="{ ...item, category: item.category }" />
+              <ProductCard
+                :product="{ ...item, category: item.category }"
+                :loading="idx < 8 ? 'eager' : 'lazy'"
+              />
             </div>
           </div>
         </template>
@@ -218,7 +221,10 @@ const toggleSectionExpansion = (sectionId) => {
               :key="item.id"
               class="h-full w-full flex flex-col"
             >
-              <ProductCard :product="{ ...item, category: item.category }" />
+              <ProductCard
+                :product="{ ...item, category: item.category }"
+                :loading="idx < 8 ? 'eager' : 'lazy'"
+              />
             </div>
           </div>
 
@@ -278,7 +284,10 @@ const toggleSectionExpansion = (sectionId) => {
               :key="item.id"
               class="h-full w-full flex flex-col"
             >
-              <ProductCard :product="{ ...item, category: item.category }" />
+              <ProductCard
+                :product="{ ...item, category: item.category }"
+                :loading="idx < 8 ? 'eager' : 'lazy'"
+              />
             </div>
           </div>
 
@@ -332,7 +341,10 @@ const toggleSectionExpansion = (sectionId) => {
                   :key="item.id"
                   class="h-full w-full flex flex-col"
                 >
-                  <ProductCard :product="{ ...item, category: item.category }" />
+                  <ProductCard
+                    :product="{ ...item, category: item.category }"
+                    :loading="idx < 8 ? 'eager' : 'lazy'"
+                  />
                 </div>
               </div>
 

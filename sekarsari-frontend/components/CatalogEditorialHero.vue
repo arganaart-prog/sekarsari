@@ -18,7 +18,7 @@ const props = defineProps({
   },
   image: {
     type: String,
-    default: '/images/showcase/hero-florist-premium.png'
+    default: '/images/showcase/hero-florist-premium.webp'
   }
 })
 

@@ -28,6 +28,8 @@ const getWhatsAppLink = (product) => {
 
 const isPreviewOpen = ref(false);
 const selectedProduct = ref(null);
+const bestSellerRoot = ref(null);
+const { handleImageLoad, handleImageError } = useImageLoadState(bestSellerRoot);
 
 const openPreview = (product) => {
   selectedProduct.value = product;
@@ -69,7 +71,7 @@ function stopAutoSlide() {
 </script>
 
 <template>
-  <section class="py-10 relative bg-[#F8F1F3]">
+  <section ref="bestSellerRoot" class="py-10 relative bg-[#F8F1F3]">
     <div class="w-full h-8 bg-[#843C52] opacity-5 mb-4"></div>
 
     <div class="container mx-auto px-4">
@@ -91,13 +93,21 @@ function stopAutoSlide() {
         @mouseleave="startAutoSlide"
       >
         <div
-          v-for="item in bestSeller"
+          v-for="(item, index) in bestSeller"
           :key="item.id"
           class="best-card min-w-[200px] flex flex-col cursor-pointer"
           @click="openPreview(item)"
         >
           <div class="best-image-wrapper">
-            <img :src="useImageUrl(item.image)" class="best-image" :alt="item.name" />
+            <img
+              :src="useImageUrl(item.image)"
+              class="best-image"
+              :alt="item.name"
+              :loading="index < 8 ? 'eager' : 'lazy'"
+              decoding="async"
+              @load="handleImageLoad"
+              @error="handleImageError"
+            />
 
             <div v-if="item.promo_price || item.original_price" class="discount-badge">
               -{{ Math.round((1 - (item.promo_price || item.price) / (item.original_price || item.price)) * 100) }}%
@@ -190,6 +200,10 @@ function stopAutoSlide() {
 
 .best-image-wrapper {
   height: 180px;
+  aspect-ratio: 1 / 1;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.58), transparent 36%),
+    linear-gradient(135deg, #fff5f7, #f1d5de);
   overflow: hidden;
   position: relative;
   border-bottom: 1px solid #f1e6e8;
@@ -199,7 +213,13 @@ function stopAutoSlide() {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0;
   transform: none !important;
+  transition: opacity 0.28s ease;
+}
+
+.best-image.is-loaded {
+  opacity: 1;
 }
 
 .discount-badge {
@@ -424,6 +444,13 @@ function stopAutoSlide() {
     font-size: 17px !important;
     border-radius: 14px !important;
     margin-top: 10px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .best-card,
+  .best-image {
+    transition-duration: 0.01ms !important;
   }
 }
 </style>

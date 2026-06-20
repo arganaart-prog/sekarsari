@@ -185,7 +185,11 @@ const { data: response, pending, error } = await useFetch(() => `${useApiBase()}
 
 const article = computed(() => response.value?.article)
 const relatedArticles = computed(() => response.value?.related || [])
-const articleUrl = computed(() => `${String(config.public.siteUrl || '').replace(/\/$/, '')}/blog/${route.params.slug}`)
+const articleUrl = computed(() => {
+  let _host = null
+  try { _host = useRequestURL().host } catch (e) {}
+  return `${resolveSiteUrl(config, _host)}/blog/${route.params.slug}`
+})
 const articleTitle = computed(() => article.value?.title || 'Artikel Sekarsari Florist')
 const formattedDate = computed(() => {
   if (article.value?.date) {

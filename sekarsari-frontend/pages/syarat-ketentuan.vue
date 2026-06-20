@@ -61,7 +61,7 @@
             </p>
             <ul class="list-disc pl-6 space-y-3 marker:text-[#c16682] text-gray-600 font-light mb-8 min-[1920px]:pl-10 min-[1920px]:space-y-6 min-[1920px]:text-2xl min-[1920px]:mb-16">
               <li><strong>Alamat Tidak Lengkap:</strong> Kami tidak bertanggung jawab atas keterlambatan jika alamat atau nomor telepon penerima yang diberikan tidak lengkap/tidak valid.</li>
-              <li><strong>Penerima Tidak di Tempat:</strong> Jika penerima tidak berada di lokasi, kurir kami akan menitipkan bunga kepada resepsionis, satpam, atau tetangga, dan kami akan menginformasikannya kepada Anda. Jika tidak ada yang bisa menerima, bunga akan dibawa kembali ke butik dan pengiriman ulang akan dikenakan biaya tambahan.</li>
+              <li><strong>Penerima Tidak di Tempat:</strong> Jika penerima tidak berada di lokasi, kurir kami akan menitipkan bunga kepada resepsionis, satpam, atau tetangga, dan kami akan menginformasikannya kepada Anda. Jika tidak ada yang bisa menerima, bunga akan dibawa kembali ke toko dan pengiriman ulang akan dikenakan biaya tambahan.</li>
               <li><strong>Cuaca & Kondisi Jalan:</strong> Waktu pengiriman (jam presisi) tidak dapat kami jamin 100% karena faktor cuaca buruk atau kemacetan lalu lintas, namun kami selalu berusaha keras mengirimkannya pada rentang waktu yang disepakati.</li>
             </ul>
 
@@ -82,7 +82,7 @@
               <div>
                 <h3 class="text-2xl font-bold text-gray-800 mb-2 min-[1920px]:text-4xl min-[1920px]:mb-4" style="font-family: 'Playfair Display', serif;">Butuh Penjelasan Lebih Lanjut?</h3>
                 <p class="text-gray-600 font-light mb-0 leading-relaxed min-[1920px]:text-2xl min-[1920px]:leading-loose">
-                  Jika ada ketentuan yang kurang jelas atau Anda memiliki permintaan pemesanan khusus, tim CS kami di WhatsApp selalu siap membantu Anda dengan ramah.
+                  Jika ada ketentuan yang kurang jelas atau Anda memiliki permintaan pemesanan khusus, tim CS kami di WhatsApp selalu siap membantu Anda.
                 </p>
               </div>
             </div>

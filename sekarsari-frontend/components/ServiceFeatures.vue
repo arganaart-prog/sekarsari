@@ -49,7 +49,7 @@ const serviceHighlights = [
     icon: "https://api.iconify.design/mdi/shield-check-outline.svg?color=%23a85a74"
   },
   {
-    textTop: "Pelayanan Ramah",
+    textTop: "Layanan Eksklusif",
     textBottom: "& Profesional",
     icon: "https://api.iconify.design/mdi/account-heart-outline.svg?color=%23a85a74"
   },

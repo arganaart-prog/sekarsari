@@ -1559,6 +1559,45 @@ document.addEventListener('DOMContentLoaded', function() {
         };
     }
 
+    async function parseAiJsonResponse(response) {
+        const contentType = response.headers.get('content-type') || '';
+
+        if (contentType.includes('application/json')) {
+            return await response.json();
+        }
+
+        const text = await response.text();
+        if (response.status === 419) {
+            throw new Error('Sesi admin sudah kedaluwarsa. Refresh halaman lalu coba generate lagi.');
+        }
+        if (response.status === 401 || response.status === 403) {
+            throw new Error('Akses admin tidak valid. Silakan login ulang lalu coba lagi.');
+        }
+        if (response.status === 413) {
+            throw new Error('Gambar terlalu besar untuk diproses AI. Coba gunakan gambar yang lebih kecil.');
+        }
+        if (response.status === 429) {
+            throw new Error('Terlalu banyak percobaan generate. Tunggu sebentar lalu coba lagi.');
+        }
+
+        console.error('AI generate returned non-JSON response:', text.slice(0, 500));
+        throw new Error('Server mengirim respons non-JSON. Cek login admin, CSRF, atau log Laravel.');
+    }
+
+    function getAiErrorMessage(data, fallback = 'Server error') {
+        if (!data || typeof data !== 'object') return fallback;
+        if (data.error) return data.error;
+        if (data.message) {
+            const firstErrors = data.errors && typeof data.errors === 'object'
+                ? Object.values(data.errors).flat().filter(Boolean)
+                : [];
+
+            return firstErrors.length ? firstErrors[0] : data.message;
+        }
+
+        return fallback;
+    }
+
     function convertImageToBase64(imgElement) {
         return new Promise((resolve, reject) => {
             try {
@@ -1619,6 +1658,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
                         'X-CSRF-TOKEN': '{{ csrf_token() }}'
                     },
                     body: JSON.stringify({
@@ -1627,8 +1668,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     })
                 });
 
-                const data = await response.json();
-                if (!response.ok) throw new Error(data.error || 'Server error');
+                const data = await parseAiJsonResponse(response);
+                if (!response.ok) throw new Error(getAiErrorMessage(data));
 
                 aiGeneratedNames = data.names || [];
                 aiGeneratedDesc = data.description || '';

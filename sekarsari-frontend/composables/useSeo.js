@@ -33,6 +33,42 @@ const routeId = (value = '') => {
   return match ? match[0] : String(value)
 }
 
+export const resolveSiteUrl = (config, requestHost = null) => {
+  const isProduction = process.env.NODE_ENV === 'production'
+  const officialDomain = 'https://sekarsarifloristmalang.com'
+
+  const isValidHost = (host) => {
+    if (!host) return false
+    const h = String(host).split(':')[0].toLowerCase()
+    return h === 'sekarsarifloristmalang.com' || h.endsWith('.sekarsarifloristmalang.com')
+  }
+
+  const configuredClean = String(config?.public?.siteUrl || '').replace(/\/+$/, '')
+  let configuredHost = ''
+  try {
+    if (configuredClean.startsWith('http')) {
+      configuredHost = new URL(configuredClean).hostname
+    }
+  } catch (e) {}
+
+  if (configuredClean && (!isProduction || isValidHost(configuredHost))) {
+    return configuredClean
+  }
+
+  if (isProduction && requestHost) {
+    const cleanRequestHost = String(requestHost).split(':')[0]
+    if (isValidHost(cleanRequestHost)) {
+      return `https://${cleanRequestHost}`
+    }
+  }
+
+  if (isProduction) {
+    console.warn('[SEO Warning] Production site URL falls back to default domain: ' + officialDomain)
+  }
+
+  return officialDomain
+}
+
 export const useSeo = ({
   title,
   description,
@@ -44,10 +80,23 @@ export const useSeo = ({
 } = {}) => {
   const config = useRuntimeConfig()
   const route = useRoute()
-  const siteUrl = computed(() => String(config.public.siteUrl || '').replace(/\/+$/, ''))
+  const siteUrl = computed(() => {
+    let host = null
+    try {
+      host = useRequestURL().host
+    } catch (e) {}
+    return resolveSiteUrl(config, host)
+  })
   const siteName = computed(() => config.public.siteName || 'Sekarsari Florist Malang')
-  const canonicalPath = computed(() => unref(path) || route.path || '/')
-  const canonicalUrl = computed(() => `${siteUrl.value}${canonicalPath.value.startsWith('/') ? canonicalPath.value : `/${canonicalPath.value}`}`)
+  const canonicalPath = computed(() => {
+    const p = unref(path) || route.path || '/'
+    let normalized = p.startsWith('/') ? p : `/${p}`
+    if (normalized.length > 1 && normalized.endsWith('/')) {
+      normalized = normalized.slice(0, -1)
+    }
+    return normalized
+  })
+  const canonicalUrl = computed(() => `${siteUrl.value}${canonicalPath.value}`)
   const pageTitle = computed(() => unref(title) || config.public.defaultTitle)
   const pageDescription = computed(() => trimText(unref(description) || config.public.defaultDescription))
   const imagePath = computed(() => unref(image) || config.public.defaultOgImage)
@@ -80,9 +129,62 @@ export const useSeo = ({
     script: computed(() => schemaItems.value.map((item, index) => ({
       key: `json-ld-${index}`,
       type: 'application/ld+json',
-      children: JSON.stringify(item)
+      innerHTML: JSON.stringify(item)
     })))
   })
+}
+
+export const getBusinessSchema = (config) => {
+  let siteUrl = ''
+  try {
+    const requestUrl = useRequestURL()
+    siteUrl = resolveSiteUrl(config, requestUrl.host)
+  } catch (e) {
+    siteUrl = resolveSiteUrl(config)
+  }
+  const sameAs = [
+    config?.public?.socialTiktok,
+    config?.public?.socialInstagram,
+    config?.public?.socialTwitter,
+    config?.public?.socialFacebook,
+    config?.public?.socialThreads
+  ].filter(Boolean)
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Florist',
+    '@id': `${siteUrl}/#florist`,
+    name: config?.public?.siteName || 'Sekarsari Florist Malang',
+    url: siteUrl,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${siteUrl}/images/logo-sekarsari.png`
+    },
+    image: `${siteUrl}/images/why-choose-florist.webp`,
+    description: config?.public?.defaultDescription,
+    telephone: `+${config?.public?.waMain || '6282244792209'}`,
+    priceRange: '$$',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'RT.10/RW.03, Petungsewu, Kec. Wagir',
+      addressLocality: 'Malang',
+      addressRegion: 'Jawa Timur',
+      postalCode: '65158',
+      addressCountry: 'ID'
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: -8.015112,
+      longitude: 112.584742
+    },
+    openingHoursSpecification: [{
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      opens: '03:00',
+      closes: '23:59'
+    }],
+    sameAs
+  }
 }
 
 export const useSeoUtils = () => ({

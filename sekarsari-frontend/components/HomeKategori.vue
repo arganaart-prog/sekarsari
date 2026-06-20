@@ -10,6 +10,9 @@ const props = defineProps({
   }
 })
 
+const kategoriRoot = ref(null)
+const { handleImageLoad, handleImageError } = useImageLoadState(kategoriRoot)
+
 function getLink(base) {
   const separator = base.includes('?') ? '&' : '?';
   if (!props.citySlug) return `${base}${separator}refer=home`;
@@ -21,7 +24,7 @@ function getLink(base) {
   <!-- =====================================================
        KATEGORI PRODUK
        ===================================================== -->
-  <section class="kategori-section">
+  <section ref="kategoriRoot" class="kategori-section">
     <!-- Decorative Backgrounds -->
     <div class="kategori-section__bg" aria-hidden="true">
       <div class="kategori-section__glow kategori-section__glow--left"></div>
@@ -44,37 +47,37 @@ function getLink(base) {
         <NuxtLink :to="getLink('/kategori/bunga-papan?sub=congratulations')" class="kategori-card">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
-            <img src="/images/cat-congratulation 1.png" class="kategori-card__img" alt="Congratulations" />
+            <img src="/images/cat-congratulation 1.webp" class="kategori-card__img" alt="Congratulations" loading="eager" decoding="async" width="600" height="600" @load="handleImageLoad" @error="handleImageError" />
           </div>
           <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Congratulation{{ cityName ? ' ' + cityName : '' }}</h3>
+            <h3 class="kategori-card__title">Bunga Papan Grand Opening{{ cityName ? ' ' + cityName : '' }}</h3>
           </div>
         </NuxtLink>
 
         <NuxtLink :to="getLink('/kategori/bunga-papan?sub=duka-cita')" class="kategori-card">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
-            <img src="/images/cat-dukacita 1.png" class="kategori-card__img" alt="Duka Cita" />
+            <img src="/images/cat-dukacita 1.webp" class="kategori-card__img" alt="Duka Cita" loading="eager" decoding="async" width="600" height="600" @load="handleImageLoad" @error="handleImageError" />
           </div>
           <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Duka Cita{{ cityName ? ' ' + cityName : '' }}</h3>
+            <h3 class="kategori-card__title">Bunga Papan Duka Cita{{ cityName ? ' ' + cityName : '' }}</h3>
           </div>
         </NuxtLink>
 
         <NuxtLink :to="getLink('/kategori/bunga-papan?sub=wedding')" class="kategori-card">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
-            <img src="/images/cat-wedding 1.png" class="kategori-card__img" alt="Wedding" />
+            <img src="/images/cat-wedding 1.webp" class="kategori-card__img" alt="Wedding" loading="eager" decoding="async" width="600" height="600" @load="handleImageLoad" @error="handleImageError" />
           </div>
           <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Wedding{{ cityName ? ' ' + cityName : '' }}</h3>
+            <h3 class="kategori-card__title">Bunga Papan Wedding{{ cityName ? ' ' + cityName : '' }}</h3>
           </div>
         </NuxtLink>
 
         <NuxtLink :to="getLink('/kategori/bucket-bunga')" class="kategori-card">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
-            <img src="/images/cat-bucket 1.png" class="kategori-card__img" alt="Hand Bouquet" />
+            <img src="/images/cat-bucket 1.webp" class="kategori-card__img" alt="Hand Bouquet" loading="eager" decoding="async" width="600" height="600" @load="handleImageLoad" @error="handleImageError" />
           </div>
           <div class="kategori-card__content">
             <h3 class="kategori-card__title">Hand Bouquet{{ cityName ? ' ' + cityName : '' }}</h3>
@@ -84,7 +87,7 @@ function getLink(base) {
         <NuxtLink :to="getLink('/kategori/standing-flower')" class="kategori-card">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
-            <img src="/images/cat-standing 1.png" class="kategori-card__img" alt="Standing Flower" />
+            <img src="/images/cat-standing 1.webp" class="kategori-card__img" alt="Standing Flower" loading="lazy" decoding="async" width="600" height="600" @load="handleImageLoad" @error="handleImageError" />
           </div>
           <div class="kategori-card__content">
             <h3 class="kategori-card__title">Standing Flower{{ cityName ? ' ' + cityName : '' }}</h3>
@@ -94,7 +97,7 @@ function getLink(base) {
         <NuxtLink :to="getLink('/kategori/bunga-meja')" class="kategori-card">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
-            <img src="/images/cat-meja 1.png" class="kategori-card__img" alt="Bunga Meja" />
+            <img src="/images/cat-meja 1.webp" class="kategori-card__img" alt="Bunga Meja" loading="lazy" decoding="async" width="600" height="600" @load="handleImageLoad" @error="handleImageError" />
           </div>
           <div class="kategori-card__content">
             <h3 class="kategori-card__title">Bunga Meja{{ cityName ? ' ' + cityName : '' }}</h3>
@@ -104,7 +107,7 @@ function getLink(base) {
         <NuxtLink :to="getLink('/kategori/paper-flower')" class="kategori-card">
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
-            <img src="/images/cat-paper 1.png" class="kategori-card__img" alt="Paper Flower" />
+            <img src="/images/cat-paper 1.webp" class="kategori-card__img" alt="Paper Flower" loading="lazy" decoding="async" width="600" height="600" @load="handleImageLoad" @error="handleImageError" />
           </div>
           <div class="kategori-card__content">
             <h3 class="kategori-card__title">Paper Flower{{ cityName ? ' ' + cityName : '' }}</h3>
@@ -242,11 +245,21 @@ function getLink(base) {
   align-items: center;
   justify-content: center;
   margin-bottom: 8px;
-  background: white;
+  background:
+    radial-gradient(circle at 32% 22%, rgba(255, 255, 255, 0.72), transparent 35%),
+    linear-gradient(135deg, #fff5f7, #f4d8e0);
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
   transition: 0.3s;
   z-index: 1;
   overflow: hidden;
+}
+
+.kategori-card__visual::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(132, 60, 82, 0.07));
+  z-index: 0;
 }
 
 .kategori-card__ring {
@@ -258,6 +271,14 @@ function getLink(base) {
   height: 100%;
   object-fit: cover;
   z-index: 2;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.kategori-card__img.is-loaded {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 
@@ -392,6 +413,18 @@ function getLink(base) {
   }
   .kategori-card__title {
     font-size: 18px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kategori-card__visual,
+  .kategori-card__img,
+  .kategori-card__title {
+    transition-duration: 0.01ms !important;
+  }
+
+  .kategori-card:hover .kategori-card__visual {
+    transform: none;
   }
 }
 </style>

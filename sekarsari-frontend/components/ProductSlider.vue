@@ -36,7 +36,10 @@ const scrollRight = () => {
         :key="item.id"
         class="slider-item h-full shrink-0 snap-start"
       >
-        <ProductCard :product="{ ...item, category: item.category }" />
+        <ProductCard
+          :product="{ ...item, category: item.category }"
+          :loading="idx < 8 ? 'eager' : 'lazy'"
+        />
       </div>
     </div>
 

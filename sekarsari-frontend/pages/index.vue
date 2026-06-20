@@ -26,22 +26,36 @@ const popularCities = computed(() => {
   return allCities.value.filter(city => city.is_popular).slice(0, 6)
 })
 
-const homeSchema = computed(() => ({
-  '@context': 'https://schema.org',
-  '@type': 'Florist',
-  name: config.public.siteName,
-  url: config.public.siteUrl,
-  image: `${String(config.public.siteUrl).replace(/\/+$/, '')}/images/logo-sekarsari.png`,
-  description: config.public.defaultDescription,
-  areaServed: 'Indonesia',
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Malang',
-    addressRegion: 'Jawa Timur',
-    addressCountry: 'ID'
-  },
-  sameAs: []
-}))
+const homeSchema = computed(() => {
+  const biz = getBusinessSchema(config)
+  let _host = null
+  try { _host = useRequestURL().host } catch (e) {}
+  const siteUrl = resolveSiteUrl(config, _host)
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      biz,
+      {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
+        url: siteUrl,
+        name: config.public.siteName || 'Sekarsari Florist Malang',
+        description: config.public.defaultDescription,
+        publisher: {
+          '@id': `${siteUrl}/#florist`
+        },
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: {
+            '@type': 'EntryPoint',
+            urlTemplate: `${siteUrl}/kategori/bunga-papan?search={search_term_string}`
+          },
+          'query-input': 'required name=search_term_string'
+        }
+      }
+    ]
+  }
+})
 
 useSeo({
   title: 'Toko Bunga Online Indonesia | Sekarsari Florist Malang',
@@ -49,6 +63,17 @@ useSeo({
   path: '/',
   image: '/images/logo-sekarsari.png',
   schema: homeSchema
+})
+
+useHead({
+  link: [
+    {
+      rel: 'preload',
+      as: 'image',
+      href: '/images/showcase/hero-bouquet.webp',
+      type: 'image/webp',
+    },
+  ],
 })
 
 const isClient = ref(false)
@@ -202,5 +227,13 @@ onMounted(() => {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-on-scroll:not(.no-vertical-animation),
+  .slide-left,
+  .slide-right {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}
 
 </style>

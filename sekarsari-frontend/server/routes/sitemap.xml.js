@@ -13,14 +13,40 @@ const formatDate = (value) => {
 
 const joinUrl = (base, path) => `${base.replace(/\/+$/, '')}${path.startsWith('/') ? path : `/${path}`}`
 const getSiteUrl = (event, configuredUrl) => {
-  const rawUrl = String(configuredUrl || '').replace(/\/+$/, '')
-  if (rawUrl && !rawUrl.includes('localhost') && !rawUrl.includes('127.0.0.1')) {
-    return rawUrl
+  const isProduction = process.env.NODE_ENV === 'production'
+  const officialDomain = 'https://sekarsarifloristmalang.com'
+
+  const isValidHost = (host) => {
+    if (!host) return false
+    const h = String(host).split(':')[0].toLowerCase()
+    return h === 'sekarsarifloristmalang.com' || h.endsWith('.sekarsarifloristmalang.com')
   }
 
-  const protocol = getRequestProtocol(event, { xForwardedProto: true })
-  const host = getRequestHost(event, { xForwardedHost: true })
-  return `${protocol}://${host}`.replace(/\/+$/, '')
+  const configuredClean = String(configuredUrl || '').replace(/\/+$/, '')
+  let configuredHost = ''
+  try {
+    if (configuredClean.startsWith('http')) {
+      configuredHost = new URL(configuredClean).hostname
+    }
+  } catch (e) {}
+
+  if (configuredClean && (!isProduction || isValidHost(configuredHost))) {
+    return configuredClean
+  }
+
+  const requestHost = getRequestHost(event, { xForwardedHost: true })
+  if (isProduction && requestHost) {
+    const cleanRequestHost = String(requestHost).split(':')[0]
+    if (isValidHost(cleanRequestHost)) {
+      return `https://${cleanRequestHost}`
+    }
+  }
+
+  if (isProduction) {
+    console.warn('[SEO Warning] Production sitemap URL falls back to default domain: ' + officialDomain)
+  }
+
+  return officialDomain
 }
 
 const slugify = (value = '') => String(value)

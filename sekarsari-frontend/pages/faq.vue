@@ -86,7 +86,7 @@ const toggleFaq = (index) => {
 const faqs = [
   {
     question: "Bagaimana cara memesan bunga atau buket di Sekarsari Florist?",
-    answer: "Proses pemesanan di butik kami sangatlah mudah. Anda dapat memilih desain dari katalog kami, lalu memesannya secara langsung melalui WhatsApp. Layanan pelanggan kami akan memandu Anda dalam mengisi detail pengiriman, pesan kartu ucapan, hingga proses pembayaran secara personal."
+    answer: "Proses pemesanan di toko kami sangatlah mudah. Anda dapat memilih desain dari katalog kami, lalu memesannya secara langsung melalui WhatsApp. Layanan pelanggan kami akan memandu Anda dalam mengisi detail pengiriman, pesan kartu ucapan, hingga proses pembayaran secara personal."
   },
   {
     question: "Apakah hasil rangkaian bunga akan sama persis dengan foto di katalog?",

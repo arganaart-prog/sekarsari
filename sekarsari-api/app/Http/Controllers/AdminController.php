@@ -41,7 +41,7 @@ class AdminController extends Controller
         $cleanBase64 = preg_replace('/\s+/', '', $matches[2]);
         $fileData = base64_decode($cleanBase64, true);
 
-        if ($fileData === false || strlen($fileData) > 2 * 1024 * 1024) {
+        if ($fileData === false || strlen($fileData) > 8 * 1024 * 1024) {
             return;
         }
 
@@ -113,7 +113,7 @@ class AdminController extends Controller
             'seo_description' => 'nullable|string|max:500',
             'image_alt'      => 'nullable|string|max:255',
             'status'         => 'nullable|in:active,inactive',
-            'image'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'image'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:8192',
             'best_seller'    => 'nullable',
             'city_ids'       => 'nullable|array',
             'city_ids.*'     => 'exists:cities,id',
@@ -157,7 +157,7 @@ class AdminController extends Controller
             'seo_description' => 'nullable|string|max:500',
             'image_alt'      => 'nullable|string|max:255',
             'status'         => 'nullable|in:active,inactive',
-            'image'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'image'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:8192',
             'best_seller'    => 'nullable',
             'city_ids'       => 'nullable|array',
             'city_ids.*'     => 'exists:cities,id',
@@ -327,7 +327,7 @@ class AdminController extends Controller
             'products.*.seo_description' => ['nullable', 'string', 'max:500'],
             'products.*.image_alt' => ['nullable', 'string', 'max:255'],
             'products.*.status' => ['nullable', 'in:active,inactive'],
-            'products.*.image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'products.*.image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'products.*.best_seller' => ['nullable'],
             'products.*.city_ids' => ['nullable', 'array'],
             'products.*.city_ids.*' => ['exists:cities,id'],

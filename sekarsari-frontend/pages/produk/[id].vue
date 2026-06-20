@@ -25,6 +25,11 @@ const productDescription = computed(() => {
 })
 const productAlt = computed(() => product.value?.image_alt || product.value?.name || 'Produk bunga Sekarsari Florist Malang')
 const productImage = computed(() => useImageUrl(product.value?.image || product.value?.image_url) || '/images/logo-sekarsari.png')
+const schemaSiteUrl = computed(() => {
+  let _h = null
+  try { _h = useRequestURL().host } catch (e) {}
+  return resolveSiteUrl(config, _h)
+})
 const productSchema = computed(() => product.value && ({
   '@context': 'https://schema.org',
   '@type': 'Product',
@@ -42,7 +47,7 @@ const productSchema = computed(() => product.value && ({
     priceCurrency: 'IDR',
     price: Number(product.value.promo_price || product.value.price || 0),
     availability: 'https://schema.org/InStock',
-    url: `${String(config.public.siteUrl).replace(/\/+$/, '')}${productCanonical.value}`
+    url: `${schemaSiteUrl.value}${productCanonical.value}`
   }
 }))
 
@@ -144,7 +149,13 @@ const shareTo = (platform) => {
         <!-- LEFT: Image & Promo -->
         <div class="product-visual">
           <div class="image-box">
-            <img :src="useImageUrl(product.image)" :alt="productAlt" />
+            <img
+              :src="productImage"
+              :alt="productAlt"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            />
           </div>
           <div class="delivery-banner">
             <i class="ri-truck-line"></i>
@@ -259,7 +270,12 @@ const shareTo = (platform) => {
           <div class="accent-line"></div>
         </div>
         <div class="product-grid">
-          <ProductCard v-for="p in relatedProducts" :key="p.id" :product="p" />
+          <ProductCard
+            v-for="(p, index) in relatedProducts"
+            :key="p.id"
+            :product="p"
+            :loading="index < 4 ? 'eager' : 'lazy'"
+          />
         </div>
       </div>
     </div>

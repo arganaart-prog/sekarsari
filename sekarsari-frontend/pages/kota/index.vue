@@ -166,14 +166,19 @@ const groupedCities = computed(() => {
                   v-for="city in group.cities"
                   :key="city.id"
                   :to="`/kota-${city.slug}`"
-                  class="group relative h-48 md:h-56 min-[1920px]:h-[340px] rounded-2xl overflow-hidden block border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2 bg-white"
+                  class="group relative h-48 md:h-56 min-[1920px]:h-[340px] rounded-2xl overflow-hidden block border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-2 bg-[#fff4f7]"
                 >
                   <!-- Background Image or Fallback -->
                   <img
                     v-if="city.image_url"
                     :src="useNormalizeAssetUrl(city.image_url)"
                     :alt="city.name"
-                    class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                    class="city-card__image absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                    loading="lazy"
+                    decoding="async"
+                    width="800"
+                    height="600"
+                    @load="$event.currentTarget.classList.add('is-loaded')"
                   />
                   <div v-else class="absolute inset-0 w-full h-full bg-gradient-to-br from-[#eeb4c1] to-[#B45A72] flex items-center justify-center group-hover:scale-110 transition-transform duration-700">
                     <span class="text-6xl text-white/20 font-bold" style="font-family: 'Playfair Display', serif;">
@@ -256,7 +261,7 @@ const groupedCities = computed(() => {
 .kota-hero__bg {
   position: absolute;
   inset: 0;
-  background-image: url('/images/showcase/hero-florist-premium.png');
+  background-image: url('/images/showcase/hero-florist-premium.webp');
   background-size: cover;
   background-position: center right;
   background-repeat: no-repeat;
@@ -287,6 +292,15 @@ const groupedCities = computed(() => {
   inset: 0;
   background: linear-gradient(180deg, transparent 0%, rgba(45, 21, 32, 0.2) 100%);
   z-index: 1;
+}
+
+.city-card__image {
+  opacity: 0;
+  transition: opacity 0.28s ease, transform 0.45s ease;
+}
+
+.city-card__image.is-loaded {
+  opacity: 1;
 }
 
 /* ── Decorative ── */
@@ -565,6 +579,20 @@ const groupedCities = computed(() => {
   .kota-hero__search-icon {
     font-size: 26px;
     left: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kota-hero__bg,
+  .kota-hero__orb,
+  .city-card__image {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .kota-hero:hover .kota-hero__bg,
+  .group:hover .city-card__image {
+    transform: none !important;
   }
 }
 </style>

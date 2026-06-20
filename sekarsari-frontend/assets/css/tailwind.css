@@ -15,6 +15,16 @@
     text-size-adjust: 100%;
   }
 
+  html.desktop-site-canvas {
+    min-width: var(--desktop-site-width, 1366px);
+    overflow-x: auto;
+  }
+
+  html.desktop-site-canvas body {
+    min-width: var(--desktop-site-width, 1366px);
+    overflow-x: auto;
+  }
+
   *,
   *::before,
   *::after {
@@ -34,6 +44,7 @@
   button {
     font: inherit;
   }
+
 }
 
 @layer components {

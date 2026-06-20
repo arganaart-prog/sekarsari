@@ -9,6 +9,8 @@ const props = defineProps({
 const { waMainLink } = useSiteConfig()
 
 const citySearch = ref('')
+const cityShowcaseRoot = ref(null)
+const { handleImageLoad, handleImageError } = useImageLoadState(cityShowcaseRoot)
 
 const featuredCities = computed(() => props.cities.slice(0, 6))
 
@@ -28,7 +30,7 @@ const filteredFeaturedCities = computed(() => {
 </script>
 
 <template>
-  <section v-if="cities.length" id="city-section" class="city-showcase">
+  <section v-if="cities.length" id="city-section" ref="cityShowcaseRoot" class="city-showcase">
     <div class="city-showcase__flower city-showcase__flower-left" aria-hidden="true"></div>
     <div class="city-showcase__flower city-showcase__flower-right" aria-hidden="true"></div>
 
@@ -74,6 +76,12 @@ const filteredFeaturedCities = computed(() => {
             :src="useNormalizeAssetUrl(city.image_url)"
             :alt="city.name"
             class="city-destination-card__image"
+            loading="lazy"
+            decoding="async"
+            width="800"
+            height="600"
+            @load="handleImageLoad"
+            @error="handleImageError"
           />
           <div v-else class="city-destination-card__fallback">
             {{ city.name?.slice(0, 1) || 'K' }}
@@ -83,7 +91,7 @@ const filteredFeaturedCities = computed(() => {
           <div class="city-destination-card__content">
             <div>
               <div class="city-destination-card__title-row">
-                <h3>{{ city.name }}</h3>
+                <h3>Toko Bunga {{ city.name }}</h3>
                 <span class="city-destination-card__arrow">
                   <i class="ri-arrow-right-s-line"></i>
                 </span>
@@ -282,6 +290,9 @@ const filteredFeaturedCities = computed(() => {
   border-radius: 12px;
   color: #fff;
   text-decoration: none;
+  background:
+    radial-gradient(circle at 35% 26%, rgba(255, 255, 255, 0.38), transparent 34%),
+    linear-gradient(135deg, #f7dce4, #b96b81);
   box-shadow: 0 6px 14px rgba(24, 22, 23, 0.12);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
@@ -297,7 +308,13 @@ const filteredFeaturedCities = computed(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.45s ease;
+  transition: opacity 0.28s ease, transform 0.45s ease;
+}
+.city-destination-card__image {
+  opacity: 0;
+}
+.city-destination-card__image.is-loaded {
+  opacity: 1;
 }
 .city-destination-card__fallback {
   display: flex;
@@ -460,6 +477,18 @@ const filteredFeaturedCities = computed(() => {
   .city-destination-card { aspect-ratio: 16 / 9; height: auto; }
   .city-showcase__cta { flex-direction: column; text-align: center; }
   .city-showcase__cta-button { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-destination-card,
+  .city-destination-card__image,
+  .city-destination-card__fallback {
+    transition-duration: 0.01ms !important;
+  }
+
+  .city-destination-card:hover {
+    transform: none;
+  }
 }
 
 @media (min-width: 1920px) {

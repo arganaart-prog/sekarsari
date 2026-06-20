@@ -7,7 +7,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 const props = defineProps({
-  imageUrl: { type: String, default: '/images/showcase/hero-bouquet.png' },
+  imageUrl: { type: String, default: '/images/showcase/hero-bouquet.webp' },
 })
 
 const wrapEl = ref(null)

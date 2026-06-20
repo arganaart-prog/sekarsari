@@ -11,6 +11,9 @@ const props = defineProps({
 
 const currentCityIndex = ref(0)
 const cityVisible = ref(true)
+const heroRoot = ref(null)
+const heroImageEl = ref(null)
+const { handleImageLoad, handleImageError } = useImageLoadState(heroRoot)
 let cityInterval = null
 
 const heroPopularCities = computed(() => {
@@ -31,6 +34,10 @@ function scrollTo(id) {
 const isHeroTitleHovered = ref(false)
 
 onMounted(() => {
+  if (heroImageEl.value?.complete && heroImageEl.value?.naturalWidth > 0) {
+    heroImageEl.value.classList.add('is-loaded')
+  }
+
   cityInterval = setInterval(() => {
     cityVisible.value = false
     setTimeout(() => {
@@ -46,10 +53,21 @@ onMounted(() => {
 onBeforeUnmount(() => {
   if (cityInterval) clearInterval(cityInterval)
 })
+
+useHead({
+  link: [
+    {
+      rel: 'preload',
+      as: 'image',
+      href: '/images/showcase/hero-bouquet.webp',
+      type: 'image/webp',
+    },
+  ],
+})
 </script>
 
 <template>
-  <section class="hero">
+  <section ref="heroRoot" class="hero">
     <div class="hero__bg" aria-hidden="true">
       <div class="hero__deco-circle"></div>
       <div class="hero__deco-petal hero__deco-petal--1"></div>
@@ -103,12 +121,23 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="hero__visual">
-        <div class="hero__visual-glow" aria-hidden="true"></div>
+        <div class="hero__visual-backdrop" aria-hidden="true">
+          <div class="hero__visual-glow"></div>
+          <div class="hero__visual-arch"></div>
+        </div>
         <img
-          src="/images/showcase/hero-bouquet.png"
+          ref="heroImageEl"
+          src="/images/showcase/hero-bouquet.webp"
           alt="Sekarsari Bouquet"
           class="hero__bouquet"
           draggable="false"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+          width="1548"
+          height="1548"
+          @load="handleImageLoad"
+          @error="handleImageError"
         />
       </div>
     </div>
@@ -371,29 +400,91 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: 420px;
   animation: fadeInRight 1s ease 0.2s both;
   z-index: 2;
+  isolation: isolate;
+}
+.hero__visual-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
 }
 .hero__visual-glow {
   position: absolute;
-  width: 85%;
+  width: min(94%, 500px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,180,200,0.4) 0%, transparent 65%);
-  filter: blur(30px);
+  background:
+    radial-gradient(circle at 48% 42%, rgba(255, 190, 205, 0.55) 0%, rgba(255, 210, 220, 0.28) 38%, transparent 68%),
+    radial-gradient(circle at 52% 58%, rgba(248, 175, 195, 0.25) 0%, transparent 55%);
+  filter: blur(32px);
   z-index: 0;
+}
+.hero__visual-arch {
+  position: absolute;
+  width: min(80%, 420px);
+  height: min(90%, 480px);
+  border-radius: 50% 50% 44% 44% / 52% 52% 20% 20%;
+  border: 1px solid rgba(210, 125, 145, 0.42);
+  background:
+    linear-gradient(165deg, rgba(255, 252, 253, 0.72) 0%, rgba(252, 232, 240, 0.48) 45%, rgba(245, 205, 218, 0.28) 100%);
+  box-shadow:
+    inset 0 2px 48px rgba(255, 255, 255, 0.55),
+    inset 0 -12px 32px rgba(200, 110, 135, 0.06),
+    0 10px 36px rgba(160, 70, 95, 0.07);
+  z-index: 1;
+  overflow: hidden;
+}
+.hero__visual-arch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 16px,
+      rgba(190, 105, 125, 0.035) 16px,
+      rgba(190, 105, 125, 0.035) 17px
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, transparent 35%, transparent 70%, rgba(230, 160, 180, 0.06) 100%);
+  opacity: 0.9;
+}
+.hero__visual-arch::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 225, 233, 0.55);
+  box-shadow: inset 0 0 24px rgba(255, 240, 245, 0.35);
 }
 .hero__bouquet {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: 100%;
   max-width: 520px;
   height: auto;
   object-fit: contain;
+  opacity: 0;
+  transform: translateY(10px);
   filter: drop-shadow(0 24px 48px rgba(80, 20, 40, 0.2));
-  animation: imgFloat 5s ease-in-out infinite;
+  transition: opacity 0.35s ease, transform 0.35s ease;
   user-select: none;
   -webkit-user-drag: none;
+}
+.hero__bouquet.is-loaded {
+  opacity: 1;
+  animation: heroImageIntro 0.36s ease both, imgFloat 5s ease-in-out 0.36s infinite;
+}
+@keyframes heroImageIntro {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 @keyframes imgFloat {
   0%, 100% { transform: translateY(0); }
@@ -424,7 +515,11 @@ onBeforeUnmount(() => {
     padding-top: 100px;
   }
   .hero__copy { order: 2; }
-  .hero__visual { order: 1; margin-bottom: 8px; }
+  .hero__visual { order: 1; min-height: 300px; margin-bottom: 8px; }
+  .hero__visual-arch {
+    width: min(84%, 340px);
+    height: min(92%, 360px);
+  }
   .hero__bouquet { max-width: 340px; }
   .hero__city { justify-content: center; }
   .hero__actions { justify-content: center; }
@@ -442,11 +537,52 @@ onBeforeUnmount(() => {
     font-size: 16px;
   }
   .hero__city-name { font-size: 20px; }
+  .hero__visual { min-height: 238px; }
+  .hero__visual-glow {
+    width: 100%;
+    filter: none;
+    background: radial-gradient(circle at 50% 45%, rgba(255, 195, 210, 0.38) 0%, rgba(255, 215, 225, 0.15) 45%, transparent 72%);
+  }
+  .hero__visual-arch {
+    width: min(88%, 280px);
+    height: min(94%, 300px);
+    border-color: rgba(210, 130, 150, 0.32);
+    background: linear-gradient(165deg, rgba(255, 250, 252, 0.55) 0%, rgba(252, 230, 238, 0.32) 100%);
+    box-shadow: inset 0 1px 24px rgba(255, 255, 255, 0.4), 0 6px 20px rgba(160, 70, 95, 0.05);
+  }
+  .hero__visual-arch::before {
+    opacity: 0.45;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, transparent 50%);
+  }
+  .hero__visual-arch::after {
+    inset: 5px;
+    border-color: rgba(255, 225, 233, 0.4);
+  }
   .hero__bouquet { max-width: 260px; }
+  .hero__bouquet.is-loaded { animation: heroImageIntro 0.3s ease both; }
   .hero__actions { gap: 8px; }
   .hero__cta-btn { width: 100%; padding: 14px 18px; }
   .hero__deco-petal, .hero__deco-leaf { display: none; }
   .hero__fade-bottom { height: 80px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__copy,
+  .hero__visual,
+          .hero__gloss,
+          .hero__deco-petal,
+  .hero__deco-leaf,
+          .hero__bouquet.is-loaded,
+  .city-slide-enter-active,
+  .city-slide-leave-active {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .hero__bouquet.is-loaded {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @media (min-width: 1600px) {

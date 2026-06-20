@@ -13,6 +13,11 @@
             src="/images/logo-sekarsari 1.png"
             alt="Logo Sekarsari"
             class="w-20 h-20 object-contain"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            width="80"
+            height="80"
           />
         </div>
 
@@ -156,7 +161,7 @@
           <!-- LEFT: Brand -->
           <NuxtLink to="/" class="flex items-center gap-3 z-[60]" @click="closeDropdowns">
             <div class="bg-white rounded-full p-1.5 shadow-sm flex items-center justify-center w-[40px] h-[40px]">
-              <img src="/images/logo-sekarsari 1.png" alt="Logo Sekarsari" class="h-7 w-7 object-contain" />
+              <img src="/images/logo-sekarsari 1.png" alt="Logo Sekarsari" class="h-7 w-7 object-contain" loading="eager" fetchpriority="high" decoding="async" width="28" height="28" />
             </div>
             <span class="font-playfair text-white text-[20px] font-bold tracking-wide">Sekarsari Florist</span>
           </NuxtLink>
@@ -184,7 +189,7 @@
           :class="isScrolled || ($route.path !== '/' && !$route.path.startsWith('/kota-')) ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 pointer-events-none'"
         >
           <div class="logo-box-sm shadow-sm">
-            <img src="/images/logo-sekarsari 1.png" alt="Logo Sekarsari" class="w-8 h-8 object-contain" />
+            <img src="/images/logo-sekarsari 1.png" alt="Logo Sekarsari" class="w-8 h-8 object-contain" loading="eager" fetchpriority="high" decoding="async" width="32" height="32" />
           </div>
           <div class="hidden lg:flex flex-col justify-center transform -translate-y-0.5">
             <h2 class="text-white font-playfair font-bold tracking-wide text-base drop-shadow-sm leading-tight">Sekarsari Florist Malang</h2>
@@ -251,7 +256,7 @@
 
           <!-- TESTIMONIAL -->
           <NuxtLink to="/testimoni" class="nav-link" :class="{ 'nav-link-active': $route.path === '/testimoni' }">
-            Testimonial
+            Testimoni
           </NuxtLink>
 
           <!-- BLOG -->
@@ -278,7 +283,10 @@
                     Tentang Kami
                   </NuxtLink>
                   <NuxtLink to="/kontak" class="dropdown-item" @click="closeDropdowns">
-                    Kontak
+                    Kontak Sekarsari
+                  </NuxtLink>
+                  <NuxtLink to="/galeri" class="dropdown-item" @click="closeDropdowns">
+                    Galeri Rangkaian Bunga
                   </NuxtLink>
                   <div class="border-t my-2 border-pink-100"></div>
                   <NuxtLink to="/cara-pemesanan" class="dropdown-item" @click="closeDropdowns">

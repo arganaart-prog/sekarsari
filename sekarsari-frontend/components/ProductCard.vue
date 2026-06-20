@@ -3,11 +3,18 @@ const props = defineProps({
   product: {
     type: Object,
     default: () => ({})
+  },
+  loading: {
+    type: String,
+    default: 'lazy',
+    validator: (value) => ['eager', 'lazy'].includes(value)
   }
 })
 
 const { productPath } = useSeoUtils()
 const { getWhatsAppOrderLink } = useSiteConfig()
+const cardRoot = ref(null)
+const { handleImageLoad, handleImageError } = useImageLoadState(cardRoot)
 
 const getWhatsAppLink = (product) => {
   return getWhatsAppOrderLink(product)
@@ -15,7 +22,7 @@ const getWhatsAppLink = (product) => {
 </script>
 
 <template>
-  <div :class="['product-card', { 'product-card--arch': product?.card_style === 'arch' }]">
+  <div ref="cardRoot" :class="['product-card', { 'product-card--arch': product?.card_style === 'arch' }]">
     <NuxtLink
       :to="productPath(product)"
       class="product-card__image-wrapper"
@@ -25,6 +32,10 @@ const getWhatsAppLink = (product) => {
         :src="useImageUrl(product.image || product.image_url)"
         :alt="product.image_alt || product.name || 'Produk bunga Sekarsari Florist Malang'"
         class="product-card__image"
+        :loading="loading"
+        decoding="async"
+        @load="handleImageLoad"
+        @error="handleImageError"
       />
     </NuxtLink>
 
@@ -110,7 +121,17 @@ const getWhatsAppLink = (product) => {
   width: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  background: #f5f5f5;
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.72), transparent 34%),
+    linear-gradient(135deg, #fff6f8 0%, #f5dde4 100%);
+}
+
+.product-card__image-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.26), rgba(132, 60, 82, 0.06));
+  z-index: 0;
 }
 
 .product-card__image {
@@ -120,10 +141,18 @@ const getWhatsAppLink = (product) => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0;
+  z-index: 1;
+  transition:
+    opacity 0.28s ease,
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.product-card:hover .product-card__image {
+.product-card__image.is-loaded {
+  opacity: 1;
+}
+
+.product-card:hover .product-card__image.is-loaded {
   transform: scale(1.05);
 }
 
@@ -396,6 +425,17 @@ const getWhatsAppLink = (product) => {
     border-radius: 999px 999px 8px 8px !important;
     margin: 6px 6px 0 !important;
     width: calc(100% - 12px) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card,
+  .product-card__image {
+    transition-duration: 0.01ms !important;
+  }
+
+  .product-card:hover .product-card__image.is-loaded {
+    transform: none;
   }
 }
 </style>

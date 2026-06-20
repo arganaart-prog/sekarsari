@@ -270,7 +270,7 @@
   width: 100%;
   height: 100%;
   min-height: 580px;
-  background-image: url('/images/why-choose-florist-1.webp');
+  background-image: url('/images/why-choose-florist.webp');
   background-size: cover;
   background-position: center top;
   background-repeat: no-repeat;

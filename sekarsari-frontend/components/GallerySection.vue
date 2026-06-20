@@ -1,5 +1,5 @@
 <template>
-  <section class="customer-gallery" id="galeri">
+  <section ref="galleryRoot" class="customer-gallery" id="galeri">
     <div class="customer-gallery__inner">
       <div class="customer-gallery__head">
         <h2>Galeri Pelanggan Sekarsari</h2>
@@ -15,7 +15,7 @@
             @mouseleave="resumeTopDesktop"
           >
             <div v-for="(img, i) in desktopTopLoop" :key="'desk-top-' + i" class="desk-card">
-              <img :src="img.image_url" class="desk-img" loading="lazy" alt="Galeri pelanggan Sekarsari" />
+              <img :src="img.image_url" class="desk-img" loading="lazy" decoding="async" alt="Galeri pelanggan Sekarsari" @load="handleImageLoad" @error="handleImageError" />
             </div>
           </div>
         </div>
@@ -28,7 +28,7 @@
             @mouseleave="resumeBottomDesktop"
           >
             <div v-for="(img, i) in desktopBottomLoop" :key="'desk-bottom-' + i" class="desk-card">
-              <img :src="img.image_url" class="desk-img" loading="lazy" alt="Galeri pelanggan Sekarsari" />
+              <img :src="img.image_url" class="desk-img" loading="lazy" decoding="async" alt="Galeri pelanggan Sekarsari" @load="handleImageLoad" @error="handleImageError" />
             </div>
           </div>
         </div>
@@ -45,7 +45,7 @@
             @touchend="resumeTopMobile"
           >
             <div v-for="(img, i) in mobileTopLoop" :key="'mob-top-' + i" class="mob-card">
-              <img :src="img.image_url" class="mob-img" loading="lazy" alt="Galeri pelanggan Sekarsari" />
+              <img :src="img.image_url" class="mob-img" loading="lazy" decoding="async" alt="Galeri pelanggan Sekarsari" @load="handleImageLoad" @error="handleImageError" />
             </div>
           </div>
         </div>
@@ -60,7 +60,7 @@
             @touchend="resumeBottomMobile"
           >
             <div v-for="(img, i) in mobileBottomLoop" :key="'mob-bottom-' + i" class="mob-card">
-              <img :src="img.image_url" class="mob-img" loading="lazy" alt="Galeri pelanggan Sekarsari" />
+              <img :src="img.image_url" class="mob-img" loading="lazy" decoding="async" alt="Galeri pelanggan Sekarsari" @load="handleImageLoad" @error="handleImageError" />
             </div>
           </div>
         </div>
@@ -104,6 +104,8 @@ const topRowDesktop = ref(null)
 const bottomRowDesktop = ref(null)
 const topRowMobile = ref(null)
 const bottomRowMobile = ref(null)
+const galleryRoot = ref(null)
+const { handleImageLoad, handleImageError, syncLoadedImages } = useImageLoadState(galleryRoot)
 
 const isSectionVisible = ref(false)
 let observer = null
@@ -192,6 +194,7 @@ onMounted(() => {
 
     desktopFrame = requestAnimationFrame(animateDesktop)
     mobileFrame = requestAnimationFrame(animateMobile)
+    syncLoadedImages()
   }, 500)
 })
 
@@ -249,7 +252,9 @@ onUnmounted(() => {
 }
 
 .desk-card {
-  background: #eee;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.52), transparent 36%),
+    linear-gradient(135deg, #fff4f7, #efd3dc);
   border-radius: 10px;
   box-shadow: 0 4px 12px rgba(132, 60, 82, 0.12);
   flex-shrink: 0;
@@ -268,12 +273,23 @@ onUnmounted(() => {
 .mob-img {
   height: 100%;
   object-fit: cover;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
   width: 100%;
+}
+
+.desk-img.is-loaded,
+.mob-img.is-loaded {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .mob-card {
   aspect-ratio: 4 / 5;
-  background: #eee;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.52), transparent 36%),
+    linear-gradient(135deg, #fff4f7, #efd3dc);
   border-radius: 10px;
   box-shadow: 0 4px 12px rgba(132, 60, 82, 0.12);
   flex-shrink: 0;
@@ -362,6 +378,18 @@ onUnmounted(() => {
   }
   .loop-row-desktop {
     gap: 24px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-card,
+  .desk-img,
+  .mob-img {
+    transition-duration: 0.01ms !important;
+  }
+
+  .desk-card:hover {
+    transform: none;
   }
 }
 </style>

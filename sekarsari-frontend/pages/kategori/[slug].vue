@@ -193,42 +193,42 @@ const heroImage = computed(() => {
   
   // 1. Duka Cita (Bisa untuk papan atau standing flower dll)
   if (currentSub.includes('duka') || currentSlug.includes('duka')) {
-    return '/images/showcase/hero-boards-condolence.png'
+    return '/images/showcase/hero-boards-condolence.webp'
   }
   
   // 2. Bunga Papan Specifics
   if (currentSlug.includes('papan') || currentSub.includes('papan')) {
     if (currentSub.includes('wedding') || currentSub.includes('pernikahan') || currentSub.includes('nikah')) {
-      return '/images/showcase/hero-boards-wedding.png'
+      return '/images/showcase/hero-boards-wedding.webp'
     }
     if (currentSub.includes('congratulations') || currentSub.includes('selamat') || currentSub.includes('opening')) {
-      return '/images/showcase/hero-boards-congratulations.png'
+      return '/images/showcase/hero-boards-congratulations.webp'
     }
-    return '/images/showcase/hero-boards-congratulations.png' // Fallback papan
+    return '/images/showcase/hero-boards-congratulations.webp' // Fallback papan
   }
 
   // 3. Standing Flower
   if (currentSlug.includes('standing') || currentSub.includes('standing')) {
-    return '/images/showcase/hero-standing-flower.png'
+    return '/images/showcase/hero-standing-flower.webp'
   }
 
   // 4. Paper Flower
   if (currentSlug.includes('paper') || currentSub.includes('paper') || currentSlug.includes('kertas') || currentSub.includes('kertas')) {
-    return '/images/showcase/hero-paper-flower.png'
+    return '/images/showcase/hero-paper-flower.webp'
   }
 
   // 5. Bunga Meja
   if (currentSlug.includes('meja') || currentSub.includes('meja') || currentSlug.includes('table') || currentSub.includes('table')) {
-    return '/images/showcase/hero-table-flower.png'
+    return '/images/showcase/hero-table-flower.webp'
   }
 
   // 6. Buket / Bouquet
   if (currentSlug.includes('bouquet') || currentSlug.includes('bouqet') || currentSlug.includes('buket') || currentSub.includes('buket')) {
-    return '/images/showcase/hero-bouquet-premium-v2.png' // Updated version without a person
+    return '/images/showcase/hero-bouquet-premium-v2.webp' // Updated version without a person
   }
   
   // Default fallback
-  return '/images/showcase/hero-bouquet-premium-v2.png'
+  return '/images/showcase/hero-bouquet-premium-v2.webp'
 })
 
 const heroDescription = computed(() => {
@@ -247,7 +247,7 @@ const heroDescription = computed(() => {
   return `Pesan karangan bunga segar pilihan terbaik untuk ${context}. Pengiriman cepat, tepat waktu, dan bergaransi kualitas premium ke ${cityName.value || 'seluruh Indonesia'}.`
 })
 
-const hasLowValueQuery = computed(() => Boolean(search.value || sort.value !== 'latest' || page.value > 1))
+const hasLowValueQuery = computed(() => Boolean(search.value || sort.value !== 'latest' || page.value > 1 || city.value))
 const categorySeoTitle = computed(() => {
   const title = heroTitle.value || 'Katalog Bunga'
   return `${title} | Toko Bunga Online Sekarsari Florist Malang`
@@ -256,12 +256,17 @@ const categorySeoDescription = computed(() => {
   return heroDescription.value || 'Jelajahi katalog bunga Sekarsari Florist Malang untuk karangan bunga, buket, dan bunga papan dengan pengiriman ke seluruh Indonesia.'
 })
 const config = useRuntimeConfig()
+const schemaSiteUrl = computed(() => {
+  let host = null
+  try { host = useRequestURL().host } catch (e) {}
+  return resolveSiteUrl(config, host)
+})
 const categorySchema = computed(() => ({
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
   name: categorySeoTitle.value,
   description: categorySeoDescription.value,
-  url: `${config.public.siteUrl}/kategori/${route.params.slug}`
+  url: `${schemaSiteUrl.value}/kategori/${route.params.slug}`
 }))
 
 useSeo({
@@ -363,8 +368,8 @@ useSeo({
             </div>
 
             <div v-if="activeBoardItems.length" class="product-grid">
-              <div v-for="product in activeBoardItems" :key="product.id" class="product-slot no-vertical-animation">
-                <ProductCard :product="product" />
+              <div v-for="(product, index) in activeBoardItems" :key="product.id" class="product-slot no-vertical-animation">
+                <ProductCard :product="product" :loading="index < 8 ? 'eager' : 'lazy'" />
               </div>
             </div>
 
@@ -387,8 +392,8 @@ useSeo({
               </header>
 
               <div class="product-grid">
-                <div v-for="product in section.items" :key="product.id" class="product-slot">
-                  <ProductCard :product="product" />
+                <div v-for="(product, index) in section.items" :key="product.id" class="product-slot">
+                  <ProductCard :product="product" :loading="index < 8 ? 'eager' : 'lazy'" />
                 </div>
               </div>
             </div>
@@ -397,8 +402,8 @@ useSeo({
 
         <!-- GRID PRODUK STANDAR (Tampil jika sedang filter subkat, cari, atau tidak ada sections) -->
         <div v-else-if="data.products.data.length" class="product-grid">
-          <div v-for="product in data.products.data" :key="product.id" class="product-slot">
-            <ProductCard :product="product" />
+          <div v-for="(product, index) in data.products.data" :key="product.id" class="product-slot">
+            <ProductCard :product="product" :loading="index < 8 ? 'eager' : 'lazy'" />
           </div>
         </div>
 
@@ -440,8 +445,8 @@ useSeo({
               <p>Jelajahi koleksi unik lainnya di kota {{ data.filters.city || 'Anda' }} untuk menyempurnakan hadiah Anda.</p>
             </div>
             <div class="product-grid">
-              <div v-for="product in data.recommended" :key="product.id" class="product-slot">
-                <ProductCard :product="product" />
+              <div v-for="(product, index) in data.recommended" :key="product.id" class="product-slot">
+                <ProductCard :product="product" :loading="index < 4 ? 'eager' : 'lazy'" />
               </div>
             </div>
           </section>

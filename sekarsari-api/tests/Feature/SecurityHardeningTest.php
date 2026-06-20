@@ -47,13 +47,11 @@ class SecurityHardeningTest extends TestCase
     {
         Storage::fake('public');
 
-        $safe = UploadedFile::fake()->createWithContent('safe.png', base64_decode(
-            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII='
-        ));
+        $safe = UploadedFile::fake()->image('safe.png', 1, 1);
 
         $path = app(ImageService::class)->upload($safe, 'products');
         Storage::disk('public')->assertExists($path);
-        $this->assertMatchesRegularExpression('/^products\/[A-Za-z0-9]{40}\.png$/', $path);
+        $this->assertMatchesRegularExpression('/^products\/[A-Za-z0-9]{40}\.(png|webp)$/', $path);
 
         $this->expectException(\Illuminate\Validation\ValidationException::class);
         $svg = UploadedFile::fake()->createWithContent('bad.svg', '<svg onload="alert(1)"></svg>');

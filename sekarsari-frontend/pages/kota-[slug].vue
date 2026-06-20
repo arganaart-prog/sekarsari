@@ -155,30 +155,70 @@ const cityKeywordServices = computed(() => {
     },
   ]
 })
-const citySchema = computed(() => data.value?.city && ({
-  '@context': 'https://schema.org',
-  '@type': 'Florist',
-  name: `${config.public.siteName} - ${data.value.city.name}`,
-  url: `${String(config.public.siteUrl).replace(/\/+$/, '')}/kota-${data.value.city.slug}`,
-  image: data.value.city.image_url || `${String(config.public.siteUrl).replace(/\/+$/, '')}/images/logo-sekarsari.png`,
-  description: citySeoDescription.value,
-  areaServed: data.value.city.name,
-  makesOffer: cityKeywordServices.value.map((service) => ({
-    '@type': 'Offer',
-    itemOffered: {
-      '@type': 'Service',
-      name: service.title,
-      description: service.desc,
-      areaServed: data.value.city.name
-    }
-  })),
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: data.value.city.name,
-    addressRegion: data.value.city.province_name || 'Indonesia',
-    addressCountry: 'ID'
+const citySchema = computed(() => {
+  if (!data.value?.city) return null
+  const biz = getBusinessSchema(config)
+  let _host = null
+  try { _host = useRequestURL().host } catch (e) {}
+  const siteUrl = resolveSiteUrl(config, _host)
+  const city = data.value.city.name
+  const citySlug = data.value.city.slug
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      biz,
+      {
+        '@type': 'WebPage',
+        '@id': `${siteUrl}/kota-${citySlug}#webpage`,
+        url: `${siteUrl}/kota-${citySlug}`,
+        name: `Toko Bunga ${city} | Buket, Karangan Bunga & Bunga Papan`,
+        description: citySeoDescription.value,
+        about: {
+          '@id': `${siteUrl}/#florist`
+        },
+        mentions: [
+          {
+            '@type': 'Place',
+            name: city,
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: city,
+              addressRegion: data.value.city.province_name || 'Indonesia',
+              addressCountry: 'ID'
+            }
+          }
+        ],
+        mainEntity: {
+          '@type': 'Florist',
+          '@id': `${siteUrl}/kota-${citySlug}#localbranch`,
+          name: `${config.public.siteName} - ${city}`,
+          url: `${siteUrl}/kota-${citySlug}`,
+          image: data.value.city.image_url || `${siteUrl}/images/logo-sekarsari.png`,
+          description: citySeoDescription.value,
+          areaServed: city,
+          parentOrganization: {
+            '@id': `${siteUrl}/#florist`
+          },
+          makesOffer: cityKeywordServices.value.map((service) => ({
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: service.title,
+              description: service.desc,
+              areaServed: city
+            }
+          })),
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: city,
+            addressRegion: data.value.city.province_name || 'Indonesia',
+            addressCountry: 'ID'
+          }
+        }
+      }
+    ]
   }
-}))
+})
 
 useSeo({
   title: citySeoTitle,
@@ -217,6 +257,15 @@ useSeo({
       <BestSeller :products="enrichedBestSellers" />
 
       <HomeProductCatalog :sections="enrichedHomeCatalog" :citySlug="data.city.slug" :pending="pending" :error="error" />
+
+      <!-- Malang Sub-districts / Kecamatan List (SEO only, hidden from UI) -->
+      <section
+        v-if="data.city.slug === 'malang'"
+        class="sr-only"
+      >
+        <h2>Area Layanan Pengiriman Bunga Malang</h2>
+        <p>Sekarsari Florist melayani pengiriman gratis ongkir dan same-day delivery di seluruh kecamatan Malang berikut: Wagir, Petungsewu, Kepanjen, Pakisaji, Sukun, Lowokwaru, Blimbing, Klojen, Singosari, Batu, Dau, Pakis, Lawang, Turen, dan Gondanglegi.</p>
+      </section>
 
       <!-- Consultant CTA -->
       <div class="city-footer-content container mx-auto px-4 mt-20">

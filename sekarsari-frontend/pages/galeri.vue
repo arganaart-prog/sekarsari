@@ -32,7 +32,7 @@
             <div 
               v-for="(img, index) in displayedImages" 
               :key="img.id"
-              class="group relative overflow-hidden rounded-[1.75rem] bg-white border border-pink-50/60 shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer aspect-square"
+              class="group relative overflow-hidden rounded-[1.75rem] bg-[#fff4f7] border border-pink-50/60 shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer aspect-square"
               @click="openLightbox(img.image_url, img.title, img.category)"
             >
               <!-- Card Image -->
@@ -41,6 +41,10 @@
                 :alt="img.title" 
                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
                 loading="lazy"
+                decoding="async"
+                width="600"
+                height="600"
+                @load="$event.currentTarget.classList.add('is-loaded')"
               />
               
               <!-- Soft Overlay -->
@@ -124,7 +128,7 @@
           </button>
 
           <!-- Lightbox Image -->
-          <img :src="selectedImage" class="max-w-full max-h-[75vh] object-contain rounded-2xl shadow-2xl border border-white/10" @click.stop />
+          <img :src="selectedImage" class="max-w-full max-h-[75vh] object-contain rounded-2xl shadow-2xl border border-white/10" decoding="async" @click.stop />
           
           <!-- Image Details Overlay -->
           <div class="mt-4 text-center text-white" @click.stop>
@@ -245,6 +249,23 @@ useSeo({
   overflow-x: hidden;
 }
 
+.gallery-page .aspect-square {
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.56), transparent 36%),
+    linear-gradient(135deg, #fff4f7, #efd3dc);
+}
+
+.gallery-page .aspect-square > img {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.gallery-page .aspect-square > img.is-loaded {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 /* Transitions */
 .fade-enter-active,
 .fade-leave-active {
@@ -254,5 +275,19 @@ useSeo({
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+@media (max-width: 768px) {
+  .gallery-page .aspect-square > img {
+    transition-duration: 0.22s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-page .aspect-square > img,
+  .fade-enter-active,
+  .fade-leave-active {
+    transition-duration: 0.01ms !important;
+  }
 }
 </style>

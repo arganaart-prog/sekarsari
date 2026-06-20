@@ -40,7 +40,7 @@
                   Informasi<br/><span class="italic text-pink-200">Kontak</span>
                 </h2>
                 <p class="text-white/80 mb-6 min-[1920px]:mb-10 text-sm min-[1920px]:text-lg font-light leading-relaxed">
-                  Kunjungi butik kami atau hubungi tim florist ahli kami untuk pesanan khusus dan konsultasi.
+                  Kunjungi toko kami atau hubungi tim florist ahli kami untuk pesanan khusus dan konsultasi.
                 </p>
                 
                 <div class="space-y-5 min-[1920px]:space-y-8">
@@ -53,7 +53,7 @@
                       </svg>
                     </div>
                     <div>
-                      <h4 class="font-bold text-white text-base min-[1920px]:text-xl mb-0.5 min-[1920px]:mb-1">Butik Sekarsari</h4>
+                      <h4 class="font-bold text-white text-base min-[1920px]:text-xl mb-0.5 min-[1920px]:mb-1">Toko Sekarsari</h4>
                       <p class="text-white/80 text-xs min-[1920px]:text-base leading-relaxed font-light">RT.10/RW.03, Petungsewu, Kec. Wagir,<br/>Kabupaten Malang, Jawa Timur 65158</p>
                     </div>
                   </div>
@@ -155,16 +155,16 @@
           <div class="hidden lg:block absolute inset-0 bg-[#B45A72] rounded-[3rem] min-[1920px]:rounded-[4rem] rotate-[-4deg] scale-95 opacity-20 group-hover:rotate-[-6deg] transition-transform duration-700"></div>
           
           <div class="relative w-full h-full rounded-[2.5rem] min-[1920px]:rounded-[3.5rem] overflow-hidden shadow-2xl border-4 lg:border-8 min-[1920px]:border-[12px] border-white bg-white">
-            <img src="/images/why-choose-florist-1.webp" alt="Toko Sekarsari Florist" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" />
+            <img src="/images/why-choose-florist.webp" alt="Toko Sekarsari Florist" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
             
             <div class="absolute bottom-6 left-6 right-6 lg:bottom-10 lg:left-8 lg:right-8 min-[1920px]:bottom-16 min-[1920px]:left-12 min-[1920px]:right-12 text-white">
               <div class="bg-white/20 backdrop-blur-md px-4 py-1.5 min-[1920px]:px-6 min-[1920px]:py-2.5 rounded-full inline-flex items-center gap-2 min-[1920px]:gap-3 mb-4 min-[1920px]:mb-6 border border-white/30 text-[10px] lg:text-xs min-[1920px]:text-sm font-bold uppercase tracking-widest">
                 <span class="w-2 h-2 min-[1920px]:w-3 min-[1920px]:h-3 rounded-full bg-pink-300 animate-pulse"></span>
-                Butik Utama
+                Toko Utama
               </div>
               <h3 class="text-3xl lg:text-5xl min-[1920px]:text-7xl font-bold mb-3 min-[1920px]:mb-5 leading-tight" style="font-family: 'Playfair Display', serif;">Sekarsari <span class="italic font-light text-pink-200">Florist</span></h3>
-              <p class="text-white/80 text-sm min-[1920px]:text-lg font-light leading-relaxed max-w-sm min-[1920px]:max-w-xl hidden md:block">Kunjungi langsung butik kami untuk melihat koleksi bunga segar premium dan berkonsultasi dengan tim ahli kami.</p>
+              <p class="text-white/80 text-sm min-[1920px]:text-lg font-light leading-relaxed max-w-sm min-[1920px]:max-w-xl hidden md:block">Kunjungi langsung toko kami untuk melihat koleksi bunga segar premium dan berkonsultasi dengan tim ahli kami.</p>
             </div>
           </div>
         </div>
@@ -252,31 +252,34 @@ const {
   socialLinks
 } = useSiteConfig()
 
+const contactSchema = computed(() => {
+  const biz = getBusinessSchema(config)
+  let _host = null
+  try { _host = useRequestURL().host } catch (e) {}
+  const siteUrl = resolveSiteUrl(config, _host)
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      biz,
+      {
+        '@type': 'ContactPage',
+        '@id': `${siteUrl}/kontak#webpage`,
+        url: `${siteUrl}/kontak`,
+        name: 'Hubungi Kami | Sekarsari Florist Malang',
+        description: 'Hubungi Sekarsari Florist Malang untuk pesan buket bunga, karangan bunga, bunga papan, dekorasi pernikahan, dan konsultasi florist via WhatsApp.',
+        mainEntity: {
+          '@id': `${siteUrl}/#florist`
+        }
+      }
+    ]
+  }
+})
+
 useSeo({
-  title: 'Kontak Toko Bunga | Sekarsari Florist Malang',
+  title: 'Hubungi Kami | Sekarsari Florist Malang',
   description: 'Hubungi Sekarsari Florist Malang untuk pesan buket bunga, karangan bunga, bunga papan, dekorasi pernikahan, dan konsultasi florist via WhatsApp.',
   path: '/kontak',
-  schema: {
-    '@context': 'https://schema.org',
-    '@type': 'Florist',
-    name: config.public.siteName,
-    url: config.public.siteUrl,
-    telephone: `+${waAdmin1.value}`,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: 'RT.10/RW.03, Petungsewu, Wagir',
-      addressLocality: 'Malang',
-      addressRegion: 'Jawa Timur',
-      postalCode: '65158',
-      addressCountry: 'ID'
-    },
-    openingHoursSpecification: [{
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-      opens: '03:00',
-      closes: '23:59'
-    }]
-  }
+  schema: contactSchema
 })
 
 const submitForm = () => {

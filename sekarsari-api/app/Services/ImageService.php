@@ -17,7 +17,11 @@ class ImageService
         'image/webp' => 'webp',
     ];
 
-    private const MAX_BYTES = 2 * 1024 * 1024;
+    private const MAX_BYTES = 8 * 1024 * 1024;
+    private const PRODUCT_MAX_WIDTH = 1200;
+    private const PRODUCT_INITIAL_QUALITY = 85;
+    private const PRODUCT_MIN_QUALITY = 60;
+    private const PRODUCT_TARGET_BYTES = 800 * 1024;
 
     /**
      * Upload file ke storage public.
@@ -26,6 +30,11 @@ class ImageService
     {
         $directory = $this->safeDirectory($directory);
         $extension = $this->validatedExtension($file);
+
+        if ($directory === 'products' && $this->canOptimizeProductImages()) {
+            return $this->uploadOptimizedProductImage($file, $directory);
+        }
+
         $filename = Str::random(40) . '.' . $extension;
 
         return $file->storeAs($directory, $filename, 'public');
@@ -89,11 +98,159 @@ class ImageService
 
         if ($file->getSize() > self::MAX_BYTES) {
             throw ValidationException::withMessages([
-                'image' => 'Ukuran gambar maksimal 2MB.',
+                'image' => 'Ukuran gambar maksimal 8MB.',
             ]);
         }
 
         return self::ALLOWED_MIME_TYPES[$mime];
+    }
+
+    private function uploadOptimizedProductImage(UploadedFile $file, string $directory): string
+    {
+        [$source, $width, $height] = $this->createImageResource($file);
+        $canvas = null;
+        $path = $directory . '/' . Str::random(40) . '.webp';
+
+        try {
+            $canvas = $this->resizeIfNeeded($source, $width, $height);
+
+            Storage::disk('public')->makeDirectory($directory);
+            $absolutePath = Storage::disk('public')->path($path);
+            $quality = self::PRODUCT_INITIAL_QUALITY;
+
+            while (true) {
+                if (!imagewebp($canvas, $absolutePath, $quality)) {
+                    throw ValidationException::withMessages([
+                        'image' => 'Gagal mengoptimasi gambar produk.',
+                    ]);
+                }
+
+                clearstatcache(true, $absolutePath);
+                $size = is_file($absolutePath) ? filesize($absolutePath) : 0;
+
+                if ($size <= self::PRODUCT_TARGET_BYTES || $quality <= self::PRODUCT_MIN_QUALITY) {
+                    break;
+                }
+
+                $quality -= 5;
+            }
+
+            return $path;
+        } finally {
+            if ($canvas && $canvas !== $source) {
+                imagedestroy($canvas);
+            }
+
+            if ($source) {
+                imagedestroy($source);
+            }
+        }
+    }
+
+    private function canOptimizeProductImages(): bool
+    {
+        $requiredFunctions = [
+            'getimagesize',
+            'imagecreatetruecolor',
+            'imagecopyresampled',
+            'imagealphablending',
+            'imagesavealpha',
+            'imagecolorallocatealpha',
+            'imagefilledrectangle',
+            'imagewebp',
+            'imagedestroy',
+        ];
+
+        foreach ($requiredFunctions as $function) {
+            if (!function_exists($function)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function createImageResource(UploadedFile $file): array
+    {
+        $path = $file->getRealPath();
+        $info = $path ? getimagesize($path) : false;
+
+        if (!$path || !$info || empty($info[0]) || empty($info[1]) || empty($info['mime'])) {
+            throw ValidationException::withMessages([
+                'image' => 'Gambar produk tidak valid.',
+            ]);
+        }
+
+        $creator = match ($info['mime']) {
+            'image/jpeg' => 'imagecreatefromjpeg',
+            'image/png' => 'imagecreatefrompng',
+            'image/webp' => 'imagecreatefromwebp',
+            default => null,
+        };
+
+        if (!$creator || !function_exists($creator)) {
+            throw ValidationException::withMessages([
+                'image' => 'Format gambar produk belum didukung oleh server.',
+            ]);
+        }
+
+        $image = $creator($path);
+
+        if (!$image) {
+            throw ValidationException::withMessages([
+                'image' => 'Gagal membaca gambar produk.',
+            ]);
+        }
+
+        if (function_exists('imagepalettetotruecolor')) {
+            imagepalettetotruecolor($image);
+        }
+
+        return [$image, (int) $info[0], (int) $info[1]];
+    }
+
+    private function resizeIfNeeded($source, int $width, int $height)
+    {
+        if ($width <= 0 || $height <= 0) {
+            throw ValidationException::withMessages([
+                'image' => 'Dimensi gambar produk tidak valid.',
+            ]);
+        }
+
+        if ($width <= self::PRODUCT_MAX_WIDTH) {
+            return $source;
+        }
+
+        $targetWidth = self::PRODUCT_MAX_WIDTH;
+        $targetHeight = (int) round($height * ($targetWidth / $width));
+        $canvas = imagecreatetruecolor($targetWidth, $targetHeight);
+
+        if (!$canvas) {
+            throw ValidationException::withMessages([
+                'image' => 'Gagal menyiapkan kanvas optimasi gambar.',
+            ]);
+        }
+
+        imagealphablending($canvas, false);
+        imagesavealpha($canvas, true);
+
+        $transparent = imagecolorallocatealpha($canvas, 255, 255, 255, 127);
+        imagefilledrectangle($canvas, 0, 0, $targetWidth, $targetHeight, $transparent);
+
+        imagecopyresampled(
+            $canvas,
+            $source,
+            0,
+            0,
+            0,
+            0,
+            $targetWidth,
+            $targetHeight,
+            $width,
+            $height
+        );
+
+        return $canvas;
     }
 
     private function isSafePath(string $path): bool
