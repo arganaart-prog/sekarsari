@@ -359,8 +359,8 @@ class ProductService
         return $this->cacheService->rememberCities($popularOnly, function () use ($popularOnly) {
             $query = City::where('is_active', true)
                 ->withCount('products')
+                ->orderByDesc('clicks_count')
                 ->orderByDesc('is_popular')
-                ->orderBy('sort_order')
                 ->orderBy('name');
 
             if ($popularOnly) {

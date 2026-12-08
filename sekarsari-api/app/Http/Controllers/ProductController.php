@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\City;
+use App\Models\HeroBanner;
 use App\Models\Product;
+use App\Services\CacheService;
 use App\Services\ProductService;
 use App\Services\CategoryService;
 use Illuminate\Http\Request;
@@ -12,6 +15,7 @@ class ProductController extends Controller
     public function __construct(
         private ProductService $productService,
         private CategoryService $categoryService,
+        private CacheService $cacheService,
     ) {}
 
     /* ============================================================
@@ -54,6 +58,34 @@ class ProductController extends Controller
         );
     }
 
+    public function heroBanners(Request $request)
+    {
+        $citySlug = trim((string) $request->query('city', ''));
+
+        $cityBanners = collect();
+        if ($citySlug !== '') {
+            $cityBanners = HeroBanner::where('is_active', true)
+                ->where('city_slug', $citySlug)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get();
+        }
+
+        if ($cityBanners->isNotEmpty()) {
+            return response()->json(['banners' => $cityBanners]);
+        }
+
+        $globalBanners = HeroBanner::where('is_active', true)
+            ->where(function ($q) {
+                $q->whereNull('city_slug')->orWhere('city_slug', '');
+            })
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        return response()->json(['banners' => $globalBanners]);
+    }
+
     public function cities()
     {
         return response()->json(
@@ -76,6 +108,11 @@ class ProductController extends Controller
 
         if (!($data['found'] ?? false)) {
             return response()->json($data, 404);
+        }
+
+        if ($page === 1 && empty($filters['search'])) {
+            City::where('slug', $slug)->where('is_active', true)->increment('clicks_count');
+            $this->cacheService->clearCityCaches();
         }
 
         return response()->json($data);

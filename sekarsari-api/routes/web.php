@@ -114,6 +114,27 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
     /*
     |--------------------------------------------------------------------------
+    | SIZE CRUD
+    |--------------------------------------------------------------------------
+    */
+    Route::get('/admin/sizes', [AdminController::class, 'sizesPage'])->name('admin.sizes');
+    Route::post('/admin/sizes/store', [AdminController::class, 'storeSize'])->name('admin.sizes.store');
+    Route::put('/admin/sizes/{size}/update', [AdminController::class, 'updateSize'])->name('admin.sizes.update');
+    Route::delete('/admin/sizes/{size}/delete', [AdminController::class, 'destroySize'])->name('admin.sizes.destroy');
+
+    /*
+    |--------------------------------------------------------------------------
+    | HERO BANNER CRUD
+    |--------------------------------------------------------------------------
+    */
+    Route::get('/admin/hero-banners', [AdminController::class, 'heroBannersPage'])->name('admin.heroBanners');
+    Route::post('/admin/hero-banners/store', [AdminController::class, 'storeHeroBanner'])->name('admin.heroBanners.store');
+    Route::put('/admin/hero-banners/{heroBanner}/update', [AdminController::class, 'updateHeroBanner'])->name('admin.heroBanners.update');
+    Route::delete('/admin/hero-banners/{heroBanner}/delete', [AdminController::class, 'destroyHeroBanner'])->name('admin.heroBanners.destroy');
+    Route::post('/admin/hero-banners/ai-chat', [\App\Http\Controllers\AIController::class, 'generateBannerPrompt'])->middleware('throttle:admin-ai')->name('admin.heroBanners.aiChat');
+
+    /*
+    |--------------------------------------------------------------------------
     | SUBCATEGORY CRUD (NEW)
     |--------------------------------------------------------------------------
     */

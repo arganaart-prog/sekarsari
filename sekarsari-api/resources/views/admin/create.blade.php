@@ -689,7 +689,12 @@
 
                         <div class="col-md-4">
                             <label class="form-label">Ukuran</label>
-                            <input type="text" name="size" id="productSize" class="form-control" placeholder="Contoh: 1.5 x 2m">
+                            <select name="size" id="productSize" class="form-select">
+                                <option value="">-- Pilih Ukuran --</option>
+                            </select>
+                            <a href="{{ route('admin.sizes') }}" target="_blank" class="d-inline-block mt-1 text-decoration-none" style="font-size: 0.78rem; color: #AA617C; font-weight: 600;">
+                                <i class="fas fa-ruler-combined me-1"></i>Kelola pilihan ukuran
+                            </a>
                         </div>
 
                         <div class="col-md-4">
@@ -738,24 +743,41 @@
                     <div class="section-header">
                         <div>
                             <h2 class="section-title">Harga Produk</h2>
-                            <p class="section-desc">Harga utama wajib diisi. Harga coret dan promo bersifat opsional.</p>
+                            <p class="section-desc">Harga utama wajib diisi. Harga coret dan harga promo bersifat opsional untuk menampilkan diskon.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-3 mb-3 rounded-3" style="background: #fff8fa; border: 1px solid #f0dbe2; font-size: 0.85rem; color: #5b3b44;">
+                        <div class="fw-bold mb-1" style="color: #812940;">
+                            <i class="fas fa-circle-info me-1"></i>Perbedaan 3 Jenis Harga &amp; Contohnya:
+                        </div>
+                        <ul class="mb-1 ps-3" style="line-height: 1.55;">
+                            <li><strong>Harga Utama (Wajib):</strong> Harga jual normal jika tidak sedang promo. <em>Contoh: <code>500.000</code> → tampil <strong>Rp 500.000</strong></em></li>
+                            <li><strong>Harga Coret (Opsional):</strong> Harga lama sebelum diskon (ditampilkan tercoret di samping harga promo). <em>Contoh: <code>650.000</code> → tampil <s>Rp 650.000</s></em></li>
+                            <li><strong>Harga Promo (Opsional):</strong> Harga diskon yang aktif menggantikan harga utama di website. <em>Contoh: <code>450.000</code> → tampil <strong>Rp 450.000</strong></em></li>
+                        </ul>
+                        <div class="small text-muted">
+                            Contoh hasil di website jika ketiganya diisi: <s>Rp 650.000</s> <strong style="color:#AA617C;">Rp 450.000</strong> (jika hanya Harga Utama diisi, tampil <strong>Rp 500.000</strong>).
                         </div>
                     </div>
 
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <label class="form-label">Harga *</label>
-                            <input type="text" name="price" id="priceInput" class="form-control price-format" required placeholder="0">
+                            <label class="form-label">Harga Utama *</label>
+                            <input type="text" name="price" id="priceInput" class="form-control price-format" required placeholder="Contoh: 500.000">
+                            <div class="field-help">Harga normal produk (wajib diisi).</div>
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label">Harga Coret</label>
-                            <input type="text" name="original_price" id="originalPriceInput" class="form-control price-format" placeholder="0">
+                            <label class="form-label">Harga Coret (Opsional)</label>
+                            <input type="text" name="original_price" id="originalPriceInput" class="form-control price-format" placeholder="Contoh: 650.000">
+                            <div class="field-help">Harga sebelum diskon (tampil tercoret).</div>
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label">Harga Promo</label>
-                            <input type="text" name="promo_price" id="promoPriceInput" class="form-control price-format" placeholder="0">
+                            <label class="form-label">Harga Promo (Opsional)</label>
+                            <input type="text" name="promo_price" id="promoPriceInput" class="form-control price-format" placeholder="Contoh: 450.000">
+                            <div class="field-help">Harga diskon aktif yang dibayar pembeli.</div>
                         </div>
                     </div>
                 </section>
@@ -828,45 +850,18 @@
                 <section class="section-card">
                     <div class="section-header">
                         <div>
-                            <h2 class="section-title">SEO Produk</h2>
-                            <p class="section-desc">Bagian ini membantu produk lebih mudah dikenali mesin pencari.</p>
+                            <h2 class="section-title">Status Publikasi</h2>
+                            <p class="section-desc">Slug URL &amp; metadata SEO akan dibuat otomatis oleh sistem dari nama dan deskripsi produk.</p>
                         </div>
                     </div>
 
-                    <div class="seo-box">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label class="form-label">Slug URL</label>
-                                <input type="text" name="slug" id="productSlug" class="form-control" placeholder="otomatis dari nama produk">
-                            </div>
-
-                            <div class="col-md-6">
-                                <label class="form-label">Status</label>
-                                <select name="status" id="productStatus" class="form-select">
-                                    <option value="active" selected>Aktif / tampil di website</option>
-                                    <option value="inactive">Nonaktif / sembunyikan dari website</option>
-                                </select>
-                            </div>
-
-                            <div class="col-12">
-                                <label class="form-label">Deskripsi Singkat</label>
-                                <textarea name="short_description" id="shortDescription" rows="2" maxlength="500" class="form-control" placeholder="Ringkasan singkat untuk kartu produk dan meta fallback"></textarea>
-                            </div>
-
-                            <div class="col-md-6">
-                                <label class="form-label">SEO Title</label>
-                                <input type="text" name="seo_title" id="seoTitle" maxlength="255" class="form-control" placeholder="maksimal ideal 60 karakter">
-                            </div>
-
-                            <div class="col-md-6">
-                                <label class="form-label">Alt Gambar</label>
-                                <input type="text" name="image_alt" id="imageAlt" maxlength="255" class="form-control" placeholder="teks alternatif gambar produk">
-                            </div>
-
-                            <div class="col-12">
-                                <label class="form-label">SEO Description</label>
-                                <textarea name="seo_description" id="seoDescription" rows="2" maxlength="500" class="form-control" placeholder="ringkasan 120-155 karakter untuk Google"></textarea>
-                            </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Status Tampil</label>
+                            <select name="status" id="productStatus" class="form-select">
+                                <option value="active" selected>Aktif / tampil di website</option>
+                                <option value="inactive">Nonaktif / sembunyikan dari website</option>
+                            </select>
                         </div>
                     </div>
                 </section>
@@ -1045,10 +1040,33 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    categorySelect.addEventListener("change", () => updateSubcategoryDropdown(true));
+    const availableSizes = @json($sizes ?? []);
+    const productSizeSelect = document.getElementById("productSize");
+
+    function updateSizeDropdown() {
+        if (!productSizeSelect || !categorySelect) return;
+        const catId = String(categorySelect.value || '');
+        const prevVal = productSizeSelect.value;
+        const filtered = availableSizes.filter(s => String(s.category_id) === catId);
+
+        productSizeSelect.innerHTML = '<option value="">-- Pilih Ukuran --</option>';
+        filtered.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s.name;
+            opt.textContent = s.name;
+            if (s.name === prevVal) opt.selected = true;
+            productSizeSelect.appendChild(opt);
+        });
+    }
+
+    categorySelect.addEventListener("change", () => {
+        updateSubcategoryDropdown(true);
+        updateSizeDropdown();
+    });
 
     // Initialize on page load without animation
     updateSubcategoryDropdown(false);
+    updateSizeDropdown();
 
     function ensureProductContextSelected() {
         if (!categorySelect.value) {
@@ -1666,11 +1684,11 @@ document.addEventListener('DOMContentLoaded', function() {
         if (aiGeneratedDesc) {
             document.getElementById('productDescription').value = aiGeneratedDesc;
         }
-        if (aiGeneratedSeo.slug) document.getElementById('productSlug').value = aiGeneratedSeo.slug;
-        if (aiGeneratedSeo.short_description) document.getElementById('shortDescription').value = aiGeneratedSeo.short_description;
-        if (aiGeneratedSeo.seo_title) document.getElementById('seoTitle').value = aiGeneratedSeo.seo_title;
-        if (aiGeneratedSeo.seo_description) document.getElementById('seoDescription').value = aiGeneratedSeo.seo_description;
-        if (aiGeneratedSeo.image_alt || aiGeneratedSeo.alt_text) document.getElementById('imageAlt').value = aiGeneratedSeo.image_alt || aiGeneratedSeo.alt_text;
+        if (aiGeneratedSeo.slug && document.getElementById('productSlug')) document.getElementById('productSlug').value = aiGeneratedSeo.slug;
+        if (aiGeneratedSeo.short_description && document.getElementById('shortDescription')) document.getElementById('shortDescription').value = aiGeneratedSeo.short_description;
+        if (aiGeneratedSeo.seo_title && document.getElementById('seoTitle')) document.getElementById('seoTitle').value = aiGeneratedSeo.seo_title;
+        if (aiGeneratedSeo.seo_description && document.getElementById('seoDescription')) document.getElementById('seoDescription').value = aiGeneratedSeo.seo_description;
+        if ((aiGeneratedSeo.image_alt || aiGeneratedSeo.alt_text) && document.getElementById('imageAlt')) document.getElementById('imageAlt').value = aiGeneratedSeo.image_alt || aiGeneratedSeo.alt_text;
         const modalEl = document.getElementById('aiOptionsModal');
         const modal = bootstrap.Modal.getInstance(modalEl);
         modal.hide();

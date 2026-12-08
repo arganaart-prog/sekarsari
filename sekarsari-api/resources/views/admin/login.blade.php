@@ -425,20 +425,6 @@
                         </p>
                     </div>
 
-                    @if ($errors->has('login_error'))
-                        <div class="alert alert-danger">
-                            <strong>Login gagal.</strong><br>
-                            {{ $errors->first('login_error') }}
-                        </div>
-                    @endif
-
-                    @if (session('success'))
-                        <div class="alert alert-success">
-                            <strong>Berhasil.</strong><br>
-                            {{ session('success') }}
-                        </div>
-                    @endif
-
                     <form method="POST" action="{{ route('admin.login.submit') }}" id="loginForm">
                         @csrf
 
@@ -522,5 +508,6 @@
             }
         });
     </script>
+    @include('admin.partials.notifications')
 </body>
 </html>

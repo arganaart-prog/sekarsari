@@ -206,6 +206,7 @@ const groupedCities = computed(() => {
                       <div class="w-10 h-10 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white border border-white/30 shrink-0 group-hover:bg-[#B45A72] group-hover:border-[#B45A72] transition-colors shadow-lg">
                         <i class="ri-arrow-right-line text-xl group-hover:translate-x-0.5 transition-transform"></i>
                       </div>
+                      
                     </div>
                   </div>
                 </NuxtLink>

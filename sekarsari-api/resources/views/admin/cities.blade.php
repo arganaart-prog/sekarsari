@@ -570,6 +570,9 @@
             <a href="{{ route('admin.categories') }}" class="sidebar-link">
                 <span class="sidebar-icon">🏷️</span> Kelola Kategori
             </a>
+            <a href="{{ route('admin.sizes') }}" class="sidebar-link">
+                <span class="sidebar-icon">📏</span> Kelola Ukuran
+            </a>
             <a href="{{ route('admin.cities') }}" class="sidebar-link active">
                 <span class="sidebar-icon">🏙️</span> Kelola Kota
             </a>
@@ -609,24 +612,24 @@
                     @csrf
                     <div class="row g-3">
                         <div class="col-md-3">
-                            <label class="form-label">Nama Kota</label>
-                            <input type="text" name="name" class="form-control" placeholder="Contoh: Jakarta, Surabaya, Bandung" required>
-                        </div>
-                        <div class="col-md-2">
-                            <label class="form-label">Kode Prefix</label>
-                            <input type="text" name="code_prefix" class="form-control" placeholder="SBY" maxlength="5">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Provinsi</label>
+                            <label class="form-label">Provinsi *</label>
                             <select name="province_id" id="provinceSelectCreate" class="form-select" required style="min-height: 44px;">
                                 <option value="">Pilih provinsi</option>
                             </select>
                             <input type="hidden" name="province_name" id="provinceNameCreate">
                             <small class="text-muted d-block mt-1" id="provinceHelpCreate">Memuat daftar provinsi dari API...</small>
                         </div>
-                        <div class="col-md-1">
-                            <label class="form-label">Urutan</label>
-                            <input type="number" name="sort_order" class="form-control" min="0" value="0">
+                        <div class="col-md-3">
+                            <label class="form-label">Kota / Kabupaten *</label>
+                            <select name="name" id="citySelectCreate" class="form-select" required disabled style="min-height: 44px;">
+                                <option value="">-- Pilih provinsi dulu --</option>
+                            </select>
+                            <small class="text-muted d-block mt-1" id="cityHelpCreate">Pilih provinsi untuk memuat daftar kota.</small>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Kode Prefix (Auto)</label>
+                            <input type="text" name="code_prefix" id="codePrefixCreate" class="form-control bg-light fw-bold text-uppercase" placeholder="Auto" maxlength="5" readonly>
+                            <small class="text-muted d-block mt-1">Dibuat otomatis</small>
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">Gambar Kota</label>
@@ -695,7 +698,7 @@
                                     Slug: <code>{{ $city->slug }}</code>
                                     &middot; Prefix: <code>{{ $city->code_prefix ?? '-' }}</code>
                                     &middot; {{ $city->products_count }} produk
-                                    &middot; Urutan {{ $city->sort_order }}
+                                    &middot; <i class="fas fa-mouse-pointer"></i> {{ $city->clicks_count ?? 0 }} klik
                                 </div>
                             </div>
                         </div>
@@ -705,7 +708,7 @@
                             <form action="{{ route('admin.cities.update', $city->id) }}" method="POST" class="row g-2 align-items-end">
                                 @csrf
                                 @method('PUT')
-                                <div class="col-8 col-sm-6">
+                                <div class="col-8 col-sm-8">
                                     <label class="form-label small mb-1" style="font-size:0.75rem;">Provinsi</label>
                                     <select
                                         name="province_id"
@@ -718,13 +721,9 @@
                                     </select>
                                     <input type="hidden" name="province_name" id="province-name-{{ $city->id }}" value="{{ $city->province_name }}">
                                 </div>
-                                <div class="col-4 col-sm-3">
+                                <div class="col-4 col-sm-4">
                                     <label class="form-label small mb-1" style="font-size:0.75rem;">Kode</label>
                                     <input type="text" name="code_prefix" class="form-control form-control-sm" maxlength="5" value="{{ $city->code_prefix }}" style="min-height:36px; font-size:0.85rem;">
-                                </div>
-                                <div class="col-4 col-sm-3">
-                                    <label class="form-label small mb-1" style="font-size:0.75rem;">Urutan</label>
-                                    <input type="number" name="sort_order" class="form-control form-control-sm" min="0" value="{{ $city->sort_order }}" style="min-height:36px; font-size:0.85rem;">
                                 </div>
                                 <div class="col-4 col-sm-4 mt-2">
                                     <div class="form-check">
@@ -793,21 +792,6 @@
     document.querySelectorAll('.sidebar-link').forEach(link => {
         link.addEventListener('click', closeSidebar);
     });
-
-    @if (session('success'))
-    document.addEventListener('DOMContentLoaded', function () {
-        Swal.fire({
-            icon: 'success',
-            title: 'Berhasil!',
-            text: '{{ session('success') }}',
-            timer: 2500,
-            showConfirmButton: false,
-            customClass: {
-                popup: 'swal-outfit-popup'
-            }
-        });
-    });
-    @endif
 
     document.addEventListener('DOMContentLoaded', function () {
         const uploadBox = document.getElementById('cityUploadBox');
@@ -943,6 +927,97 @@
             });
         });
 
+        const citySelectCreate = document.getElementById('citySelectCreate');
+        const cityHelpCreate = document.getElementById('cityHelpCreate');
+        const codePrefixCreate = document.getElementById('codePrefixCreate');
+        const existingPrefixes = new Set(@json($cities->pluck('code_prefix')->filter()->map(fn($p) => strtoupper($p))->values()));
+
+        const regencyFallback = {
+            '35': [
+                'KABUPATEN PACITAN', 'KABUPATEN PONOROGO', 'KABUPATEN TRENGGALEK', 'KABUPATEN TULUNGAGUNG',
+                'KABUPATEN BLITAR', 'KABUPATEN KEDIRI', 'KABUPATEN MALANG', 'KABUPATEN LUMAJANG',
+                'KABUPATEN JEMBER', 'KABUPATEN BANYUWANGI', 'KABUPATEN BONDOWOSO', 'KABUPATEN SITUBONDO',
+                'KABUPATEN PROBOLINGGO', 'KABUPATEN PASURUAN', 'KABUPATEN SIDOARJO', 'KABUPATEN MOJOKERTO',
+                'KABUPATEN JOMBANG', 'KABUPATEN NGANJUK', 'KABUPATEN MADIUN', 'KABUPATEN MAGETAN',
+                'KABUPATEN NGAWI', 'KABUPATEN BOJONEGORO', 'KABUPATEN TUBAN', 'KABUPATEN LAMONGAN',
+                'KABUPATEN GRESIK', 'KABUPATEN BANGKALAN', 'KABUPATEN SAMPANG', 'KABUPATEN PAMEKASAN',
+                'KABUPATEN SUMENEP', 'KOTA KEDIRI', 'KOTA BLITAR', 'KOTA MALANG', 'KOTA PROBOLINGGO',
+                'KOTA PASURUAN', 'KOTA MOJOKERTO', 'KOTA MADIUN', 'KOTA SURABAYA', 'KOTA BATU'
+            ],
+            '31': ['KOTA JAKARTA SELATAN', 'KOTA JAKARTA TIMUR', 'KOTA JAKARTA PUSAT', 'KOTA JAKARTA BARAT', 'KOTA JAKARTA UTARA', 'KABUPATEN KEPULAUAN SERIBU'],
+            '32': ['KOTA BANDUNG', 'KOTA BEKASI', 'KOTA BOGOR', 'KOTA DEPOK', 'KOTA CIMAHI', 'KOTA TASIKMALAYA', 'KOTA CIREBON', 'KABUPATEN BANDUNG', 'KABUPATEN BOGOR', 'KABUPATEN BEKASI'],
+            '33': ['KOTA SEMARANG', 'KOTA SURAKARTA', 'KOTA SALATIGA', 'KOTA MAGELANG', 'KOTA PEKALONGAN', 'KOTA TEGAL', 'KABUPATEN BANYUMAS', 'KABUPATEN KLATEN', 'KABUPATEN SUKOHARJO'],
+            '34': ['KOTA YOGYAKARTA', 'KABUPATEN SLEMAN', 'KABUPATEN BANTUL', 'KABUPATEN KULON PROGO', 'KABUPATEN GUNUNGKIDUL'],
+            '36': ['KOTA TANGERANG', 'KOTA TANGERANG SELATAN', 'KOTA SERANG', 'KOTA CILEGON', 'KABUPATEN TANGERANG'],
+            '51': ['KOTA DENPASAR', 'KABUPATEN BADUNG', 'KABUPATEN GIANYAR', 'KABUPATEN TABANAN', 'KABUPATEN BULELENG']
+        };
+
+        const knownCityPrefixes = {
+            'malang': 'MLG', 'surabaya': 'SBY', 'batu': 'BTU', 'sidoarjo': 'SDA', 'gresik': 'GRS',
+            'pasuruan': 'PSR', 'mojokerto': 'MJK', 'kediri': 'KDR', 'blitar': 'BLT', 'jember': 'JBR',
+            'banyuwangi': 'BWI', 'madiun': 'MDN', 'probolinggo': 'PBL', 'tulungagung': 'TLG',
+            'lamongan': 'LMG', 'tuban': 'TBN', 'bojonegoro': 'BJN', 'jombang': 'JBG', 'nganjuk': 'NJK',
+            'lumajang': 'LMJ', 'situbondo': 'STB', 'bondowoso': 'BDW', 'bangkalan': 'BKL',
+            'sampang': 'SMP', 'pamekasan': 'PMK', 'sumenep': 'SMP', 'ngawi': 'NGW', 'magetan': 'MGT',
+            'ponorogo': 'PNG', 'pacitan': 'PCT', 'trenggalek': 'TRG',
+            'jakarta': 'JKT', 'bandung': 'BDG', 'semarang': 'SMG', 'yogyakarta': 'YOG',
+            'surakarta': 'SLO', 'bekasi': 'BKS', 'bogor': 'BGR', 'depok': 'DPK', 'tangerang': 'TNG',
+            'denpasar': 'DPS', 'medan': 'MDN', 'makassar': 'MKS', 'palembang': 'PLG', 'balikpapan': 'BPN'
+        };
+
+        function generateAutoPrefix(cityName) {
+            if (!cityName) return '';
+            const clean = cityName.replace(/^(kota|kabupaten|kab\.?)\s+/i, '').trim();
+            const lower = clean.toLowerCase();
+            let base = '';
+
+            for (const [key, code] of Object.entries(knownCityPrefixes)) {
+                if (lower.includes(key)) {
+                    base = code;
+                    break;
+                }
+            }
+
+            if (!base) {
+                const letters = clean.replace(/[^a-zA-Z]/g, '').toUpperCase();
+                base = (letters || 'KOT').slice(0, 3);
+            }
+
+            let candidate = base;
+            let counter = 1;
+            while (existingPrefixes.has(candidate)) {
+                candidate = base.slice(0, 2) + counter;
+                counter++;
+            }
+            return candidate;
+        }
+
+        async function loadRegencies(provinceId) {
+            if (!provinceId) return [];
+            const endpoint = `https://emsifa.github.io/api-wilayah-indonesia/api/regencies/${provinceId}.json`;
+            try {
+                const response = await fetch(endpoint);
+                if (!response.ok) throw new Error('Failed to fetch regencies');
+                return await response.json();
+            } catch (error) {
+                const fallbackList = regencyFallback[String(provinceId)] || [];
+                return fallbackList.map((name, i) => ({ id: `${provinceId}-${i}`, name }));
+            }
+        }
+
+        function fillCitySelect(regencies) {
+            if (!citySelectCreate) return;
+            citySelectCreate.innerHTML = '<option value="">-- Pilih Kota / Kabupaten --</option>';
+            regencies.forEach((regency) => {
+                const formatted = formatProvinceName(regency.name);
+                const opt = document.createElement('option');
+                opt.value = formatted;
+                opt.textContent = formatted;
+                citySelectCreate.appendChild(opt);
+            });
+            citySelectCreate.disabled = regencies.length === 0;
+        }
+
         loadProvinces().then((provinces) => {
             fillProvinceSelect(provinceSelectCreate, provinces);
             syncProvinceName(provinceSelectCreate, provinceNameCreate);
@@ -951,8 +1026,34 @@
                 provinceHelpCreate.textContent = 'Daftar provinsi siap dipilih.';
             }
 
-            provinceSelectCreate?.addEventListener('change', function () {
+            provinceSelectCreate?.addEventListener('change', async function () {
                 syncProvinceName(provinceSelectCreate, provinceNameCreate);
+                const pid = provinceSelectCreate.value;
+                if (codePrefixCreate) codePrefixCreate.value = '';
+                if (!pid) {
+                    citySelectCreate.innerHTML = '<option value="">-- Pilih provinsi dulu --</option>';
+                    citySelectCreate.disabled = true;
+                    if (cityHelpCreate) cityHelpCreate.textContent = 'Pilih provinsi untuk memuat daftar kota.';
+                    return;
+                }
+
+                citySelectCreate.disabled = true;
+                citySelectCreate.innerHTML = '<option value="">Memuat daftar kota...</option>';
+                if (cityHelpCreate) cityHelpCreate.textContent = 'Mengambil daftar kota/kabupaten...';
+
+                const regencies = await loadRegencies(pid);
+                fillCitySelect(regencies);
+                if (cityHelpCreate) {
+                    cityHelpCreate.textContent = regencies.length > 0
+                        ? `${regencies.length} kota/kabupaten tersedia.`
+                        : 'Tidak ada data kota untuk provinsi ini.';
+                }
+            });
+
+            citySelectCreate?.addEventListener('change', function () {
+                if (codePrefixCreate) {
+                    codePrefixCreate.value = generateAutoPrefix(citySelectCreate.value);
+                }
             });
 
             document.querySelectorAll('.province-select-update').forEach((select) => {
@@ -967,25 +1068,12 @@
     });
 </script>
 
-@if ($errors->any())
-<script>
-    Swal.fire({
-        icon: 'error',
-        title: 'Oops...',
-        html: '<ul style="text-align:left; color:#c62828;">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>',
-        confirmButtonColor: '#AA617C',
-        customClass: {
-            popup: 'swal-outfit-popup'
-        }
-    });
-</script>
-@endif
-
 <style>
     .swal-outfit-popup {
         font-family: 'Outfit', sans-serif !important;
         border-radius: 20px !important;
     }
 </style>
+@include('admin.partials.notifications')
 </body>
 </html>

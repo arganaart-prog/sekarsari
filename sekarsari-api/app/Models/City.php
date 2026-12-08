@@ -20,11 +20,13 @@ class City extends Model
         'sort_order',
         'is_active',
         'is_popular',
+        'clicks_count',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
         'is_popular' => 'boolean',
+        'clicks_count' => 'integer',
     ];
 
     protected $appends = ['image_url'];

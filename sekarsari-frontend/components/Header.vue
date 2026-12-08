@@ -1,68 +1,57 @@
 <template>
-  <header v-if="$route.path === '/' || $route.path.startsWith('/kota-')" class="relative hidden text-white header-bg lg:block">
+  <div>
+    <!-- ============================================= -->
+    <!-- DESKTOP NAVBAR (Two rows, shown on md and up) -->
+    <!-- ============================================= -->
 
-    <!-- COMPACT HEADER SECTION -->
-    <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+    <!-- Row 1: Brand, Search, & WhatsApp Button -->
+    <header class="relative z-[90] hidden md:block header-primary-bg border-b border-white/15 px-4 lg:px-8">
+      <div class="max-w-7xl mx-auto flex items-center justify-between h-24 md:h-28">
 
-      <!-- LEFT: Logo + Brand -->
-      <div class="flex items-center gap-4 flex-1">
-        
-        <!-- LOGO -->
-        <div class="logo-box shadow-lg">
-          <img
-            src="/images/logo-sekarsari 1.png"
-            alt="Logo Sekarsari"
-            class="w-20 h-20 object-contain"
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-            width="80"
-            height="80"
-          />
+        <!-- Logo & Brand Name -->
+        <div class="flex items-center gap-4">
+          <NuxtLink to="/" class="logo-box shadow-lg block transition-transform duration-300 hover:scale-105" aria-label="Sekarsari Florist Beranda">
+            <img
+              src="/images/logo-sekarsari 1.png"
+              alt="Logo Sekarsari"
+              class="w-20 h-20 object-contain"
+            />
+          </NuxtLink>
+
+          <!-- Brand Text -->
+          <div class="flex flex-col justify-center text-white select-none transform -translate-y-1">
+            <span class="font-playfair text-2xl sm:text-3xl md:text-4xl font-bold tracking-wide leading-none drop-shadow-sm">Sekarsari Florist Malang</span>
+            <span class="text-[11px] sm:text-xs md:text-sm text-white/85 font-medium mt-2 tracking-wide leading-none">Sentuhan Elegan untuk Setiap Perayaan</span>
+          </div>
         </div>
 
-        <!-- BRAND INFO -->
-        <div class="flex flex-col justify-center transform -translate-y-1.5">
-          <h1 class="text-[28px] font-playfair font-bold tracking-wider text-white drop-shadow-md leading-none">
-            Sekarsari Florist Malang
-          </h1>
-          <p class="text-[14.5px] font-medium tracking-wide text-white/95 mt-1.5">
-            Sentuhan Elegan untuk Setiap Perayaan
-          </p>
-        </div>
-
-      </div>
-
-      <!-- RIGHT: Search + CTA -->
-      <div class="flex items-center gap-4 flex-1 justify-end">
-
-        <!-- SEARCH BAR CONTAINER -->
-        <div class="relative w-full max-w-md z-[100]">
-          <form @submit.prevent="handleSearch" class="search-bar flex items-center px-4 py-2 w-full shadow-lg">
+        <!-- Search Bar (Pill-shaped, aligned to the right) -->
+        <div class="relative w-full max-w-[260px] lg:max-w-[340px] ml-auto mr-4 lg:mr-8 z-[100]">
+          <form @submit.prevent="handleSearch" class="relative w-full">
             <input
               v-model="searchQuery"
               @input="onSearchInput"
               @focus="isSearchFocused = true"
               @blur="onSearchBlur"
               type="text"
+              maxlength="80"
+              autocomplete="off"
               placeholder="Cari produk bunga..."
-              class="w-full bg-transparent text-white placeholder-white/80 outline-none text-sm"
+              class="w-full px-5 py-3 pr-12 rounded-full border border-white/25 bg-white/15 text-white text-sm placeholder-white/75 focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white/50 focus:bg-white/20 transition-all backdrop-blur-sm"
             />
-            <button type="submit" class="p-1 hover:bg-white/20 rounded-full transition" aria-label="Search">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+            <button type="submit" aria-label="Cari" class="absolute right-4 top-1/2 -translate-y-1/2 text-white/80 hover:text-white transition-colors cursor-pointer">
+              <svg width="16" height="16" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </button>
           </form>
 
-          <!-- SUGGESTIONS DROPDOWN (Premium Visual Glassmorphism) -->
+          <!-- Live Search Suggestions Dropdown -->
           <Transition name="fade-slide">
-            <div 
+            <div
               v-if="isSearchFocused && searchQuery.trim().length >= 2 && (suggestions.categories.length > 0 || suggestions.products.length > 0 || isLoadingSuggestions || noSuggestionsFound)"
-              class="absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-md border border-pink-100 rounded-2xl shadow-2xl overflow-hidden z-[100] text-gray-800"
+              class="absolute top-full left-0 right-0 mt-2 bg-white/95 backdrop-blur-md border border-pink-100 rounded-2xl shadow-2xl overflow-hidden z-[110] text-gray-800"
             >
-              <!-- Loading State -->
               <div v-if="isLoadingSuggestions" class="p-4 text-center text-sm text-gray-500 flex items-center justify-center gap-2">
                 <svg class="animate-spin h-5 w-5 text-pink-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -71,21 +60,18 @@
                 <span>Mencari di database...</span>
               </div>
 
-              <!-- No Results State -->
               <div v-else-if="noSuggestionsFound" class="p-4 text-center text-sm text-gray-500">
                 Tidak ada hasil untuk "<span class="font-semibold text-pink-600">{{ searchQuery }}</span>"
               </div>
 
-              <!-- Suggestions Content -->
               <div v-else class="max-h-[380px] overflow-y-auto custom-scrollbar">
-                <!-- Kategori Section -->
                 <div v-if="suggestions.categories.length > 0" class="p-3 border-b border-gray-100">
                   <h3 class="text-xs font-bold text-pink-700/80 uppercase tracking-wider px-3 mb-2 flex items-center gap-1.5">
                     <i class="ri-price-tag-3-line"></i> Kategori Bunga
                   </h3>
                   <div class="space-y-0.5">
-                    <button 
-                      v-for="cat in suggestions.categories" 
+                    <button
+                      v-for="cat in suggestions.categories"
                       :key="cat.slug"
                       @mousedown="selectCategory(cat)"
                       class="w-full text-left px-3 py-2 rounded-xl hover:bg-pink-50/60 hover:text-pink-700 transition flex items-center justify-between text-sm font-medium"
@@ -96,20 +82,19 @@
                   </div>
                 </div>
 
-                <!-- Produk Section -->
                 <div v-if="suggestions.products.length > 0" class="p-3">
                   <h3 class="text-xs font-bold text-pink-700/80 uppercase tracking-wider px-3 mb-2 flex items-center gap-1.5">
                     <i class="ri-flower-line"></i> Produk Bunga
                   </h3>
                   <div class="space-y-0.5">
-                    <button 
-                      v-for="prod in suggestions.products" 
+                    <button
+                      v-for="prod in suggestions.products"
                       :key="prod.id"
                       @mousedown="selectProduct(prod)"
                       class="w-full text-left px-3 py-2 rounded-xl hover:bg-pink-50/60 transition flex items-center gap-3"
                     >
-                      <img 
-                        :src="resolveImage(prod.image)" 
+                      <img
+                        :src="resolveImage(prod.image)"
                         :alt="prod.name"
                         class="w-10 h-10 rounded-lg object-cover border border-pink-100/50"
                       />
@@ -133,268 +118,407 @@
           </Transition>
         </div>
 
-        <!-- WHATSAPP CTA -->
-        <a 
-          :href="waMainLink"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="bg-white text-sekarsari-dark px-5 py-2.5 rounded-full font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 flex items-center gap-2 whitespace-nowrap"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893-.001-3.189-1.248-6.189-3.515-8.452"/>
-          </svg>
-          Order WhatsApp
-        </a>
+        <!-- WhatsApp Call to Action -->
+        <div class="flex-shrink-0">
+          <a
+            :href="waMainLink"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white text-[#AA617C] hover:bg-[#FFF5F8] text-xs font-bold transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 whitespace-nowrap"
+          >
+            <svg width="16" height="16" class="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.965C16.588 2.02 14.12 1.022 11.5 1.022c-5.438 0-9.863 4.372-9.867 9.802-.001 1.73.473 3.42 1.37 4.947l-.994 3.63 3.734-.967c1.554.84 3.123 1.282 4.304 1.282zm11.304-6.858c-.31-.155-1.838-.895-2.122-.997-.284-.102-.49-.153-.696.155-.205.308-.796.997-.975 1.199-.179.203-.359.227-.669.073-.31-.155-1.31-.476-2.494-1.516-.922-.811-1.545-1.812-1.725-2.12-.179-.31-.018-.478.137-.631.14-.139.31-.359.464-.539.155-.179.206-.308.31-.513.102-.206.051-.385-.026-.539-.077-.154-.696-1.649-.953-2.263-.25-.596-.503-.515-.69-.525l-.59-.01c-.206 0-.54.077-.822.385-.282.308-1.079 1.052-1.079 2.565 0 1.513 1.103 2.977 1.257 3.182.155.206 2.17 3.267 5.257 4.569.735.31 1.307.495 1.753.634.739.231 1.412.197 1.944.119.593-.087 1.838-.739 2.095-1.453.258-.713.258-1.325.18-1.453-.077-.128-.283-.205-.593-.36z" />
+            </svg>
+            Order WhatsApp
+          </a>
+        </div>
 
       </div>
-
-    </div>
-
     </header>
 
-    <!-- MAIN NAVIGATION BAR - CENTERED -->
-    <nav ref="navbarEl" class="navbar relative z-50 w-full transition-all duration-300" :class="{ 'shadow-md': isScrolled || ($route.path !== '/' && !$route.path.startsWith('/kota-')) }">
-      <div class="container mx-auto flex items-center justify-between px-3 py-2 lg:px-6 lg:py-3">
+    <!-- Row 2: Centered Navigation Links (Darker Rose - Sticky) -->
+    <div
+      id="desktop-sticky-nav"
+      ref="stickyNavEl"
+      class="relative z-40 hidden md:block header-nav-bg px-4 shadow-md"
+      :class="{ 'is-fixed': isStickyFixed, 'is-near-footer': isNearFooter }"
+    >
+      <div class="max-w-7xl mx-auto flex justify-center items-center h-14 relative">
+        <nav class="flex items-center gap-7 lg:gap-10" id="desktop-nav">
 
-        <!-- MOBILE NAVBAR (Professional & Clean) -->
-        <div class="lg:hidden flex items-center justify-between w-full py-1 px-1">
-          <!-- LEFT: Brand -->
-          <NuxtLink to="/" class="flex items-center gap-3 z-[60]" @click="closeDropdowns">
-            <div class="bg-white rounded-full p-1.5 shadow-sm flex items-center justify-center w-[40px] h-[40px]">
-              <img src="/images/logo-sekarsari 1.png" alt="Logo Sekarsari" class="h-7 w-7 object-contain" loading="eager" fetchpriority="high" decoding="async" width="28" height="28" />
-            </div>
-            <span class="font-playfair text-white text-[20px] font-bold tracking-wide">Sekarsari Florist</span>
-          </NuxtLink>
-
-          <!-- RIGHT: Icons & Hamburger -->
-          <div class="flex items-center gap-4 z-[60]">
-            <a :href="waMainLink" target="_blank" rel="noopener noreferrer" class="text-white hover:text-white/80 transition-colors flex items-center justify-center" aria-label="WhatsApp">
-              <i class="ri-whatsapp-line text-[26px]"></i>
-            </a>
-            <button
-              @click="toggleMobileMenu"
-              class="relative w-10 h-10 flex flex-col items-center justify-center gap-[6px] focus:outline-none"
-              aria-label="Toggle Menu"
-            >
-              <span class="block w-[26px] h-[2px] bg-white rounded-full transition-all duration-300 ease-in-out" :class="{ 'transform rotate-45 translate-y-[8px]': isMobileMenuOpen }"></span>
-              <span class="block w-[26px] h-[2px] bg-white rounded-full transition-all duration-300 ease-in-out" :class="{ 'opacity-0 translate-x-3': isMobileMenuOpen }"></span>
-              <span class="block w-[26px] h-[2px] bg-white rounded-full transition-all duration-300 ease-in-out" :class="{ 'transform -rotate-45 -translate-y-[8px]': isMobileMenuOpen }"></span>
-            </button>
-          </div>
-        </div>
-        
-        <!-- LEFT: Logo (Sticky) -->
-        <div 
-          class="hidden lg:flex items-center gap-3 transition-all duration-500 ease-in-out w-1/4"
-          :class="isScrolled || ($route.path !== '/' && !$route.path.startsWith('/kota-')) ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4 pointer-events-none'"
-        >
-          <div class="logo-box-sm shadow-sm">
-            <img src="/images/logo-sekarsari 1.png" alt="Logo Sekarsari" class="w-8 h-8 object-contain" loading="eager" fetchpriority="high" decoding="async" width="32" height="32" />
-          </div>
-          <div class="hidden lg:flex flex-col justify-center transform -translate-y-0.5">
-            <h2 class="text-white font-playfair font-bold tracking-wide text-base drop-shadow-sm leading-tight">Sekarsari Florist Malang</h2>
-            <p class="text-white/90 text-[11px] font-medium tracking-wide mt-0.5">Sentuhan Elegan untuk Setiap Perayaan</p>
-          </div>
-        </div>
-
-        <!-- CENTERED NAVIGATION -->
-        <div class="hidden lg:flex items-center justify-center gap-8 w-auto">
-          
-          <!-- HOME -->
-          <NuxtLink to="/" class="nav-link font-semibold" :class="{ 'nav-link-active': $route.path === '/' }">
+          <!-- BERANDA -->
+          <NuxtLink
+            to="/"
+            class="desktop-nav-link"
+            :class="route.path === '/' ? 'text-white after:scale-x-100' : 'text-white/80 hover:text-white hover:after:scale-x-100'"
+          >
             Home
           </NuxtLink>
 
-          <!-- PRODUCTS DROPDOWN (Hidden on catalog) -->
-          <div v-if="!$route.path.startsWith('/kategori')" class="relative group">
-            <div class="flex items-center gap-1 cursor-pointer py-2">
-              <span class="nav-link font-semibold" :class="{ 'nav-link-active': $route.path.includes('/kategori') }">
-                Produk
-              </span>
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white transition-transform group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
+          <!-- PRODUK / KATEGORI DROPDOWN -->
+          <div class="relative group py-3">
+            <NuxtLink
+              :to="`/kategori/${categories[0]?.slug || 'bunga-papan'}`"
+              class="desktop-nav-link inline-flex items-center gap-1"
+              :class="route.path.startsWith('/kategori') || route.path.startsWith('/produk') ? 'text-white after:scale-x-100' : 'text-white/80 hover:text-white group-hover:after:scale-x-100'"
+            >
+              Produk
+            </NuxtLink>
 
-            <!-- PRODUCTS DROPDOWN MENU -->
-            <div class="dropdown-container">
-              <div class="products-dropdown">
-                <div class="p-4 space-y-2">
-                  <template v-for="category in categories" :key="category.id">
-                    
-                    <!-- Kategori tanpa subkategori -->
-                    <NuxtLink v-if="!category.subcategories || category.subcategories.length === 0" 
-                              :to="`/kategori/${category.slug}`" 
-                              class="dropdown-item" 
-                              @click="closeDropdowns">
-                      {{ category.name }}
+            <div class="absolute left-1/2 top-full z-50 w-[20rem] lg:w-[22rem] -translate-x-1/2 translate-y-3 rounded-lg border border-pink-100 bg-[#FFF9FB] p-3 opacity-0 invisible shadow-[0_22px_60px_rgba(15,23,42,0.18)] transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+              <div class="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-l border-t border-pink-100 bg-[#FFF9FB]"></div>
+              <p class="px-3 pb-2 text-[0.62rem] font-bold uppercase tracking-[0.22em] text-[#AA617C]">Kategori Produk</p>
+              <div class="grid gap-1">
+                <template v-for="category in categories" :key="category.id">
+                  <!-- Kategori tanpa subkategori -->
+                  <NuxtLink
+                    v-if="!category.subcategories || category.subcategories.length === 0"
+                    :to="`/kategori/${category.slug}`"
+                    class="group/item rounded-md px-3 py-2.5 transition-colors hover:bg-[#C18098]/10 block"
+                    @click="closeDropdowns"
+                  >
+                    <span class="block font-playfair text-base font-bold leading-tight text-[#6D3B4D] transition-colors group-hover/item:text-[#AA617C]">{{ category.name }}</span>
+                    <span class="mt-0.5 block text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">Sekarsari Florist</span>
+                  </NuxtLink>
+
+                  <!-- Kategori dengan subkategori -->
+                  <div v-else class="relative group/sub">
+                    <NuxtLink
+                      :to="`/kategori/${category.slug}`"
+                      class="group/item flex items-center justify-between gap-4 rounded-md px-3 py-2.5 transition-colors hover:bg-[#C18098]/10"
+                      @click="closeDropdowns"
+                    >
+                      <span>
+                        <span class="block font-playfair text-base font-bold leading-tight text-[#6D3B4D] transition-colors group-hover/item:text-[#AA617C]">{{ category.name }}</span>
+                        <span class="mt-0.5 block text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">{{ category.subcategories.length }} Subkategori</span>
+                      </span>
+                      <span class="text-sm font-bold text-[#AA617C]" aria-hidden="true">&gt;</span>
                     </NuxtLink>
 
-                    <!-- Kategori dengan subkategori -->
-                    <div v-else class="relative group/sub">
-                      <NuxtLink :to="`/kategori/${category.slug}`" class="dropdown-item flex justify-between items-center cursor-pointer">
-                        <span>{{ category.name }}</span>
-                        <i class="ri-arrow-right-s-line text-lg transition-transform group-hover/sub:rotate-90 text-gray-400"></i>
+                    <div class="absolute left-[calc(100%-1px)] top-0 hidden min-w-[13rem] lg:min-w-[15rem] rounded-lg border border-pink-100 bg-[#FFF9FB] p-2 shadow-[0_20px_54px_rgba(15,23,42,0.16)] group-hover/sub:block">
+                      <NuxtLink
+                        v-for="sub in category.subcategories"
+                        :key="sub.id"
+                        :to="`/kategori/${category.slug}?sub=${sub.slug}`"
+                        class="block rounded-md px-3 py-2 font-playfair text-[0.95rem] font-bold leading-tight text-[#6D3B4D] transition-colors hover:bg-[#C18098]/10 hover:text-[#AA617C]"
+                        @click="closeDropdowns"
+                      >
+                        {{ sub.name }}
                       </NuxtLink>
-                      
-                      <!-- Subcategories - SIDEWAYS -->
-                      <div class="side-dropdown">
-                        <NuxtLink v-for="sub in category.subcategories" :key="sub.id"
-                                  :to="`/kategori/${category.slug}?sub=${sub.slug}`" 
-                                  class="dropdown-subitem" 
-                                  @click="closeDropdowns">
-                          {{ sub.name }}
-                        </NuxtLink>
-                      </div>
                     </div>
-
-                  </template>
-                </div>
+                  </div>
+                </template>
+              </div>
+              <div class="mt-2 border-t border-pink-100 pt-2">
+                <NuxtLink
+                  :to="`/kategori/${categories[0]?.slug || 'bunga-papan'}`"
+                  class="block rounded-md px-3 py-2 text-center text-[0.72rem] font-bold uppercase tracking-[0.16em] text-[#AA617C] transition-colors hover:bg-[#C18098]/10"
+                  @click="closeDropdowns"
+                >
+                  Lihat Semua Kategori
+                </NuxtLink>
               </div>
             </div>
           </div>
 
           <!-- TESTIMONIAL -->
-          <NuxtLink to="/testimoni" class="nav-link" :class="{ 'nav-link-active': $route.path === '/testimoni' }">
-            Testimoni
+          <NuxtLink
+            to="/testimoni"
+            class="desktop-nav-link"
+            :class="route.path === '/testimoni' ? 'text-white after:scale-x-100' : 'text-white/80 hover:text-white hover:after:scale-x-100'"
+          >
+            Testimonial
           </NuxtLink>
 
           <!-- BLOG -->
-          <NuxtLink to="/blog" class="nav-link" :class="{ 'nav-link-active': $route.path === '/blog' }">
+          <NuxtLink
+            to="/blog"
+            class="desktop-nav-link"
+            :class="route.path.startsWith('/blog') ? 'text-white after:scale-x-100' : 'text-white/80 hover:text-white hover:after:scale-x-100'"
+          >
             Blog
           </NuxtLink>
 
           <!-- TENTANG KAMI DROPDOWN -->
-          <div class="relative group">
-            <div class="flex items-center gap-1 cursor-pointer py-2">
-              <span class="nav-link" :class="{ 'nav-link-active': $route.path.includes('/tentang') || $route.path.includes('/kebijakan') || $route.path.includes('/syarat') }">
-                Tentang Kami
-              </span>
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white transition-transform group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-              </svg>
-            </div>
+          <div class="relative group py-3">
+            <NuxtLink
+              to="/tentang-kami"
+              class="desktop-nav-link inline-flex items-center gap-1"
+              :class="isAboutActive ? 'text-white after:scale-x-100' : 'text-white/80 hover:text-white group-hover:after:scale-x-100'"
+            >
+              Tentang Kami
+            </NuxtLink>
 
-            <!-- TENTANG KAMI DROPDOWN MENU -->
-            <div class="dropdown-container">
-              <div class="about-dropdown">
-                <div class="p-4 space-y-2">
-                  <NuxtLink to="/tentang-kami" class="dropdown-item" @click="closeDropdowns">
-                    Tentang Kami
-                  </NuxtLink>
-                  <NuxtLink to="/kontak" class="dropdown-item" @click="closeDropdowns">
-                    Kontak Sekarsari
-                  </NuxtLink>
-                  <NuxtLink to="/galeri" class="dropdown-item" @click="closeDropdowns">
-                    Galeri Rangkaian Bunga
-                  </NuxtLink>
-                  <div class="border-t my-2 border-pink-100"></div>
-                  <NuxtLink to="/cara-pemesanan" class="dropdown-item" @click="closeDropdowns">
-                    Cara Pemesanan
-                  </NuxtLink>
-                  <NuxtLink to="/faq" class="dropdown-item" @click="closeDropdowns">
-                    FAQ / Bantuan
-                  </NuxtLink>
-                  <div class="border-t my-2 border-pink-100"></div>
-                  <NuxtLink to="/kebijakan-privasi" class="dropdown-item" @click="closeDropdowns">
-                    Kebijakan Privasi
-                  </NuxtLink>
-                  <NuxtLink to="/syarat-ketentuan" class="dropdown-item" @click="closeDropdowns">
-                    Syarat & Ketentuan
-                  </NuxtLink>
-                </div>
+            <div class="absolute left-1/2 top-full z-50 w-[18rem] -translate-x-1/2 translate-y-3 rounded-lg border border-pink-100 bg-[#FFF9FB] p-3 opacity-0 invisible shadow-[0_22px_60px_rgba(15,23,42,0.18)] transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+              <div class="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-l border-t border-pink-100 bg-[#FFF9FB]"></div>
+              <p class="px-3 pb-2 text-[0.62rem] font-bold uppercase tracking-[0.22em] text-[#AA617C]">Informasi Toko</p>
+              <div class="grid gap-1">
+                <NuxtLink to="/tentang-kami" class="dropdown-card-item" @click="closeDropdowns">Tentang Kami</NuxtLink>
+                <NuxtLink to="/kontak" class="dropdown-card-item" @click="closeDropdowns">Kontak</NuxtLink>
+                <NuxtLink to="/cara-pemesanan" class="dropdown-card-item" @click="closeDropdowns">Cara Pemesanan</NuxtLink>
+                <NuxtLink to="/faq" class="dropdown-card-item" @click="closeDropdowns">FAQ / Bantuan</NuxtLink>
+                <div class="border-t my-1 border-pink-100"></div>
+                <NuxtLink to="/kebijakan-privasi" class="dropdown-card-item text-sm" @click="closeDropdowns">Kebijakan Privasi</NuxtLink>
+                <NuxtLink to="/syarat-ketentuan" class="dropdown-card-item text-sm" @click="closeDropdowns">Syarat & Ketentuan</NuxtLink>
               </div>
             </div>
           </div>
 
-        </div>
-
-        <!-- RIGHT: WhatsApp (Sticky) -->
-        <div 
-          class="hidden lg:flex items-center justify-end w-1/4 transition-all duration-500 ease-in-out" 
-          :class="isScrolled || ($route.path !== '/' && !$route.path.startsWith('/kota-')) ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-4 pointer-events-none'"
-        >
-          <a 
-            :href="waMainLink"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="bg-white text-sekarsari-dark px-4 py-1.5 rounded-full font-bold shadow hover:shadow-lg transition-all duration-300 hover:scale-105 flex items-center gap-1.5 text-sm whitespace-nowrap"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893-.001-3.189-1.248-6.189-3.515-8.452"/>
-            </svg>
-            Order WhatsApp
-          </a>
-        </div>
+        </nav>
       </div>
+    </div>
+    <div id="desktop-nav-spacer" class="desktop-nav-spacer" :class="{ 'is-active': isStickyFixed }" aria-hidden="true"></div>
 
-      <!-- MOBILE MENU DROPDOWN -->
-      <Transition name="mobile-menu-slide">
-        <div 
-          v-if="isMobileMenuOpen" 
-          class="lg:hidden absolute top-full left-0 w-full bg-white/95 backdrop-filter backdrop-blur-lg shadow-2xl border-t border-gray-100/60 overflow-hidden"
-        >
-          <div class="flex flex-col py-4 px-6 space-y-1">
-            <NuxtLink to="/" class="mobile-menu__item" @click="closeDropdowns">
-              <i class="ri-home-4-line mobile-menu__icon"></i>
-              Home
-            </NuxtLink>
-            <NuxtLink v-if="!$route.path.startsWith('/kategori')" to="/kategori/bunga-papan" class="mobile-menu__item" @click="closeDropdowns">
-              <i class="ri-flower-line mobile-menu__icon"></i>
-              Produk
-            </NuxtLink>
-            <NuxtLink to="/testimoni" class="mobile-menu__item" @click="closeDropdowns">
-              <i class="ri-star-smile-line mobile-menu__icon"></i>
-              Testimonial
-            </NuxtLink>
-            <NuxtLink to="/blog" class="mobile-menu__item" @click="closeDropdowns">
-              <i class="ri-article-line mobile-menu__icon"></i>
-              Blog
-            </NuxtLink>
-            <NuxtLink to="/tentang-kami" class="mobile-menu__item" @click="closeDropdowns">
-              <i class="ri-information-line mobile-menu__icon"></i>
-              Tentang Kami
-            </NuxtLink>
-            
-            <div class="border-t border-gray-100/80 my-3"></div>
-            
-            <a 
+    <!-- ============================================= -->
+    <!-- MOBILE NAVBAR (One row, shown below md - Sticky) -->
+    <!-- ============================================= -->
+    <div class="fixed inset-x-0 top-0 z-[60] md:hidden header-primary-bg header-mobile-bar shadow-md" :class="{ 'is-near-footer': isNearFooter }">
+      <div class="px-4">
+        <div class="flex items-center justify-between h-20">
+
+          <!-- Brand & Logo Container -->
+          <NuxtLink to="/" class="flex items-center gap-3 z-[60]" @click="closeDropdowns" aria-label="Sekarsari Florist Beranda">
+            <div class="bg-white rounded-full p-1.5 shadow-sm flex items-center justify-center w-[40px] h-[40px] flex-shrink-0">
+              <img
+                src="/images/logo-sekarsari 1.png"
+                alt="Logo Sekarsari"
+                class="h-7 w-7 object-contain"
+              />
+            </div>
+
+            <div class="text-white flex flex-col justify-center select-none">
+              <span class="font-playfair text-lg font-bold tracking-wide leading-none">Sekarsari Florist</span>
+              <span class="text-[9px] sm:text-[10px] text-white/85 mt-1 leading-tight">Sentuhan Elegan untuk Setiap Perayaan</span>
+            </div>
+          </NuxtLink>
+
+          <!-- Quick Action Buttons -->
+          <div class="flex items-center gap-2">
+            <!-- WhatsApp Quick Icon -->
+            <a
               :href="waMainLink"
               target="_blank"
               rel="noopener noreferrer"
-              class="mobile-menu__wa-btn-premium"
+              class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-white text-[#AA617C] hover:bg-[#FFF5F8] transition-colors shadow-sm"
+              aria-label="Pesan via WhatsApp"
+            >
+              <svg width="16" height="16" class="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.455L0 24zm6.59-4.846c1.6.95 3.188 1.449 4.825 1.451 5.436 0 9.86-4.37 9.864-9.799.002-2.63-1.023-5.101-2.885-6.965C16.588 2.02 14.12 1.022 11.5 1.022c-5.438 0-9.863 4.372-9.867 9.802-.001 1.73.473 3.42 1.37 4.947l-.994 3.63 3.734-.967c1.554.84 3.123 1.282 4.304 1.282zm11.304-6.858c-.31-.155-1.838-.895-2.122-.997-.284-.102-.49-.153-.696.155-.205.308-.796.997-.975 1.199-.179.203-.359.227-.669.073-.31-.155-1.31-.476-2.494-1.516-.922-.811-1.545-1.812-1.725-2.12-.179-.31-.018-.478.137-.631.14-.139.31-.359.464-.539.155-.179.206-.308.31-.513.102-.206.051-.385-.026-.539-.077-.154-.696-1.649-.953-2.263-.25-.596-.503-.515-.69-.525l-.59-.01c-.206 0-.54.077-.822.385-.282.308-1.079 1.052-1.079 2.565 0 1.513 1.103 2.977 1.257 3.182.155.206 2.17 3.267 5.257 4.569.735.31 1.307.495 1.753.634.739.231 1.412.197 1.944.119.593-.087 1.838-.739 2.095-1.453.258-.713.258-1.325.18-1.453-.077-.128-.283-.205-.593-.36z" />
+              </svg>
+            </a>
+
+            <!-- Mobile Menu Button -->
+            <button
+              type="button"
+              @click="toggleMobileMenu"
+              class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md text-white/85 hover:text-white focus:outline-none"
+              :aria-expanded="isMobileMenuOpen ? 'true' : 'false'"
+              aria-controls="mobile-menu"
+              aria-label="Buka menu"
+            >
+              <span class="sr-only">Open main menu</span>
+              <svg v-if="!isMobileMenuOpen" width="24" height="24" class="block h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              <svg v-else width="24" height="24" class="block h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- MOBILE MENU DRAWER (Left Slide-in like Floragate 1) -->
+      <div
+        v-show="isMobileDrawerVisible"
+        id="mobile-menu"
+        class="md:hidden fixed inset-0 z-[140] mobile-menu-shell"
+        :class="{ 'is-open': isMobileMenuOpen }"
+        :aria-hidden="isMobileMenuOpen ? 'false' : 'true'"
+      >
+        <button
+          type="button"
+          @click="closeDropdowns"
+          class="mobile-menu-backdrop absolute inset-0 bg-slate-900/35 backdrop-blur-[2px]"
+          aria-label="Tutup menu"
+        ></button>
+
+        <aside class="mobile-menu-panel relative flex h-full w-[82vw] max-w-[410px] flex-col bg-[#FFF9FB] px-5 py-7 shadow-2xl rounded-r-2xl select-none overflow-y-auto">
+          <div class="flex items-start justify-between gap-4 px-1">
+            <h2 class="font-playfair text-[1.65rem] font-bold leading-none text-[#AA617C]">Sekarsari Florist</h2>
+            <button
+              type="button"
+              @click="closeDropdowns"
+              class="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-[#6D3B4D] hover:bg-[#C18098]/10 hover:text-[#AA617C]"
+              aria-label="Tutup menu"
+            >
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+
+          <nav class="mt-8 space-y-2.5 flex-1" aria-label="Menu mobile Sekarsari">
+            <NuxtLink
+              to="/"
+              @click="closeDropdowns"
+              class="block rounded-lg border px-4 py-3.5 transition-colors"
+              :class="route.path === '/' ? 'border-[#C18098]/40 bg-[#F7E5EC] text-[#8F4A63] shadow-sm' : 'border-transparent text-[#5D434D] hover:border-pink-100 hover:bg-[#C18098]/5 hover:text-[#8F4A63]'"
+            >
+              <span class="block font-playfair text-[1.2rem] font-bold leading-tight tracking-wide">Beranda</span>
+              <span class="mt-1 block text-[0.66rem] font-bold uppercase tracking-[0.2em] opacity-60">Halaman utama</span>
+            </NuxtLink>
+
+            <details :open="route.path.startsWith('/kategori') || route.path.startsWith('/produk')" class="rounded-lg border transition-colors" :class="route.path.startsWith('/kategori') || route.path.startsWith('/produk') ? 'border-[#C18098]/40 bg-[#F7E5EC] text-[#8F4A63] shadow-sm' : 'border-transparent text-[#5D434D] hover:border-pink-100 hover:bg-[#C18098]/5'">
+              <summary class="cursor-pointer px-4 py-3.5">
+                <span class="block font-playfair text-[1.2rem] font-bold leading-tight tracking-wide">Produk</span>
+                <span class="mt-1 block text-[0.66rem] font-bold uppercase tracking-[0.2em] opacity-60">Semua kategori produk</span>
+              </summary>
+
+              <div class="space-y-1.5 px-3 pb-3">
+                <template v-for="category in categories" :key="category.id">
+                  <NuxtLink
+                    v-if="!category.subcategories || category.subcategories.length === 0"
+                    :to="`/kategori/${category.slug}`"
+                    @click="closeDropdowns"
+                    class="block rounded-md px-3 py-2 font-playfair text-[1rem] font-bold text-[#5D434D] transition-colors hover:bg-white/80 hover:text-[#8F4A63]"
+                  >
+                    {{ category.name }}
+                  </NuxtLink>
+
+                  <details v-else class="rounded-md bg-white/70">
+                    <summary class="cursor-pointer px-3 py-2">
+                      <span class="block font-playfair text-[1rem] font-bold text-[#5D434D]">{{ category.name }}</span>
+                      <span class="mt-0.5 block text-[0.58rem] font-bold uppercase tracking-[0.16em] text-[#8F6876]">{{ category.subcategories.length }} subkategori</span>
+                    </summary>
+                    <div class="border-t border-pink-100 px-2 py-1.5">
+                      <NuxtLink
+                        v-for="sub in category.subcategories"
+                        :key="sub.id"
+                        :to="`/kategori/${category.slug}?sub=${sub.slug}`"
+                        @click="closeDropdowns"
+                        class="block rounded-md px-3 py-1.5 text-[0.9rem] font-semibold text-[#5D434D] transition-colors hover:bg-[#C18098]/10 hover:text-[#8F4A63]"
+                      >
+                        {{ sub.name }}
+                      </NuxtLink>
+                    </div>
+                  </details>
+                </template>
+              </div>
+            </details>
+
+            <NuxtLink
+              to="/testimoni"
+              @click="closeDropdowns"
+              class="block rounded-lg border px-4 py-3.5 transition-colors"
+              :class="route.path === '/testimoni' ? 'border-[#C18098]/40 bg-[#F7E5EC] text-[#8F4A63] shadow-sm' : 'border-transparent text-[#5D434D] hover:border-pink-100 hover:bg-[#C18098]/5 hover:text-[#8F4A63]'"
+            >
+              <span class="block font-playfair text-[1.2rem] font-bold leading-tight tracking-wide">Testimonial</span>
+              <span class="mt-1 block text-[0.66rem] font-bold uppercase tracking-[0.2em] opacity-60">Ulasan pelanggan</span>
+            </NuxtLink>
+
+            <NuxtLink
+              to="/blog"
+              @click="closeDropdowns"
+              class="block rounded-lg border px-4 py-3.5 transition-colors"
+              :class="route.path.startsWith('/blog') ? 'border-[#C18098]/40 bg-[#F7E5EC] text-[#8F4A63] shadow-sm' : 'border-transparent text-[#5D434D] hover:border-pink-100 hover:bg-[#C18098]/5 hover:text-[#8F4A63]'"
+            >
+              <span class="block font-playfair text-[1.2rem] font-bold leading-tight tracking-wide">Blog</span>
+              <span class="mt-1 block text-[0.66rem] font-bold uppercase tracking-[0.2em] opacity-60">Artikel & inspirasi</span>
+            </NuxtLink>
+
+            <NuxtLink
+              to="/cara-pemesanan"
+              @click="closeDropdowns"
+              class="block rounded-lg border px-4 py-3.5 transition-colors"
+              :class="route.path === '/cara-pemesanan' ? 'border-[#C18098]/40 bg-[#F7E5EC] text-[#8F4A63] shadow-sm' : 'border-transparent text-[#5D434D] hover:border-pink-100 hover:bg-[#C18098]/5 hover:text-[#8F4A63]'"
+            >
+              <span class="block font-playfair text-[1.2rem] font-bold leading-tight tracking-wide">Cara Pemesanan</span>
+              <span class="mt-1 block text-[0.66rem] font-bold uppercase tracking-[0.2em] opacity-60">Alur pemesanan</span>
+            </NuxtLink>
+
+            <NuxtLink
+              to="/faq"
+              @click="closeDropdowns"
+              class="block rounded-lg border px-4 py-3.5 transition-colors"
+              :class="route.path === '/faq' ? 'border-[#C18098]/40 bg-[#F7E5EC] text-[#8F4A63] shadow-sm' : 'border-transparent text-[#5D434D] hover:border-pink-100 hover:bg-[#C18098]/5 hover:text-[#8F4A63]'"
+            >
+              <span class="block font-playfair text-[1.2rem] font-bold leading-tight tracking-wide">FAQ</span>
+              <span class="mt-1 block text-[0.66rem] font-bold uppercase tracking-[0.2em] opacity-60">Bantuan pelanggan</span>
+            </NuxtLink>
+
+            <NuxtLink
+              to="/tentang-kami"
+              @click="closeDropdowns"
+              class="block rounded-lg border px-4 py-3.5 transition-colors"
+              :class="route.path === '/tentang-kami' ? 'border-[#C18098]/40 bg-[#F7E5EC] text-[#8F4A63] shadow-sm' : 'border-transparent text-[#5D434D] hover:border-pink-100 hover:bg-[#C18098]/5 hover:text-[#8F4A63]'"
+            >
+              <span class="block font-playfair text-[1.2rem] font-bold leading-tight tracking-wide">Tentang Kami</span>
+              <span class="mt-1 block text-[0.66rem] font-bold uppercase tracking-[0.2em] opacity-60">Profil toko</span>
+            </NuxtLink>
+
+            <NuxtLink
+              to="/kontak"
+              @click="closeDropdowns"
+              class="block rounded-lg border px-4 py-3.5 transition-colors"
+              :class="route.path === '/kontak' ? 'border-[#C18098]/40 bg-[#F7E5EC] text-[#8F4A63] shadow-sm' : 'border-transparent text-[#5D434D] hover:border-pink-100 hover:bg-[#C18098]/5 hover:text-[#8F4A63]'"
+            >
+              <span class="block font-playfair text-[1.2rem] font-bold leading-tight tracking-wide">Kontak</span>
+              <span class="mt-1 block text-[0.66rem] font-bold uppercase tracking-[0.2em] opacity-60">Hubungi admin</span>
+            </NuxtLink>
+          </nav>
+
+          <div class="pt-4 mt-4 border-t border-pink-100">
+            <a
+              :href="waMainLink"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#C18098] hover:bg-[#AA617C] text-white text-sm font-bold shadow-md transition-colors"
             >
               <i class="ri-whatsapp-line text-lg"></i>
               <span>Hubungi via WhatsApp</span>
             </a>
           </div>
-        </div>
-      </Transition>
-    </nav>
+        </aside>
+      </div>
+    </div>
+    <div class="md:hidden h-20" aria-hidden="true"></div>
+  </div>
 </template>
 
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
+
 const route = useRoute();
 const router = useRouter();
-const isLargeHeaderRoute = computed(() => {
-  const path = route.path.replace(/\/$/, '') || '/'
-  return path === '/' || path.startsWith('/kota-')
-});
-const isScrolled = ref(!isLargeHeaderRoute.value);
-const navbarEl = ref(null);
-const searchQuery = ref('');
+const { waMainLink } = useSiteConfig();
 
+const stickyNavEl = ref(null);
+const isStickyFixed = ref(false);
+const isNearFooter = ref(false);
+let stickyOffset = 0;
+
+const isAboutActive = computed(() => {
+  return route.path.includes('/tentang')
+    || route.path.includes('/kontak')
+    || route.path.includes('/cara-pemesanan')
+    || route.path.includes('/faq')
+    || route.path.includes('/kebijakan')
+    || route.path.includes('/syarat');
+});
+
+// Search state
+const searchQuery = ref('');
 const isSearchFocused = ref(false);
 const isLoadingSuggestions = ref(false);
 const suggestions = ref({ categories: [], products: [] });
 const noSuggestionsFound = ref(false);
-
 let debounceTimer = null;
 
 const onSearchInput = () => {
   if (debounceTimer) clearTimeout(debounceTimer);
-  
+
   const query = searchQuery.value.trim();
   if (query.length < 2) {
     suggestions.value = { categories: [], products: [] };
@@ -455,49 +579,101 @@ const resolveImage = (imagePath) => {
   return useImageUrl(imagePath);
 };
 
-const { waMainLink } = useSiteConfig()
-const handleScroll = () => {
-  isScrolled.value = window.scrollY > 120;
+const handleSearch = () => {
+  if (!searchQuery.value.trim()) return;
+  const targetSlug = categories.value[0]?.slug || 'bucket-bunga';
+  router.push(`/kategori/${targetSlug}?search=${encodeURIComponent(searchQuery.value.trim())}`);
 };
 
-const handleSearch = () => {
-  if (!searchQuery.value.trim()) return
-  // Ambil kategori pertama sebagai default slug tujuan, atau fallback ke bucket-bunga (sesuai database)
-  const targetSlug = categories.value[0]?.slug || 'bucket-bunga'
-  router.push(`/kategori/${targetSlug}?search=${encodeURIComponent(searchQuery.value.trim())}`)
-}
+// Sticky desktop nav + near-footer color transition
+const updateFooterProximity = () => {
+  const footer = document.querySelector('footer');
+  if (!footer) {
+    isNearFooter.value = false;
+    return;
+  }
+  const rect = footer.getBoundingClientRect();
+  // Ubah warna navbar mengikuti footer saat footer mendekati area atas/tengah layar
+  isNearFooter.value = rect.top <= window.innerHeight * 0.55;
+};
+
+const updateDesktopStickyNav = () => {
+  updateFooterProximity();
+  if (!stickyNavEl.value) return;
+  if (window.innerWidth < 768) {
+    isStickyFixed.value = false;
+    return;
+  }
+  isStickyFixed.value = window.scrollY >= stickyOffset;
+};
+
+const measureDesktopStickyNav = () => {
+  if (!stickyNavEl.value || window.innerWidth < 768) {
+    isStickyFixed.value = false;
+    return;
+  }
+  isStickyFixed.value = false;
+  stickyOffset = stickyNavEl.value.getBoundingClientRect().top + window.scrollY;
+  updateDesktopStickyNav();
+};
+
+// Mobile drawer state
+const isMobileMenuOpen = ref(false);
+const isMobileDrawerVisible = ref(false);
+let closeTimer = null;
+
+const toggleMobileMenu = () => {
+  if (isMobileMenuOpen.value) {
+    closeDropdowns();
+  } else {
+    if (closeTimer) {
+      clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+    isMobileDrawerVisible.value = true;
+    document.body.classList.add('overflow-hidden');
+    requestAnimationFrame(() => {
+      isMobileMenuOpen.value = true;
+    });
+  }
+};
+
+const closeDropdowns = () => {
+  isMobileMenuOpen.value = false;
+  document.body.classList.remove('overflow-hidden');
+  if (closeTimer) clearTimeout(closeTimer);
+  closeTimer = setTimeout(() => {
+    if (!isMobileMenuOpen.value) {
+      isMobileDrawerVisible.value = false;
+    }
+    closeTimer = null;
+  }, 400);
+};
+
+const onKeyDown = (event) => {
+  if (event.key === 'Escape' && isMobileMenuOpen.value) {
+    closeDropdowns();
+  }
+};
 
 onMounted(() => {
-  window.addEventListener('scroll', handleScroll);
-  const useDesktopIntro = isLargeHeaderRoute.value && window.matchMedia('(min-width: 1024px)').matches;
-  
-  if (useDesktopIntro) {
-    // Scroll ke posisi navbar + offset
-    const navTop = navbarEl.value?.offsetTop || 120;
-    window.scrollTo(0, navTop + 60);
-  }
-  
-  handleScroll();
+  window.addEventListener('scroll', updateDesktopStickyNav, { passive: true });
+  window.addEventListener('resize', measureDesktopStickyNav);
+  document.addEventListener('keydown', onKeyDown);
+  requestAnimationFrame(measureDesktopStickyNav);
 });
 
 onUnmounted(() => {
-  window.removeEventListener('scroll', handleScroll);
+  window.removeEventListener('scroll', updateDesktopStickyNav);
+  window.removeEventListener('resize', measureDesktopStickyNav);
+  document.removeEventListener('keydown', onKeyDown);
+  document.body.classList.remove('overflow-hidden');
+  if (closeTimer) clearTimeout(closeTimer);
 });
 
-const isMobileMenuOpen = ref(false);
-const toggleMobileMenu = () => {
-  isMobileMenuOpen.value = !isMobileMenuOpen.value;
-};
-
 // Fetch categories for dynamic navbar
-// Gunakan lazy: true agar API call tidak memblokir setup komponen
 const { data: categoriesData } = useApi('/categories', { lazy: true });
 const categories = computed(() => categoriesData.value || []);
-
-// Function untuk close dropdowns
-const closeDropdowns = () => {
-  isMobileMenuOpen.value = false;
-}
 </script>
 
 <style scoped>
@@ -505,312 +681,174 @@ const closeDropdowns = () => {
   font-family: 'Playfair Display', serif;
 }
 
-/* ROSE-PINK SEKARSARI GRADIENT */
-.header-bg {
-  background: linear-gradient(140deg, #D7A6B5 0%, #C18098 40%, #AA617C 100%);
-}
-
-/* LOGO SEMI-CIRCLE */
 .logo-box {
   background: white;
   border-radius: 0 0 50% 50%;
   padding: 12px 18px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
 }
 
-/* LOGO SEMI-CIRCLE SMALL (NAVBAR) */
-.logo-box-sm {
-  background: white;
-  border-radius: 0 0 50% 50%;
-  padding: 4px 8px;
+.header-primary-bg {
+  background: linear-gradient(140deg, #D7A6B5 0%, #C18098 45%, #AA617C 100%);
 }
 
-/* SEARCH BAR */
-.search-bar {
-  background: rgba(255,255,255,0.18);
-  backdrop-filter: blur(8px);
-  border-radius: 30px;
-  border: 1px solid rgba(255,255,255,0.25);
-  transition: all 0.3s ease;
-  width: 100%;
-  max-width: 400px;
+.header-mobile-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  isolation: isolate;
 }
 
-.search-bar:focus-within {
-  background: rgba(255,255,255,0.25);
-  border-color: rgba(255,255,255,0.4);
+.header-nav-bg {
+  position: relative;
+  isolation: isolate;
+  background: #AA617C;
 }
 
-/* NAVBAR */
-.navbar {
-  background: #C18098;
-  border-top: 1px solid rgba(255,255,255,0.4);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-}
-
-/* MOBILE NAVBAR REDESIGN STYLE */
-@media (max-width: 1023px) {
-  .navbar {
-    background: rgba(193, 128, 152, 0.95) !important;
-    backdrop-filter: blur(8px) !important;
-    -webkit-backdrop-filter: blur(8px) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
-    border-top: none !important;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
-  }
-}
-
-.mobile-menu-slide-enter-active,
-.mobile-menu-slide-leave-active {
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
-  will-change: transform, opacity;
-}
-
-.mobile-menu-slide-enter-from,
-.mobile-menu-slide-leave-to {
-  opacity: 0;
-  transform: translateY(-12px);
-}
-
-.nav-link {
-  @apply text-white/90 hover:text-white transition-all duration-200 relative;
-}
-
-.nav-link.router-link-active {
-  @apply text-white font-semibold;
-}
-
-.nav-link.router-link-active::after {
+.header-mobile-bar::before,
+.header-nav-bg::before {
   content: '';
   position: absolute;
-  bottom: -8px;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background: white;
-  border-radius: 2px;
-}
-
-/* DROPDOWN CONTAINER - FIXED GAP */
-.dropdown-container {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  top: 100%;
-  padding-top: 12px; /* GAP FIXED */
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(135deg, #843C52 0%, #9A4A63 55%, #B05A76 100%);
   opacity: 0;
-  visibility: hidden;
-  transition: all 0.3s ease;
-  z-index: 50;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
 
-.group:hover .dropdown-container {
+.header-mobile-bar.is-near-footer::before,
+.header-nav-bg.is-near-footer::before {
   opacity: 1;
-  visibility: visible;
 }
 
-/* PRODUCTS DROPDOWN */
-.products-dropdown {
-  @apply bg-white rounded-xl shadow-2xl border border-gray-200 min-w-[250px];
-  animation: fadeIn 0.2s ease-out;
-}
-
-/* ABOUT DROPDOWN */
-.about-dropdown {
-  @apply bg-white rounded-xl shadow-2xl border border-gray-200 min-w-[200px];
-  animation: fadeIn 0.2s ease-out;
-}
-
-/* DROPDOWN ITEMS */
-.dropdown-item {
-  @apply block px-4 py-3 text-gray-700 hover:bg-pink-50 hover:text-sekarsari rounded-lg transition flex items-center gap-3 font-medium;
-}
-
-/* SIDE DROPDOWN FOR BUNGA PAPAN - KE SAMPING KANAN */
-.side-dropdown {
-  position: absolute;
-  left: 100%;
-  top: 0;
-  @apply bg-white rounded-xl shadow-2xl border border-gray-200 min-w-[180px] p-2 hidden;
-  animation: fadeIn 0.2s ease-out;
-}
-
-.group\/sub:hover .side-dropdown {
-  display: block;
-}
-
-/* NO BRIDGE NEEDED AS PER USER REQUEST */
-.dropdown-item {
-  @apply relative;
-}
-
-.dropdown-subitem {
-  @apply block px-4 py-2 text-sm text-gray-600 hover:bg-pink-50 hover:text-sekarsari rounded-lg transition;
-}
-
-/* Custom class untuk sub-group hover */
-.sub-group-hover\:rotate-90:hover {
-  transform: rotate(90deg);
-}
-
-@keyframes fadeIn {
-  from { 
-    opacity: 0; 
-    transform: translateY(-8px); 
-  }
-  to { 
-    opacity: 1; 
-    transform: translateY(0); 
-  }
-}
-
-/* MOBILE MENU ITEMS */
-.mobile-menu__item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  color: #374151;
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: all 0.2s ease;
-}
-
-.mobile-menu__item:hover,
-.mobile-menu__item:active {
-  background: #fef2f5;
-  color: #812940;
-}
-
-.mobile-menu__item.router-link-active {
-  background: #fef2f5;
-  color: #812940;
-}
-
-.mobile-menu__icon {
-  font-size: 18px;
-  color: #b45a72;
-  width: 22px;
-  text-align: center;
-}
-
-.mobile-menu__wa-btn-premium {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 13px 18px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #C18098 0%, #843C52 100%);
-  color: white;
-  font-size: 14.5px;
+.desktop-nav-link {
+  position: relative;
+  display: inline-flex;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 6px 22px rgba(132, 60, 82, 0.2);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  transition: color 0.2s ease;
 }
 
-.mobile-menu__wa-btn-premium:active {
-  transform: scale(0.97);
-  box-shadow: 0 4px 12px rgba(132, 60, 82, 0.15);
+.desktop-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background-color: #F7DADA;
+  transform-origin: center;
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
 }
 
-/* FADE SLIDE TRANSITION */
+.desktop-nav-link:hover::after,
+.desktop-nav-link.after\:scale-x-100::after {
+  transform: scaleX(1);
+}
+
+.dropdown-card-item {
+  display: block;
+  border-radius: 0.375rem;
+  padding: 0.625rem 0.75rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #6D3B4D;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dropdown-card-item:hover {
+  background-color: rgba(193, 128, 152, 0.12);
+  color: #AA617C;
+}
+
+.desktop-nav-spacer {
+  display: none;
+  height: 3.5rem;
+}
+
+#desktop-sticky-nav.is-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 70;
+}
+
+@media (min-width: 768px) {
+  .desktop-nav-spacer.is-active {
+    display: block;
+  }
+}
+
+.mobile-menu-shell {
+  pointer-events: none;
+}
+
+.mobile-menu-shell.is-open {
+  pointer-events: auto;
+}
+
+.mobile-menu-backdrop {
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.mobile-menu-panel {
+  transform: translateX(-104%);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.mobile-menu-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+.mobile-menu-panel summary::marker {
+  content: '';
+}
+
+.mobile-menu-shell.is-open .mobile-menu-backdrop {
+  opacity: 1;
+}
+
+.mobile-menu-shell.is-open .mobile-menu-panel {
+  transform: translateX(0);
+}
+
 .fade-slide-enter-active,
 .fade-slide-leave-active {
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .fade-slide-enter-from,
 .fade-slide-leave-to {
   opacity: 0;
-  transform: translateY(-10px);
+  transform: translateY(-6px);
 }
 
-/* CUSTOM SCROLLBAR FOR SUGGESTIONS */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
 }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(193, 128, 152, 0.3);
-  border-radius: 10px;
+  background-color: rgba(193, 128, 152, 0.35);
+  border-radius: 9999px;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(193, 128, 152, 0.5);
-}
-
-/* =========================================================
-   MEDIA QUERY 1920PX (FULL HD TV)
-   ========================================================= */
-@media (min-width: 1920px) {
-  /* Logo box padding increase */
-  .logo-box {
-    padding: 16px 24px !important;
-  }
-  .logo-box img {
-    width: 6.5rem !important; /* w-26 */
-    height: 6.5rem !important; /* h-26 */
-  }
-  
-  /* Brand title font size */
-  header h1 {
-    font-size: 38px !important;
-  }
-  
-  /* Brand description */
-  header p {
-    font-size: 18px !important;
-    margin-top: 8px !important;
-  }
-  
-  /* Search bar width and padding */
-  .search-bar {
-    max-width: 550px !important;
-    padding: 12px 20px !important;
-    border-radius: 36px !important;
-  }
-  .search-bar input {
-    font-size: 16px !important;
-  }
-  
-  /* WhatsApp CTA button in top header */
-  header a[href*="wa.me"], header a[href*="whatsapp"] {
-    padding: 14px 28px !important;
-    font-size: 18px !important;
-  }
-  
-  /* Navbar links */
-  .nav-link {
-    font-size: 18px !important;
-  }
-  
-  /* Sticky logo small */
-  .logo-box-sm img {
-    width: 2.75rem !important; /* w-11 */
-    height: 2.75rem !important; /* h-11 */
-  }
-  .logo-box-sm {
-    padding: 6px 12px !important;
-  }
-  .navbar h2 {
-    font-size: 20px !important;
-  }
-  .navbar p {
-    font-size: 13.5px !important;
-  }
-  
-  /* Sticky nav bar whatsapp button */
-  .navbar a[href*="wa.me"], .navbar a[href*="whatsapp"] {
-    padding: 12px 24px !important;
-    font-size: 16px !important;
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu-backdrop,
+  .mobile-menu-panel {
+    transition: none;
   }
 }
 </style>

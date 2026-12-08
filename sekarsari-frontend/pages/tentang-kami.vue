@@ -3,84 +3,79 @@
     <Header />
 
     <!-- ═══ HERO SECTION ═══ -->
-    <section class="relative overflow-hidden bg-[#fdfafb] border-b border-pink-50">
-      <div class="absolute inset-0 z-0 pointer-events-none mix-blend-multiply opacity-50">
-        <img
-          src="/images/floating-petals.png"
-          alt=""
-          class="w-full h-full object-cover object-center scale-110"
-        />
-      </div>
-
-      <div class="absolute top-0 left-0 w-[18rem] sm:w-[28rem] lg:w-[40rem] h-[18rem] sm:h-[28rem] lg:h-[40rem] bg-pink-100/40 rounded-full blur-[80px] lg:blur-[100px] -translate-x-1/2 -translate-y-1/2"></div>
-      <div class="absolute bottom-0 right-0 w-[20rem] sm:w-[32rem] lg:w-[50rem] h-[20rem] sm:h-[32rem] lg:h-[50rem] bg-pink-100/50 rounded-full blur-[90px] lg:blur-[120px] translate-x-1/3 translate-y-1/3"></div>
-
-      <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
-        <div class="min-h-[calc(100svh-64px)] lg:min-h-[720px] xl:min-h-[760px] 2xl:min-h-[820px] py-10 sm:py-14 lg:py-16 flex items-center">
-          <div class="grid grid-cols-1 lg:grid-cols-2 items-center gap-8 lg:gap-10 xl:gap-16 w-full">
+    <section class="relative overflow-hidden bg-gradient-to-b from-[#fff7fa] to-[#fdfafb] border-b border-pink-100/70">
+      <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="py-12 sm:py-16 lg:py-20 flex items-center">
+          <div class="grid grid-cols-1 lg:grid-cols-2 items-center gap-10 lg:gap-14 w-full">
             
             <!-- LEFT TEXT -->
-            <div class="relative z-20 text-center lg:text-left pt-4 lg:pt-0">
-              <div class="inline-flex items-center justify-center lg:justify-start gap-2 mb-3 min-[1920px]:mb-6 animate-fade-in-up text-[#B45A72]">
-                <span class="text-lg min-[1920px]:text-2xl">✿</span>
-                <span class="text-[11px] sm:text-xs min-[1920px]:text-base font-extrabold tracking-[0.2em] uppercase">
-                  Tentang Kami
+            <div class="text-center lg:text-left">
+              <div class="inline-flex items-center gap-3 mb-4 text-[#AA617C]">
+                <span class="h-[1px] w-8 bg-[#AA617C]"></span>
+                <span class="text-xs font-bold tracking-[0.22em] uppercase">
+                  Tentang Sekarsari Florist Malang
                 </span>
               </div>
 
               <h1
-                class="text-[2.45rem] sm:text-5xl md:text-6xl lg:text-[4.25rem] xl:text-[4.8rem] 2xl:text-[5.4rem] min-[1920px]:text-[6.5rem] font-medium text-[#2d2d2d] mb-4 min-[1920px]:mb-8 leading-[1.05] animate-fade-in-up"
+                class="text-4xl sm:text-5xl lg:text-[3.6rem] xl:text-[4.2rem] font-semibold text-[#3f202b] mb-5 leading-[1.1]"
                 style="font-family: 'Playfair Display', serif;"
               >
                 Merangkai Keindahan,<br/>
-                <span class="text-[#c16682] italic font-light tracking-tight">
+                <span class="text-[#AA617C] italic font-normal">
                   Menyampaikan Perasaan
                 </span>
               </h1>
 
-              <p class="text-sm sm:text-base min-[1920px]:text-xl text-gray-500 leading-relaxed mb-6 min-[1920px]:mb-10 max-w-[420px] min-[1920px]:max-w-[600px] mx-auto lg:mx-0 animate-fade-in-up font-light">
-                Setiap bunga yang kami rangkai bukan sekadar hadiah, tetapi pesan penuh makna untuk orang yang Anda sayangi.
+              <p class="text-sm sm:text-base text-[#6b585f] leading-relaxed mb-8 max-w-lg mx-auto lg:mx-0">
+                Setiap bunga yang kami rangkai bukan sekadar hadiah, tetapi pesan penuh makna yang dirangkai oleh florist profesional untuk orang-orang terkasih.
               </p>
 
-              <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 min-[1920px]:gap-6 mb-6 min-[1920px]:mb-10 animate-fade-in-up">
+              <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 mb-8">
                 <NuxtLink
-                  to="/kategori"
-                  class="w-full sm:w-auto px-6 py-3 min-[1920px]:px-10 min-[1920px]:py-5 bg-[#B45A72] hover:bg-[#9a4a5f] text-white rounded-full transition-all flex items-center justify-center gap-3 font-medium text-sm min-[1920px]:text-lg shadow-md"
+                  to="/kategori/bunga-papan"
+                  class="w-full sm:w-auto px-7 py-3.5 bg-[#843C52] hover:bg-[#6d2f43] text-white rounded-full transition-all flex items-center justify-center gap-2.5 font-semibold text-sm shadow-md"
                 >
-                  Lihat Koleksi <span class="text-xl min-[1920px]:text-3xl leading-none font-light">→</span>
+                  <span>Lihat Koleksi</span>
+                  <i class="ri-arrow-right-line"></i>
                 </NuxtLink>
 
                 <a
                   :href="waMainLink"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="w-full sm:w-auto px-6 py-3 min-[1920px]:px-10 min-[1920px]:py-5 bg-white border-2 border-pink-100 text-[#B45A72] hover:bg-pink-50 hover:border-pink-200 rounded-full transition-all flex items-center justify-center gap-2 font-medium text-sm min-[1920px]:text-lg shadow-sm"
+                  class="w-full sm:w-auto px-7 py-3.5 bg-white border border-[#e7cdd7] text-[#843C52] hover:bg-[#fff5f8] hover:border-[#AA617C] rounded-full transition-all flex items-center justify-center gap-2 font-semibold text-sm shadow-sm"
                 >
-                  <i class="ri-whatsapp-line text-lg min-[1920px]:text-2xl"></i> Pesan Sekarang
+                  <i class="ri-whatsapp-line text-lg"></i>
+                  <span>Pesan Sekarang</span>
                 </a>
               </div>
 
-              <div class="flex items-center justify-center lg:justify-start gap-4 min-[1920px]:gap-6 animate-fade-in-up">
-                <div class="flex -space-x-2 min-[1920px]:-space-x-3">
-                  <img src="https://ui-avatars.com/api/?name=A&background=F7DADA&color=A45F5F" alt="Customer" class="w-8 h-8 min-[1920px]:w-12 min-[1920px]:h-12 rounded-full border-[3px] border-[#fdfafb] shadow-sm" />
-                  <img src="https://ui-avatars.com/api/?name=B&background=E9A6A6&color=ffffff" alt="Customer" class="w-8 h-8 min-[1920px]:w-12 min-[1920px]:h-12 rounded-full border-[3px] border-[#fdfafb] shadow-sm" />
-                  <img src="https://ui-avatars.com/api/?name=C&background=e0d1d5&color=B45A72" alt="Customer" class="w-8 h-8 min-[1920px]:w-12 min-[1920px]:h-12 rounded-full border-[3px] border-[#fdfafb] shadow-sm" />
+              <div class="pt-5 border-t border-pink-100/80 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-[#7d6770]">
+                <div class="flex items-center gap-2">
+                  <i class="ri-checkbox-circle-fill text-[#AA617C] text-base"></i>
+                  <span><strong class="text-[#3f202b]">1.000+</strong> Pelanggan Puas</span>
                 </div>
-
-                <div class="text-[12px] min-[1920px]:text-[16px] text-gray-500 leading-tight text-left">
-                  <span class="font-bold text-gray-700">1000+ pelanggan puas</span><br/>
-                  mempercayakan momen spesialnya kepada kami ✨
+                <div class="flex items-center gap-2">
+                  <i class="ri-award-fill text-[#AA617C] text-base"></i>
+                  <span>Berdiri Sejak <strong class="text-[#3f202b]">2016</strong></span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <i class="ri-truck-fill text-[#AA617C] text-base"></i>
+                  <span>Pengiriman Seluruh Indonesia</span>
                 </div>
               </div>
             </div>
 
             <!-- RIGHT IMAGE -->
-            <div class="relative z-10 flex justify-center lg:justify-end animate-fade-in-up pointer-events-none">
-              <img
-                src="/images/about-hero.webp"
-                alt="Premium Flower Bouquet"
-                class="w-full max-w-[320px] sm:max-w-[420px] md:max-w-[500px] lg:max-w-[620px] xl:max-w-[700px] 2xl:max-w-[760px] min-[1920px]:max-w-[900px] object-contain drop-shadow-2xl lg:translate-x-8 xl:translate-x-14 min-[1920px]:translate-x-20"
-              />
+            <div class="relative flex justify-center lg:justify-end">
+              <div class="relative w-full max-w-[440px] lg:max-w-[520px] rounded-[28px] bg-gradient-to-br from-[#fff0f5] to-[#f8dce6] p-4 sm:p-6 border border-pink-100 shadow-xl">
+                <img
+                  src="/images/about-hero.webp"
+                  alt="Sekarsari Florist Malang Bouquet"
+                  class="w-full h-auto object-contain drop-shadow-xl"
+                />
+              </div>
             </div>
 
           </div>
@@ -184,41 +179,30 @@
     </section>
 
     <!-- ═══ LAYANAN PILIHAN - PREMIUM RESPONSIVE ═══ -->
-    <section class="selected-services relative overflow-hidden bg-[#fffaf7] py-16 sm:py-20 lg:py-28 xl:py-32">
-      <!-- Soft Background -->
-      <div class="pointer-events-none absolute inset-0">
-        <div class="absolute -top-24 left-[-8rem] h-[22rem] w-[22rem] rounded-full bg-pink-100/70 blur-[90px]"></div>
-        <div class="absolute bottom-0 right-[-10rem] h-[26rem] w-[26rem] rounded-full bg-[#f1dfc8]/70 blur-[100px]"></div>
-      </div>
-
-      <div class="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8">
+    <section class="selected-services relative bg-[#fffaf9] py-16 sm:py-20 lg:py-24 border-y border-pink-100/60">
+      <div class="container mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
-        <div class="mx-auto mb-10 max-w-2xl text-center sm:mb-14 lg:mb-16">
-          <div class="mb-4 inline-flex items-center gap-3 rounded-full border border-pink-100 bg-white/70 px-4 py-2 shadow-sm backdrop-blur">
-            <span class="h-1.5 w-1.5 rounded-full bg-[#B45A72]"></span>
-            <span class="text-[11px] font-bold uppercase tracking-[0.24em] text-[#B45A72]">
-              Layanan Sekarsari
-            </span>
-          </div>
+        <div class="mx-auto mb-10 max-w-2xl text-center sm:mb-14">
+          <span class="text-xs font-bold uppercase tracking-[0.22em] text-[#AA617C] block mb-2">
+            Layanan Sekarsari
+          </span>
 
           <h2
-            class="text-[2.35rem] leading-[1.05] text-gray-900 sm:text-5xl lg:text-6xl"
+            class="text-3xl sm:text-4xl lg:text-5xl text-[#3f202b] font-bold"
             style="font-family: 'Playfair Display', serif;"
           >
-            Layanan
-            <span class="italic font-light text-[#B45A72]">Pilihan</span>
+            Layanan <span class="italic font-normal text-[#AA617C]">Pilihan</span>
           </h2>
 
-          <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-gray-500 sm:text-base">
-            Pilihan layanan florist premium untuk membantu Anda mengirimkan pesan,
-            rasa, dan perhatian dalam bentuk rangkaian bunga yang berkesan.
+          <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#6b585f] sm:text-base">
+            Pilihan layanan florist profesional untuk membantu Anda mengirimkan pesan dan perhatian dalam bentuk rangkaian bunga yang berkesan.
           </p>
         </div>
 
         <!-- Cards -->
         <div class="selected-services__grid">
           <article
-            v-for="(svc, index) in services"
+            v-for="svc in services"
             :key="svc.title"
             class="selected-services__card group"
           >
@@ -228,21 +212,10 @@
                 :alt="svc.title"
                 class="selected-services__image"
               />
-
               <div class="selected-services__overlay"></div>
-
-              <div class="selected-services__number">
-                0{{ index + 1 }}
-              </div>
             </div>
 
             <div class="selected-services__content">
-              <div class="selected-services__meta">
-                <span>Layanan Premium</span>
-                <span>•</span>
-                <span>Sekarsari</span>
-              </div>
-
               <h4
                 class="selected-services__title"
                 style="font-family: 'Playfair Display', serif;"
@@ -317,43 +290,51 @@
       </div>
     </section>
 
-    <!-- ═══ NILAI EKSKLUSIF (Asymmetric Minimalist) ═══ -->
-    <section class="py-24 min-[1920px]:py-32 bg-[#FAFAFA] relative border-t border-gray-100">
+    <!-- ═══ LAYANAN UNGGULAN SEKARSARI ═══ -->
+    <ServiceFeatures />
+
+    <!-- ═══ NILAI EKSKLUSIF (Clean Architectural Grid) ═══ -->
+    <section class="py-16 lg:py-24 bg-[#fff9fb] border-t border-pink-100/60">
       <div class="container mx-auto px-6">
-        <div class="flex flex-col lg:flex-row items-start gap-16 min-[1920px]:gap-24">
-          <div class="lg:w-1/3">
-            <h2 class="text-3xl lg:text-4xl min-[1920px]:text-6xl text-gray-900 leading-tight mb-4 min-[1920px]:mb-6" style="font-family: 'Playfair Display', serif;">
-              <span class="italic text-[#B45A72]">Standar</span><br/>Ekselensi Kami
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <div class="lg:col-span-4">
+            <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#AA617C] block mb-2">Komitmen Kualitas</span>
+            <h2 class="text-3xl lg:text-4xl text-[#3f202b] font-bold leading-tight mb-4" style="font-family: 'Playfair Display', serif;">
+              <span class="italic font-normal text-[#AA617C]">Standar</span> Ekselensi Kami
             </h2>
-            <p class="text-gray-500 text-sm min-[1920px]:text-xl leading-relaxed mb-8">
-              Kualitas tanpa kompromi dalam setiap aspek pelayanan.
+            <p class="text-[#6b585f] text-sm sm:text-base leading-relaxed">
+              Kualitas tanpa kompromi dalam setiap aspek pelayanan, mulai dari pemilihan bunga hingga pengiriman ke tangan penerima.
             </p>
           </div>
-          <div class="lg:w-2/3">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 min-[1920px]:gap-x-20 gap-y-16 min-[1920px]:gap-y-24">
-              <!-- Item 1 -->
-              <div class="relative pl-8 min-[1920px]:pl-12 border-l border-pink-200/60">
-                <div class="absolute -left-3 min-[1920px]:-left-4 top-0 w-6 h-6 min-[1920px]:w-8 min-[1920px]:h-8 rounded-full bg-[#fdfafb] border border-pink-200 flex items-center justify-center text-[#B45A72] text-xs min-[1920px]:text-sm">✦</div>
-                <h4 class="font-bold text-gray-900 text-lg min-[1920px]:text-2xl mb-2 min-[1920px]:mb-4" style="font-family: 'Playfair Display', serif;">Flora Premium</h4>
-                <p class="text-gray-500 text-sm min-[1920px]:text-lg leading-relaxed">Seleksi ketat untuk memastikan hanya bunga segar dengan kualitas terbaik yang sampai ke tangan Anda.</p>
+          <div class="lg:col-span-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div class="p-6 rounded-2xl bg-white border border-pink-100/80 shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-[#fff1f5] text-[#AA617C] flex items-center justify-center mb-4">
+                  <i class="ri-flower-line text-xl"></i>
+                </div>
+                <h4 class="font-bold text-[#3f202b] text-lg mb-2" style="font-family: 'Playfair Display', serif;">Flora Premium</h4>
+                <p class="text-[#6b585f] text-sm leading-relaxed">Seleksi ketat untuk memastikan hanya bunga segar dengan kualitas terbaik yang sampai ke tangan Anda.</p>
               </div>
-              <!-- Item 2 -->
-              <div class="relative pl-8 min-[1920px]:pl-12 border-l border-pink-200/60 md:mt-12 min-[1920px]:mt-20">
-                <div class="absolute -left-3 min-[1920px]:-left-4 top-0 w-6 h-6 min-[1920px]:w-8 min-[1920px]:h-8 rounded-full bg-[#fdfafb] border border-pink-200 flex items-center justify-center text-[#B45A72] text-xs min-[1920px]:text-sm">✦</div>
-                <h4 class="font-bold text-gray-900 text-lg min-[1920px]:text-2xl mb-2 min-[1920px]:mb-4" style="font-family: 'Playfair Display', serif;">Seni Merangkai</h4>
-                <p class="text-gray-500 text-sm min-[1920px]:text-lg leading-relaxed">Desain artistik dan elegan yang disesuaikan secara personal untuk setiap klien eksklusif kami.</p>
+              <div class="p-6 rounded-2xl bg-white border border-pink-100/80 shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-[#fff1f5] text-[#AA617C] flex items-center justify-center mb-4">
+                  <i class="ri-palette-line text-xl"></i>
+                </div>
+                <h4 class="font-bold text-[#3f202b] text-lg mb-2" style="font-family: 'Playfair Display', serif;">Seni Merangkai</h4>
+                <p class="text-[#6b585f] text-sm leading-relaxed">Desain artistik dan elegan yang disesuaikan secara personal untuk setiap momen spesial Anda.</p>
               </div>
-              <!-- Item 3 -->
-              <div class="relative pl-8 min-[1920px]:pl-12 border-l border-pink-200/60">
-                <div class="absolute -left-3 min-[1920px]:-left-4 top-0 w-6 h-6 min-[1920px]:w-8 min-[1920px]:h-8 rounded-full bg-[#fdfafb] border border-pink-200 flex items-center justify-center text-[#B45A72] text-xs min-[1920px]:text-sm">✦</div>
-                <h4 class="font-bold text-gray-900 text-lg min-[1920px]:text-2xl mb-2 min-[1920px]:mb-4" style="font-family: 'Playfair Display', serif;">Pelayanan Personal</h4>
-                <p class="text-gray-500 text-sm min-[1920px]:text-lg leading-relaxed">Komunikasi yang hangat dan responsif, menjadikan proses pemesanan senyaman mungkin.</p>
+              <div class="p-6 rounded-2xl bg-white border border-pink-100/80 shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-[#fff1f5] text-[#AA617C] flex items-center justify-center mb-4">
+                  <i class="ri-customer-service-2-line text-xl"></i>
+                </div>
+                <h4 class="font-bold text-[#3f202b] text-lg mb-2" style="font-family: 'Playfair Display', serif;">Pelayanan Personal</h4>
+                <p class="text-[#6b585f] text-sm leading-relaxed">Komunikasi yang hangat dan responsif, menjadikan proses pemesanan senyaman mungkin.</p>
               </div>
-              <!-- Item 4 -->
-              <div class="relative pl-8 min-[1920px]:pl-12 border-l border-pink-200/60 md:mt-12 min-[1920px]:mt-20">
-                <div class="absolute -left-3 min-[1920px]:-left-4 top-0 w-6 h-6 min-[1920px]:w-8 min-[1920px]:h-8 rounded-full bg-[#fdfafb] border border-pink-200 flex items-center justify-center text-[#B45A72] text-xs min-[1920px]:text-sm">✦</div>
-                <h4 class="font-bold text-gray-900 text-lg min-[1920px]:text-2xl mb-2 min-[1920px]:mb-4" style="font-family: 'Playfair Display', serif;">Ketepatan Waktu</h4>
-                <p class="text-gray-500 text-sm min-[1920px]:text-lg leading-relaxed">Integritas dalam pengiriman. Momen Anda terlalu berharga untuk sebuah keterlambatan.</p>
+              <div class="p-6 rounded-2xl bg-white border border-pink-100/80 shadow-sm">
+                <div class="w-10 h-10 rounded-xl bg-[#fff1f5] text-[#AA617C] flex items-center justify-center mb-4">
+                  <i class="ri-time-line text-xl"></i>
+                </div>
+                <h4 class="font-bold text-[#3f202b] text-lg mb-2" style="font-family: 'Playfair Display', serif;">Ketepatan Waktu</h4>
+                <p class="text-[#6b585f] text-sm leading-relaxed">Integritas dalam pengiriman. Momen Anda terlalu berharga untuk sebuah keterlambatan.</p>
               </div>
             </div>
           </div>
@@ -370,42 +351,17 @@
     <GallerySection />
 
     <!-- ═══ STATS BAR (Editorial Style) ═══ -->
-    <section class="py-20 min-[1920px]:py-28 bg-white">
+    <section class="py-14 md:py-20 bg-white">
       <div class="container mx-auto px-6">
-        <div class="flex flex-wrap justify-center divide-x divide-gray-200 border-y border-gray-100 py-12 min-[1920px]:py-16">
-          <div v-for="(stat, index) in stats" :key="stat.label" class="w-1/2 md:w-1/4 px-4 text-center group">
-            <div class="text-4xl md:text-5xl lg:text-6xl min-[1920px]:text-7xl text-[#843C52] mb-4 min-[1920px]:mb-6 transition-transform duration-500 group-hover:-translate-y-1" style="font-family: 'Playfair Display', serif;">{{ stat.value }}</div>
-            <div class="text-xs min-[1920px]:text-sm tracking-[0.2em] uppercase text-gray-500 font-medium">{{ stat.label }}</div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 border-y border-pink-100 py-10">
+          <div v-for="stat in stats" :key="stat.label" class="text-center">
+            <div class="text-3xl sm:text-4xl md:text-5xl text-[#843C52] font-bold mb-2" style="font-family: 'Playfair Display', serif;">{{ stat.value }}</div>
+            <div class="text-xs tracking-[0.16em] uppercase text-[#6b585f] font-semibold">{{ stat.label }}</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ═══ CTA BOTTOM (Cinematic) ═══ -->
-    <section class="py-32 min-[1920px]:py-48 relative bg-black flex items-center justify-center">
-      <div class="absolute inset-0 z-0">
-        <!-- Reusing a background image, darkened -->
-        <img src="/images/bunga.jpeg" class="w-full h-full object-cover opacity-30 grayscale" />
-        <div class="absolute inset-0 bg-gradient-to-t from-[#843C52]/90 via-black/60 to-[#843C52]/90"></div>
-      </div>
-      
-      <div class="container mx-auto px-6 relative z-10 text-center text-white">
-        <h2 class="text-4xl md:text-6xl min-[1920px]:text-7xl font-normal mb-6 min-[1920px]:mb-10 leading-tight" style="font-family: 'Playfair Display', serif;">
-          Ciptakan <span class="italic text-pink-200">Keajaiban</span><br/>Hari Ini.
-        </h2>
-        <p class="text-white/80 text-lg min-[1920px]:text-2xl font-light max-w-xl min-[1920px]:max-w-4xl mx-auto mb-10 min-[1920px]:mb-14">
-          Konsultasikan kebutuhan rangkaian bunga Anda kepada florist profesional kami. Kami siap mewujudkan visualisasi impian Anda.
-        </p>
-        <div class="flex flex-col sm:flex-row gap-4 min-[1920px]:gap-6 justify-center">
-          <a :href="waMainLink" target="_blank" rel="noopener noreferrer" class="px-10 py-4 min-[1920px]:px-14 min-[1920px]:py-6 bg-white text-[#843C52] hover:bg-pink-50 transition-all text-sm min-[1920px]:text-base uppercase tracking-widest font-semibold rounded-none">
-            Pesan via WhatsApp
-          </a>
-          <NuxtLink to="/kategori" class="px-10 py-4 min-[1920px]:px-14 min-[1920px]:py-6 bg-transparent border border-white/30 text-white hover:bg-white/10 transition-all text-sm min-[1920px]:text-base uppercase tracking-widest font-semibold rounded-none">
-            Lihat Koleksi
-          </NuxtLink>
-        </div>
-      </div>
-    </section>
   </div>
 </template>
 

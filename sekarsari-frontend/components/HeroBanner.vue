@@ -1,5 +1,4 @@
 <script setup>
-import HeroParticles from '~/components/HeroParticles.vue'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 
 const props = defineProps({
@@ -7,51 +6,241 @@ const props = defineProps({
     type: Array,
     default: () => [],
   },
+  citySlug: {
+    type: String,
+    default: '',
+  },
 })
 
-const currentCityIndex = ref(0)
-const cityVisible = ref(true)
-const heroRoot = ref(null)
-const heroImageEl = ref(null)
-const { handleImageLoad, handleImageError } = useImageLoadState(heroRoot)
-let cityInterval = null
+const { waMainLink } = useSiteConfig()
 
-const heroPopularCities = computed(() => {
-  return props.popularCities.map(c => c.name)
+const { data: apiBannersData } = useApi(
+  () => `/hero-banners${props.citySlug ? `?city=${encodeURIComponent(props.citySlug)}` : ''}`,
+  { lazy: true }
+)
+
+function buildCta(label, href, externalFlag) {
+  if (!label) return null
+  if (!href) return { label, href: waMainLink.value, external: true }
+  if (href.startsWith('#')) return { label, scrollTo: href.slice(1) }
+  const isExternal = Boolean(externalFlag) || href.startsWith('http://') || href.startsWith('https://')
+  return isExternal ? { label, href, external: true } : { label, to: href }
+}
+
+const defaultSlides = computed(() => [
+  {
+    id: 'sekarsari-hero-utama',
+    badge: 'Sekarsari Florist Malang',
+    headline: 'Keindahan yang Disampaikan dengan Penuh Ketulusan',
+    description: 'Rangkaian bunga segar pilihan terbaik, dirangkai oleh florist profesional dan dikirim langsung ke tujuan Anda. Garansi kualitas premium & pengiriman tepat waktu ke seluruh Indonesia.',
+    desktopImage: '/images/showcase/hero-bouquet.webp',
+    mobileImage: '/images/showcase/hero-bouquet.webp',
+    alt: 'Sekarsari Bouquet – Sekarsari Florist Malang',
+    ctaPrimary: {
+      label: 'Pilih Tujuan Pengiriman',
+      scrollTo: 'city-section',
+    },
+    ctaSecondary: {
+      label: 'Lihat Produk',
+      scrollTo: 'products',
+    },
+  },
+  {
+    id: 'sekarsari-bunga-papan',
+    badge: 'Karangan Bunga Papan · Sekarsari Florist Malang',
+    headline: 'Karangan Bunga Papan Wedding, Ucapan & Duka Cita',
+    description: 'Dirangkai rapi oleh florist berpengalaman untuk pernikahan, grand opening, wisuda, hingga duka cita dengan pengiriman tepat waktu ke seluruh Indonesia.',
+    desktopImage: '/images/showcase/hero-boards-wedding.webp',
+    mobileImage: '/images/showcase/hero-boards-wedding.webp',
+    alt: 'Karangan Bunga Papan – Sekarsari Florist Malang',
+    ctaPrimary: {
+      label: 'Order via WhatsApp',
+      href: waMainLink.value,
+      external: true,
+    },
+    ctaSecondary: {
+      label: 'Lihat Bunga Papan',
+      to: '/kategori/bunga-papan',
+    },
+  },
+  {
+    id: 'sekarsari-bouquet-premium',
+    badge: 'Hand Bouquet & Dekorasi Bunga',
+    headline: 'Sentuhan Elegan untuk Setiap Perayaan',
+    description: 'Temukan rangkaian hand bouquet, bunga meja, dan standing flower berkualitas premium dari Sekarsari Florist Malang.',
+    desktopImage: '/images/showcase/hero-bouquet-premium.webp',
+    mobileImage: '/images/showcase/hero-bouquet-premium.webp',
+    alt: 'Hand Bouquet Premium – Sekarsari Florist Malang',
+    ctaPrimary: {
+      label: 'Lihat Produk',
+      scrollTo: 'products',
+    },
+    ctaSecondary: {
+      label: 'Order via WhatsApp',
+      href: waMainLink.value,
+      external: true,
+    },
+  },
+])
+
+const slides = computed(() => {
+  const remote = apiBannersData.value?.banners
+  if (Array.isArray(remote) && remote.length > 0) {
+    return remote.map((b) => {
+      const desktopUrl = b.desktop_image_url ? useNormalizeAssetUrl(b.desktop_image_url) : '/images/showcase/hero-bouquet.webp'
+      const mobileUrl = b.mobile_image_url ? useNormalizeAssetUrl(b.mobile_image_url) : desktopUrl
+      return {
+        id: `banner-${b.id}`,
+        badge: b.badge || 'Sekarsari Florist Malang',
+        headline: b.headline,
+        description: b.description || '',
+        desktopImage: desktopUrl,
+        mobileImage: mobileUrl,
+        alt: b.alt || b.headline,
+        ctaPrimary: buildCta(b.cta_primary_label, b.cta_primary_href, b.cta_primary_external),
+        ctaSecondary: buildCta(b.cta_secondary_label, b.cta_secondary_href, b.cta_secondary_external),
+      }
+    })
+  }
+  return defaultSlides.value
 })
 
-const currentCityName = computed(() => {
-  const cities = heroPopularCities.value
-  if (!cities.length) return 'Malang'
-  return cities[currentCityIndex.value % cities.length]
-})
+const current = ref(0)
+const isDragging = ref(false)
+const dragOffsetPx = ref(0)
+const isAnimatingDot = ref(false)
+const containerEl = ref(null)
 
-function scrollTo(id) {
+const AUTOPLAY_MS = 5000
+let autoTimer = null
+let dragState = null
+let didDrag = false
+
+function scrollToSection(id) {
   const el = document.getElementById(id)
   if (el) el.scrollIntoView({ behavior: 'smooth' })
 }
 
-const isHeroTitleHovered = ref(false)
+function goTo(idx) {
+  const total = slides.value.length
+  current.value = ((idx % total) + total) % total
+  restartDotAnim()
+}
 
-onMounted(() => {
-  if (heroImageEl.value?.complete && heroImageEl.value?.naturalWidth > 0) {
-    heroImageEl.value.classList.add('is-loaded')
+function goNext() {
+  goTo(current.value + 1)
+}
+
+function goPrev() {
+  goTo(current.value - 1)
+}
+
+function restartDotAnim() {
+  isAnimatingDot.value = false
+  requestAnimationFrame(() => {
+    isAnimatingDot.value = true
+  })
+}
+
+function stopAutoplay() {
+  if (autoTimer) {
+    clearInterval(autoTimer)
+    autoTimer = null
+  }
+  isAnimatingDot.value = false
+}
+
+function startAutoplay() {
+  stopAutoplay()
+  if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return
+  }
+  isAnimatingDot.value = true
+  autoTimer = setInterval(goNext, AUTOPLAY_MS)
+}
+
+function onPointerDown(e) {
+  if (e.button !== 0) return
+  if (e.target.closest('a, button')) return
+  dragState = {
+    pointerId: e.pointerId,
+    startX: e.clientX,
+    startY: e.clientY,
+    isLocked: false,
+    active: false,
+  }
+  stopAutoplay()
+}
+
+function onPointerMove(e) {
+  if (!dragState || e.pointerId !== dragState.pointerId) return
+  const dx = e.clientX - dragState.startX
+  const dy = e.clientY - dragState.startY
+
+  if (!dragState.isLocked) {
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+      if (Math.abs(dx) >= Math.abs(dy)) {
+        dragState.isLocked = true
+        dragState.active = true
+        isDragging.value = true
+      } else {
+        dragState = null
+        return
+      }
+    }
   }
 
-  cityInterval = setInterval(() => {
-    cityVisible.value = false
-    setTimeout(() => {
-      const cities = heroPopularCities.value
-      if (cities.length > 0) {
-        currentCityIndex.value = (currentCityIndex.value + 1) % cities.length
-      }
-      cityVisible.value = true
-    }, 400)
-  }, 3000)
+  if (dragState?.active) {
+    dragOffsetPx.value = dx
+  }
+}
+
+function onPointerUp(e) {
+  if (!dragState || e.pointerId !== dragState.pointerId) return
+  const dx = dragOffsetPx.value
+  const wasDragging = dragState.active
+  dragState = null
+  isDragging.value = false
+  dragOffsetPx.value = 0
+
+  if (!wasDragging) {
+    startAutoplay()
+    return
+  }
+
+  didDrag = true
+  setTimeout(() => { didDrag = false }, 220)
+
+  const threshold = Math.max(36, (containerEl.value?.offsetWidth || 320) * 0.08)
+  if (Math.abs(dx) >= threshold) {
+    dx < 0 ? goNext() : goPrev()
+  }
+  startAutoplay()
+}
+
+function onLinkClick(e) {
+  if (didDrag) {
+    e.preventDefault()
+    e.stopPropagation()
+  }
+}
+
+const trackStyle = computed(() => {
+  const base = `calc(-${current.value} * (100% + var(--hb-gap, 12px)))`
+  return {
+    transform: isDragging.value
+      ? `translateX(calc(${base} + ${dragOffsetPx.value}px))`
+      : `translateX(${base})`,
+    transition: isDragging.value ? 'none' : 'transform 480ms cubic-bezier(0.25, 1, 0.5, 1)',
+  }
+})
+
+onMounted(() => {
+  startAutoplay()
 })
 
 onBeforeUnmount(() => {
-  if (cityInterval) clearInterval(cityInterval)
+  stopAutoplay()
 })
 
 useHead({
@@ -67,563 +256,800 @@ useHead({
 </script>
 
 <template>
-  <section ref="heroRoot" class="hero">
-    <div class="hero__bg" aria-hidden="true">
-      <div class="hero__deco-circle"></div>
-      <div class="hero__deco-petal hero__deco-petal--1"></div>
-      <div class="hero__deco-petal hero__deco-petal--2"></div>
-      <div class="hero__deco-petal hero__deco-petal--3"></div>
-      <div class="hero__deco-leaf"></div>
-      <div class="hero__gloss"></div>
-    </div>
+  <section class="promo-hero-wrap">
+    <div class="hero-split-grid max-w-7xl mx-auto">
+      <div class="hero-carousel-col">
+        <div
+          ref="containerEl"
+        class="hero-banner-wrap"
+        :class="{ 'is-dragging': isDragging }"
+        role="region"
+        aria-label="Promo Banner Sekarsari Florist"
+        aria-roledescription="carousel"
+        @mouseenter="stopAutoplay"
+        @mouseleave="startAutoplay"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @pointerup="onPointerUp"
+        @pointercancel="onPointerUp"
+      >
+        <div class="hb-viewport">
+          <div class="hb-track" :style="trackStyle" aria-live="off">
+            <div
+              v-for="(slide, idx) in slides"
+              :key="slide.id"
+              class="hb-slide"
+              role="group"
+              aria-roledescription="slide"
+              :aria-label="slide.headline"
+              :aria-hidden="idx === current ? 'false' : 'true'"
+            >
+              <article class="hb-card">
+                <!-- Media Section -->
+                <div class="hb-card-media">
+                  <picture class="hb-picture">
+                    <source
+                      v-if="slide.desktopImage"
+                      media="(min-width: 1024px)"
+                      :srcset="slide.desktopImage"
+                    />
+                    <img
+                      :src="slide.mobileImage || slide.desktopImage"
+                      :alt="slide.alt"
+                      class="hb-img"
+                      :loading="idx === 0 ? 'eager' : 'lazy'"
+                      :decoding="idx === 0 ? 'sync' : 'async'"
+                      :fetchpriority="idx === 0 ? 'high' : 'auto'"
+                      draggable="false"
+                    />
+                  </picture>
 
-    <ClientOnly>
-      <HeroParticles :titleHovered="isHeroTitleHovered" />
-    </ClientOnly>
+                  <!-- Desktop Overlay Copy & CTA (clean editorial gradient like Floragate 1) -->
+                  <div class="hb-desktop-overlay" aria-hidden="true"></div>
+                  <div class="hb-desktop-content">
+                    <span class="hb-d-badge">{{ slide.badge }}</span>
+                    <h1 v-if="idx === 0" class="hb-d-title">{{ slide.headline }}</h1>
+                    <h2 v-else class="hb-d-title">{{ slide.headline }}</h2>
+                    <p class="hb-d-desc">{{ slide.description }}</p>
 
-    <div class="hero__container">
-      <div class="hero__copy">
-        <h1
-          class="hero__title hero__title--interactive"
-          @mouseenter="isHeroTitleHovered = true"
-          @mouseleave="isHeroTitleHovered = false"
+                    <div v-if="slide.ctaPrimary || slide.ctaSecondary" class="hb-btn-row">
+                      <a
+                        v-if="slide.ctaPrimary?.external"
+                        :href="slide.ctaPrimary.href"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="hb-btn hb-btn--primary"
+                        :tabindex="idx === current ? 0 : -1"
+                        @click="onLinkClick"
+                      >
+                        {{ slide.ctaPrimary.label }}
+                      </a>
+                      <NuxtLink
+                        v-else-if="slide.ctaPrimary?.to"
+                        :to="slide.ctaPrimary.to"
+                        class="hb-btn hb-btn--primary"
+                        :tabindex="idx === current ? 0 : -1"
+                        @click="onLinkClick"
+                      >
+                        {{ slide.ctaPrimary.label }}
+                      </NuxtLink>
+                      <button
+                        v-else-if="slide.ctaPrimary?.scrollTo"
+                        type="button"
+                        class="hb-btn hb-btn--primary"
+                        :tabindex="idx === current ? 0 : -1"
+                        @click="scrollToSection(slide.ctaPrimary.scrollTo)"
+                      >
+                        {{ slide.ctaPrimary.label }}
+                      </button>
+
+                      <a
+                        v-if="slide.ctaSecondary?.external"
+                        :href="slide.ctaSecondary.href"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="hb-btn hb-btn--secondary"
+                        :tabindex="idx === current ? 0 : -1"
+                        @click="onLinkClick"
+                      >
+                        {{ slide.ctaSecondary.label }}
+                      </a>
+                      <NuxtLink
+                        v-else-if="slide.ctaSecondary?.to"
+                        :to="slide.ctaSecondary.to"
+                        class="hb-btn hb-btn--secondary"
+                        :tabindex="idx === current ? 0 : -1"
+                        @click="onLinkClick"
+                      >
+                        {{ slide.ctaSecondary.label }}
+                      </NuxtLink>
+                      <button
+                        v-else-if="slide.ctaSecondary?.scrollTo"
+                        type="button"
+                        class="hb-btn hb-btn--secondary"
+                        :tabindex="idx === current ? 0 : -1"
+                        @click="scrollToSection(slide.ctaSecondary.scrollTo)"
+                      >
+                        {{ slide.ctaSecondary.label }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mobile Card Body -->
+                <div class="hb-card-body">
+                  <span class="hb-m-badge">{{ slide.badge }}</span>
+                  <h1 v-if="idx === 0" class="hb-m-title">{{ slide.headline }}</h1>
+                  <h2 v-else class="hb-m-title">{{ slide.headline }}</h2>
+                  <p class="hb-m-desc">{{ slide.description }}</p>
+
+                  <div v-if="slide.ctaPrimary || slide.ctaSecondary" class="hb-m-btns">
+                    <a
+                      v-if="slide.ctaPrimary?.external"
+                      :href="slide.ctaPrimary.href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="hb-m-btn hb-m-btn--primary"
+                      :tabindex="idx === current ? 0 : -1"
+                      @click="onLinkClick"
+                    >
+                      {{ slide.ctaPrimary.label }}
+                    </a>
+                    <NuxtLink
+                      v-else-if="slide.ctaPrimary?.to"
+                      :to="slide.ctaPrimary.to"
+                      class="hb-m-btn hb-m-btn--primary"
+                      :tabindex="idx === current ? 0 : -1"
+                      @click="onLinkClick"
+                    >
+                      {{ slide.ctaPrimary.label }}
+                    </NuxtLink>
+                    <button
+                      v-else-if="slide.ctaPrimary?.scrollTo"
+                      type="button"
+                      class="hb-m-btn hb-m-btn--primary"
+                      :tabindex="idx === current ? 0 : -1"
+                      @click="scrollToSection(slide.ctaPrimary.scrollTo)"
+                    >
+                      {{ slide.ctaPrimary.label }}
+                    </button>
+
+                    <a
+                      v-if="slide.ctaSecondary?.external"
+                      :href="slide.ctaSecondary.href"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="hb-m-btn hb-m-btn--ghost"
+                      :tabindex="idx === current ? 0 : -1"
+                      @click="onLinkClick"
+                    >
+                      {{ slide.ctaSecondary.label }}
+                    </a>
+                    <NuxtLink
+                      v-else-if="slide.ctaSecondary?.to"
+                      :to="slide.ctaSecondary.to"
+                      class="hb-m-btn hb-m-btn--ghost"
+                      :tabindex="idx === current ? 0 : -1"
+                      @click="onLinkClick"
+                    >
+                      {{ slide.ctaSecondary.label }}
+                    </NuxtLink>
+                    <button
+                      v-else-if="slide.ctaSecondary?.scrollTo"
+                      type="button"
+                      class="hb-m-btn hb-m-btn--ghost"
+                      :tabindex="idx === current ? 0 : -1"
+                      @click="scrollToSection(slide.ctaSecondary.scrollTo)"
+                    >
+                      {{ slide.ctaSecondary.label }}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dot Indicators -->
+        <div class="hb-dots" role="tablist" aria-label="Navigasi slide promo">
+          <button
+            v-for="(slide, idx) in slides"
+            :key="slide.id"
+            class="hb-dot"
+            :class="{ 'is-active': idx === current, 'is-animating': idx === current && isAnimatingDot }"
+            type="button"
+            role="tab"
+            :aria-label="`Pindah ke promo: ${slide.headline}`"
+            :aria-selected="idx === current ? 'true' : 'false'"
+            @click="goTo(idx); startAutoplay()"
+          >
+            <span class="hb-dot-track">
+              <span class="hb-dot-fill"></span>
+            </span>
+          </button>
+        </div>
+
+        <!-- Arrow Navigation (Desktop) -->
+        <button
+          class="hb-arrow hb-arrow--prev"
+          type="button"
+          aria-label="Promo sebelumnya"
+          @click="goPrev(); startAutoplay()"
         >
-          <span class="hero__title-line">Keindahan yang <span class="hero__title-accent">Disampaikan</span></span>
-          <br/><span class="hero__title-line">dengan Penuh Ketulusan</span>
-        </h1>
-
-        <p class="hero__subtitle">
-          Rangkaian bunga segar pilihan terbaik, dirangkai oleh florist
-          profesional dan dikirim langsung ke tujuan Anda.
-          Garansi kualitas premium &amp; pengiriman tepat waktu
-          ke seluruh Indonesia.
-        </p>
-
-        <div class="hero__city" v-if="heroPopularCities.length">
-          <i class="ri-map-pin-2-fill"></i>
-          <span>Kirim ke</span>
-          <transition name="city-slide" mode="out-in">
-            <strong :key="currentCityName" class="hero__city-name">
-              {{ currentCityName }}
-            </strong>
-          </transition>
-        </div>
-
-        <div class="hero__actions">
-          <a href="#city-section" class="hero__cta-btn hero__cta-btn--dark" @click.prevent="scrollTo('city-section')">
-            Pilih Tujuan Pengiriman
-          </a>
-          <a href="#products" class="hero__cta-btn hero__cta-btn--ghost" @click.prevent="scrollTo('products')">
-            Lihat Produk
-            <i class="ri-arrow-right-line"></i>
-          </a>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button
+          class="hb-arrow hb-arrow--next"
+          type="button"
+          aria-label="Promo berikutnya"
+          @click="goNext(); startAutoplay()"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
         </div>
       </div>
 
-      <div class="hero__visual">
-        <div class="hero__visual-backdrop" aria-hidden="true">
-          <div class="hero__visual-glow"></div>
-          <div class="hero__visual-arch"></div>
-        </div>
-        <img
-          ref="heroImageEl"
-          src="/images/showcase/hero-bouquet.webp"
-          alt="Sekarsari Bouquet"
-          class="hero__bouquet"
-          draggable="false"
-          loading="eager"
-          fetchpriority="high"
-          decoding="async"
-          width="1548"
-          height="1548"
-          @load="handleImageLoad"
-          @error="handleImageError"
-        />
-      </div>
+      <aside class="hero-articles-col" aria-label="Artikel & Panduan Florist">
+        <HeroArticles />
+      </aside>
     </div>
 
-    <div class="hero__fade-bottom" aria-hidden="true"></div>
+    <!-- Trust Features Strip (Desktop/Tablet, matching Floragate 1) -->
+    <div class="hero-trust-strip hidden md:block max-w-7xl mx-auto mt-5 pt-4 border-t border-pink-100/80">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white border border-pink-100 flex items-center justify-center text-[#AA617C] shadow-sm flex-shrink-0">
+              <i class="ri-camera-line text-lg"></i>
+            </div>
+            <div>
+              <h4 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">Difoto sebelum diantar</h4>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-tight">Laporan foto hasil jadi sebelum dikirim</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white border border-pink-100 flex items-center justify-center text-[#0b825d] shadow-sm flex-shrink-0">
+              <i class="ri-award-line text-lg"></i>
+            </div>
+            <div>
+              <h4 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">Florist Profesional</h4>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-tight">Dirangkai oleh tim florist berpengalaman</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white border border-pink-100 flex items-center justify-center text-[#C18098] shadow-sm flex-shrink-0">
+              <i class="ri-flower-line text-lg"></i>
+            </div>
+            <div>
+              <h4 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">Garansi Kualitas Premium</h4>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-tight">Rangkaian bunga segar pilihan terbaik</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-white border border-pink-100 flex items-center justify-center text-[#AA617C] shadow-sm flex-shrink-0">
+              <i class="ri-truck-line text-lg"></i>
+            </div>
+            <div>
+              <h4 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">Pengiriman Tepat Waktu</h4>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-tight">Melayani pengiriman ke seluruh Indonesia</p>
+            </div>
+          </div>
+      </div>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.hero {
-  position: relative;
-  min-height: 100vh;
+.promo-hero-wrap {
+  width: 100%;
+  background: linear-gradient(180deg, #fff9fb 0%, #ffffff 100%);
+  padding: 0.5rem 0.5rem 0.75rem;
+  box-sizing: border-box;
+}
+
+.hero-split-grid {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+}
+
+.hero-carousel-col {
+  width: 100%;
+  min-width: 0;
+}
+
+.hero-articles-col {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .promo-hero-wrap {
+    padding: 0.75rem 1rem 1rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .promo-hero-wrap {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .hero-split-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(340px, 1fr);
+    gap: 1.15rem;
+    align-items: stretch;
+  }
+
+  .hero-carousel-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .hero-articles-col {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1px solid rgba(235, 210, 220, 0.88);
+    box-shadow: 0 8px 24px -6px rgba(170, 97, 124, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04);
+    padding: 0.8rem 0.95rem;
+    box-sizing: border-box;
+    height: 100%;
+  }
+}
+
+@media (min-width: 1280px) {
+  .promo-hero-wrap {
+    padding: 1.1rem 1.75rem 1.5rem;
+  }
+
+  .hero-split-grid {
+    grid-template-columns: minmax(0, 1.8fr) minmax(360px, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+.hero-banner-wrap {
+  position: relative;
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  outline: none;
+  box-sizing: border-box;
+  --hb-gap: 12px;
+}
+
+@media (min-width: 1024px) {
+  .hero-banner-wrap {
+    height: 100%;
+    aspect-ratio: 1080 / 540;
+    --hb-gap: 16px;
+  }
+}
+
+.hb-viewport {
+  width: 100%;
   overflow: hidden;
-  background: linear-gradient(155deg, #fef5f7 0%, #fce8ee 35%, #f8d5df 65%, #fceaef 100%);
-  padding-bottom: 60px;
+  position: relative;
+  padding: 2px 0 6px;
+  margin: -2px 0 -6px;
 }
-.hero__bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
+
+@media (min-width: 1024px) {
+  .hb-viewport {
+    height: 100%;
+  }
 }
-.hero__bg::before,
-.hero__bg::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  width: min(240px, 22vw);
-  height: min(360px, 42vh);
-  opacity: 0.18;
-  background-size: contain;
-  background-repeat: no-repeat;
+
+.hb-track {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: var(--hb-gap, 12px);
+  will-change: transform;
+  cursor: grab;
 }
-.hero__bg::before {
-  left: -8px;
-  background-image: url('/images/bunga_kiri.png?v=4');
-  background-position: left top;
+
+@media (min-width: 1024px) {
+  .hb-track {
+    height: 100%;
+  }
 }
-.hero__bg::after {
-  right: -8px;
-  background-image: url('/images/bunga_kanan.png?v=3');
-  background-position: right top;
+
+.hero-banner-wrap.is-dragging .hb-track {
+  cursor: grabbing;
 }
-.hero__deco-circle {
-  position: absolute;
-  right: -5%;
-  top: 10%;
-  width: 55vw;
-  max-width: 700px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,200,215,0.35) 0%, rgba(255,200,215,0) 70%);
-  filter: blur(40px);
+
+.hb-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  box-sizing: border-box;
+  position: relative;
 }
-.hero__deco-petal {
-  position: absolute;
-  width: 18px;
-  height: 24px;
-  border-radius: 50% 50% 50% 0;
-  opacity: 0.2;
-  background: #c46480;
+
+@media (min-width: 1024px) {
+  .hb-slide {
+    height: 100%;
+  }
 }
-.hero__deco-petal--1 {
-  top: 15%;
-  right: 18%;
-  transform: rotate(35deg);
-  animation: petalDrift1 8s ease-in-out infinite;
+
+.hb-card {
+  width: 100%;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(235, 210, 220, 0.9);
+  box-shadow: 0 4px 18px -4px rgba(170, 97, 124, 0.12), 0 1px 4px rgba(0, 0, 0, 0.03);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-sizing: border-box;
 }
-.hero__deco-petal--2 {
-  top: 70%;
-  right: 8%;
-  width: 14px;
-  height: 18px;
-  transform: rotate(-20deg);
-  opacity: 0.15;
-  animation: petalDrift2 10s ease-in-out infinite 1s;
+
+@media (min-width: 1024px) {
+  .hb-card {
+    height: 100%;
+    border-radius: 18px;
+  }
 }
-.hero__deco-petal--3 {
-  top: 55%;
-  left: 42%;
-  width: 12px;
-  height: 16px;
-  transform: rotate(60deg);
-  opacity: 0.12;
-  animation: petalDrift1 12s ease-in-out infinite 2s;
+
+.hb-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 210px;
+  background: #fdf2f6;
+  overflow: hidden;
 }
-.hero__deco-leaf {
-  position: absolute;
-  bottom: 18%;
-  left: 6%;
-  width: 60px;
-  height: 60px;
-  border: 2px solid rgba(132, 60, 82, 0.08);
-  border-radius: 0 50% 0 50%;
-  transform: rotate(-45deg);
+
+@media (min-width: 1024px) {
+  .hb-card-media {
+    height: 100%;
+    aspect-ratio: 1080 / 540;
+  }
 }
-@keyframes petalDrift1 {
-  0%, 100% { transform: rotate(35deg) translateY(0); }
-  50% { transform: rotate(40deg) translateY(-18px); }
-}
-@keyframes petalDrift2 {
-  0%, 100% { transform: rotate(-20deg) translateX(0); }
-  50% { transform: rotate(-15deg) translateX(12px) translateY(-10px); }
-}
-.hero__gloss {
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 60%;
-  height: 100%;
-  background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.12) 35%, rgba(255,255,255,0.25) 50%, rgba(255,255,255,0.12) 65%, transparent 80%);
-  transform: skewX(-15deg);
-  animation: glossSweep 6s ease-in-out infinite;
-}
-@keyframes glossSweep {
-  0%, 100% { left: -100%; }
-  40%, 60% { left: 140%; }
-}
-.hero__container {
+
+.hb-img {
   position: relative;
   z-index: 1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  max-width: 1360px;
   width: 100%;
-  margin: 0 auto;
-  padding: clamp(80px, 10vh, 120px) clamp(24px, 4vw, 64px) clamp(40px, 6vh, 80px);
-  gap: clamp(24px, 3vw, 48px);
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
 }
-.hero__copy {
-  animation: fadeInUp 0.8s ease both;
-  position: relative;
-  z-index: 2;
+
+.hb-desktop-overlay {
+  display: none;
 }
-.hero__title {
-  color: #2d1520;
-  font-family: Georgia, 'Playfair Display', serif;
-  font-size: clamp(36px, 4.5vw, 62px);
-  font-weight: 900;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  transition: text-shadow 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+
+.hb-desktop-content {
+  display: none;
 }
-.hero__title--interactive {
-  cursor: default;
-  position: relative;
+
+@media (min-width: 1024px) {
+  .hb-desktop-overlay {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(90deg, rgba(255, 249, 251, 0.96) 0%, rgba(255, 249, 251, 0.88) 42%, rgba(255, 249, 251, 0.25) 75%, rgba(255, 249, 251, 0) 100%);
+    pointer-events: none;
+  }
+
+  .hb-desktop-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: min(56%, 560px);
+    padding: 2rem 2.75rem;
+    z-index: 5;
+  }
 }
-.hero__title--interactive .hero__title-line {
-  display: inline;
-  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.hero__title--interactive:hover {
-  text-shadow: 0 0 30px rgba(170,97,124,0.2), 0 0 60px rgba(255,192,203,0.15), 0 0 90px rgba(170,97,124,0.08);
-}
-.hero__title--interactive:hover .hero__title-accent {
-  color: #c94570;
-  text-shadow: 0 0 20px rgba(201,69,112,0.35), 0 0 40px rgba(255,192,203,0.2);
-  transform: translateY(-1px);
-  display: inline-block;
-}
-.hero__title-accent {
-  color: #b8375a;
-  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.hero__subtitle {
-  margin-top: 20px;
-  color: #5a4550;
-  font-size: clamp(15px, 1.2vw, 18px);
-  line-height: 1.55;
-}
-.hero__subtitle-bold {
-  margin-top: 4px;
-  color: #2d1520;
-  font-size: clamp(15px, 1.2vw, 18px);
-  font-weight: 800;
-}
-.hero__city {
-  margin-top: 28px;
-  display: flex;
+
+.hb-d-badge {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-size: 20px;
-  color: #5a4550;
+  width: fit-content;
+  font-size: 0.72rem;
   font-weight: 700;
-  height: 34px;
-  overflow: hidden;
+  letter-spacing: 0.04em;
+  color: #AA617C;
+  background: rgba(193, 128, 152, 0.14);
+  border: 1px solid rgba(193, 128, 152, 0.28);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  margin-bottom: 0.75rem;
 }
-.hero__city i {
-  color: #b8375a;
-  font-size: 24px;
-  flex-shrink: 0;
+
+.hb-d-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.65rem, 2.5vw, 2.35rem);
+  font-weight: 800;
+  color: #4A2533;
+  line-height: 1.18;
+  margin: 0 0 0.65rem;
 }
-.hero__city-name {
-  display: inline-block;
-  color: #b8375a;
-  font-size: 26px;
-  font-weight: 900;
+
+.hb-d-desc {
+  font-size: 0.92rem;
+  color: #6B535D;
+  line-height: 1.55;
+  margin: 0 0 1.25rem;
 }
-.city-slide-enter-active,
-.city-slide-leave-active {
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.city-slide-enter-from {
-  transform: translateY(100%);
-}
-.city-slide-leave-to {
-  transform: translateY(-100%);
-}
-.hero__actions {
-  margin-top: 32px;
+
+.hb-btn-row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 0.65rem;
+  flex-wrap: nowrap;
 }
-.hero__cta-btn {
+
+.hb-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 15px 32px;
-  border-radius: 12px;
+  border-radius: 8px;
+  font-size: 0.84rem;
   font-weight: 700;
-  font-size: 15px;
+  padding: 0.6rem 1.25rem;
   text-decoration: none;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  white-space: nowrap;
 }
-.hero__cta-btn--dark {
-  background: #2d1520;
-  color: #fff;
-  box-shadow: 0 4px 20px rgba(45, 21, 32, 0.3);
+
+.hb-btn--primary {
+  background: #AA617C;
+  color: #ffffff;
+  box-shadow: 0 3px 12px rgba(170, 97, 124, 0.28);
 }
-.hero__cta-btn--dark:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 28px rgba(45, 21, 32, 0.4);
-  background: #3d2030;
+
+.hb-btn--primary:hover {
+  background: #8F4A63;
+  transform: translateY(-1px);
 }
-.hero__cta-btn--ghost {
-  color: #2d1520;
-  font-weight: 600;
-  padding: 15px 16px;
-  background: transparent;
+
+.hb-btn--secondary {
+  background: rgba(255, 255, 255, 0.92);
+  color: #4A2533;
+  border: 1.5px solid rgba(170, 97, 124, 0.3);
 }
-.hero__cta-btn--ghost i {
-  font-size: 18px;
-  transition: transform 0.2s ease;
+
+.hb-btn--secondary:hover {
+  border-color: #AA617C;
+  color: #AA617C;
+  background: #ffffff;
+  transform: translateY(-1px);
 }
-.hero__cta-btn--ghost:hover {
-  color: #b8375a;
-}
-.hero__cta-btn--ghost:hover i {
-  transform: translateX(4px);
-}
-.hero__visual {
+
+/* Mobile Card Body */
+.hb-card-body {
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1.15rem 2.45rem;
+  background: #ffffff;
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 420px;
-  animation: fadeInRight 1s ease 0.2s both;
   z-index: 2;
-  isolation: isolate;
 }
-.hero__visual-backdrop {
-  position: absolute;
-  inset: 0;
-  display: flex;
+
+@media (min-width: 1024px) {
+  .hb-card-body {
+    display: none;
+  }
+}
+
+.hb-m-badge {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  z-index: 0;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #AA617C;
+  background: rgba(193, 128, 152, 0.1);
+  border: 1px solid rgba(193, 128, 152, 0.22);
+  border-radius: 999px;
+  padding: 0.18rem 0.6rem;
+  margin-bottom: 0.5rem;
+  width: fit-content;
 }
-.hero__visual-glow {
-  position: absolute;
-  width: min(94%, 500px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 48% 42%, rgba(255, 190, 205, 0.55) 0%, rgba(255, 210, 220, 0.28) 38%, transparent 68%),
-    radial-gradient(circle at 52% 58%, rgba(248, 175, 195, 0.25) 0%, transparent 55%);
-  filter: blur(32px);
-  z-index: 0;
+
+.hb-m-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.15rem, 5vw, 1.45rem);
+  font-weight: 800;
+  color: #4A2533;
+  line-height: 1.2;
+  margin: 0 0 0.4rem;
 }
-.hero__visual-arch {
-  position: absolute;
-  width: min(80%, 420px);
-  height: min(90%, 480px);
-  border-radius: 50% 50% 44% 44% / 52% 52% 20% 20%;
-  border: 1px solid rgba(210, 125, 145, 0.42);
-  background:
-    linear-gradient(165deg, rgba(255, 252, 253, 0.72) 0%, rgba(252, 232, 240, 0.48) 45%, rgba(245, 205, 218, 0.28) 100%);
-  box-shadow:
-    inset 0 2px 48px rgba(255, 255, 255, 0.55),
-    inset 0 -12px 32px rgba(200, 110, 135, 0.06),
-    0 10px 36px rgba(160, 70, 95, 0.07);
-  z-index: 1;
+
+.hb-m-desc {
+  font-size: 0.82rem;
+  color: #6B535D;
+  line-height: 1.5;
+  margin: 0 0 0.85rem;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
 }
-.hero__visual-arch::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0,
-      transparent 16px,
-      rgba(190, 105, 125, 0.035) 16px,
-      rgba(190, 105, 125, 0.035) 17px
-    ),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, transparent 35%, transparent 70%, rgba(230, 160, 180, 0.06) 100%);
-  opacity: 0.9;
-}
-.hero__visual-arch::after {
-  content: '';
-  position: absolute;
-  inset: 7px;
-  border-radius: inherit;
-  border: 1px solid rgba(255, 225, 233, 0.55);
-  box-shadow: inset 0 0 24px rgba(255, 240, 245, 0.35);
-}
-.hero__bouquet {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 520px;
-  height: auto;
-  object-fit: contain;
-  opacity: 0;
-  transform: translateY(10px);
-  filter: drop-shadow(0 24px 48px rgba(80, 20, 40, 0.2));
-  transition: opacity 0.35s ease, transform 0.35s ease;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-.hero__bouquet.is-loaded {
-  opacity: 1;
-  animation: heroImageIntro 0.36s ease both, imgFloat 5s ease-in-out 0.36s infinite;
-}
-@keyframes heroImageIntro {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes imgFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-14px); }
-}
-.hero__fade-bottom {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 140px;
-  background: linear-gradient(to bottom, transparent 0%, rgba(255,249,251,0.3) 20%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0.85) 75%, #ffffff 100%);
-  z-index: 3;
-  pointer-events: none;
-}
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@keyframes fadeInRight {
-  from { opacity: 0; transform: translateX(40px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-@media (max-width: 1024px) {
-  .hero__container {
-    grid-template-columns: 1fr;
-    text-align: center;
-    padding-top: 100px;
-  }
-  .hero__copy { order: 2; }
-  .hero__visual { order: 1; min-height: 300px; margin-bottom: 8px; }
-  .hero__visual-arch {
-    width: min(84%, 340px);
-    height: min(92%, 360px);
-  }
-  .hero__bouquet { max-width: 340px; }
-  .hero__city { justify-content: center; }
-  .hero__actions { justify-content: center; }
-  .hero__deco-circle { right: -20%; top: 0; width: 80vw; }
-}
-@media (max-width: 640px) {
-  .hero { min-height: auto; padding-bottom: 40px; }
-  .hero__container { padding: 72px 16px 40px; }
-  .hero__bg::before, .hero__bg::after { display: none; }
-  .hero__title { font-size: clamp(30px, 8vw, 42px); }
-  .hero__subtitle { font-size: 15px; }
-  .hero__city {
-    flex-wrap: wrap;
-    height: auto;
-    font-size: 16px;
-  }
-  .hero__city-name { font-size: 20px; }
-  .hero__visual { min-height: 238px; }
-  .hero__visual-glow {
-    width: 100%;
-    filter: none;
-    background: radial-gradient(circle at 50% 45%, rgba(255, 195, 210, 0.38) 0%, rgba(255, 215, 225, 0.15) 45%, transparent 72%);
-  }
-  .hero__visual-arch {
-    width: min(88%, 280px);
-    height: min(94%, 300px);
-    border-color: rgba(210, 130, 150, 0.32);
-    background: linear-gradient(165deg, rgba(255, 250, 252, 0.55) 0%, rgba(252, 230, 238, 0.32) 100%);
-    box-shadow: inset 0 1px 24px rgba(255, 255, 255, 0.4), 0 6px 20px rgba(160, 70, 95, 0.05);
-  }
-  .hero__visual-arch::before {
-    opacity: 0.45;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, transparent 50%);
-  }
-  .hero__visual-arch::after {
-    inset: 5px;
-    border-color: rgba(255, 225, 233, 0.4);
-  }
-  .hero__bouquet { max-width: 260px; }
-  .hero__bouquet.is-loaded { animation: heroImageIntro 0.3s ease both; }
-  .hero__actions { gap: 8px; }
-  .hero__cta-btn { width: 100%; padding: 14px 18px; }
-  .hero__deco-petal, .hero__deco-leaf { display: none; }
-  .hero__fade-bottom { height: 80px; }
+
+.hb-m-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero__copy,
-  .hero__visual,
-          .hero__gloss,
-          .hero__deco-petal,
-  .hero__deco-leaf,
-          .hero__bouquet.is-loaded,
-  .city-slide-enter-active,
-  .city-slide-leave-active {
-    animation: none !important;
-    transition-duration: 0.01ms !important;
-  }
+.hb-m-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 0.83rem;
+  font-weight: 700;
+  padding: 0.62rem 1.1rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
 
-  .hero__bouquet.is-loaded {
-    opacity: 1;
+.hb-m-btn--primary {
+  background: #AA617C;
+  color: #ffffff;
+  flex: 1;
+}
+
+.hb-m-btn--ghost {
+  background: transparent;
+  color: #6B535D;
+  border: 1.5px solid rgba(170, 97, 124, 0.3);
+  flex-shrink: 0;
+}
+
+/* Dot Indicators */
+.hb-dots {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.45rem;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(235, 210, 220, 0.9);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  z-index: 25;
+}
+
+@media (min-width: 1024px) {
+  .hb-dots {
+    left: auto;
+    right: 18px;
+    bottom: 18px;
     transform: none;
   }
 }
 
-@media (min-width: 1600px) {
-  .hero {
-    min-height: 860px;
-  }
-
-  .hero__title {
-    font-size: 68px;
-  }
+.hb-dot {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  width: 18px;
+  transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-@media (min-width: 1920px) {
-  .hero__container {
-    max-width: 1860px !important;
+.hb-dot.is-active {
+  width: 28px;
+}
+
+.hb-dot-track {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(170, 97, 124, 0.28);
+  position: relative;
+  overflow: hidden;
+  transition: width 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.hb-dot.is-active .hb-dot-track {
+  width: 26px;
+  background: rgba(170, 97, 124, 0.2);
+}
+
+.hb-dot-fill {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: #AA617C;
+  border-radius: 999px;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.hb-dot.is-active.is-animating .hb-dot-fill {
+  animation: hbDotProgress 5000ms linear forwards;
+}
+
+@keyframes hbDotProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Arrow Navigation */
+.hb-arrow {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .hb-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(235, 210, 220, 0.9);
+    color: #4A2533;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    z-index: 25;
+    opacity: 0;
+    transition: opacity 0.2s ease, background 0.18s ease, color 0.18s ease;
   }
-  .hero__bouquet {
-    max-width: 680px !important;
+
+  .hero-banner-wrap:hover .hb-arrow {
+    opacity: 1;
   }
-  .hero__title {
-    font-size: 78px !important;
+
+  .hb-arrow svg {
+    width: 18px;
+    height: 18px;
   }
-  .hero__subtitle {
-    font-size: 22px !important;
-    margin-top: 28px !important;
+
+  .hb-arrow:hover {
+    background: #ffffff;
+    color: #AA617C;
   }
-  .hero__city {
-    font-size: 26px !important;
-    margin-top: 36px !important;
-    height: 44px !important;
-  }
-  .hero__city-name {
-    font-size: 32px !important;
-  }
-  .hero__actions {
-    margin-top: 40px !important;
-    gap: 24px !important;
-  }
-  .hero__cta-btn {
-    padding: 18px 40px !important;
-    font-size: 18px !important;
+
+  .hb-arrow--prev { left: 14px; }
+  .hb-arrow--next { right: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hb-track,
+  .hb-dot-track,
+  .hb-arrow,
+  .hb-btn {
+    transition: none !important;
+    animation: none !important;
   }
 }
 </style>

@@ -1,6 +1,11 @@
 export default defineNuxtConfig({
   devtools: { enabled: false },
 
+  devServer: {
+    host: '0.0.0.0',
+    port: 3000
+  },
+
   // Fix Firefox MIME type blocking pada Windows
   // Windows registry mendaftarkan .js sebagai application/json
   // Firefox menolak file dengan MIME type yang salah (nosniff)

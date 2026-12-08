@@ -377,6 +377,120 @@ PROMPT;
         }
     }
 
+    public function generateBannerPrompt(Request $request)
+    {
+        $validated = $request->validate([
+            'messages' => 'required|array|min:1|max:30',
+            'messages.*.role' => 'required|in:user,assistant',
+            'messages.*.text' => 'required|string|max:2000',
+        ]);
+
+        $apiKey = config('services.gemini.key');
+        if (!$apiKey) {
+            return response()->json(['error' => 'API Key Gemini belum dikonfigurasi di .env.'], 500);
+        }
+
+        $historyText = collect($validated['messages'])
+            ->map(fn ($m) => ($m['role'] === 'user' ? 'Client' : 'AI') . ': ' . trim($m['text']))
+            ->implode("\n");
+
+        $systemInstruction = <<<PROMPT
+Anda adalah Asisten Kreatif AI untuk pembuatan Hero Banner toko bunga "Sekarsari Florist Malang".
+Tugas Anda adalah berdiskusi dengan client melalui chat untuk memahami 100% keinginan banner mereka, menawarkan ide visual yang relevan, dan menyusun Prompt JSON siap-pakai yang nantinya akan di-copy client ke AI pembuat gambar lain (seperti Imagen, Midjourney, ChatGPT/DALL-E, Leonardo AI).
+
+Aturan Interaksi Chat:
+1. Dengarkan keinginan client (misal: promo gratis ongkir, tujuan kampus/gedung seperti UPN Veteran Jatim, tanggal promo, jenis bunga seperti bunga papan/buket/standing flower, dll).
+2. Jika client baru mengutarakan ide awal atau masih ada detail visual yang bisa memperkaya banner, JAWAB dengan ramah dan TAWARKAN ide spesifik yang relevan. Contohnya:
+   - Jika menyebut lokasi/kampus/tempat (misal UPN Veteran Jatim), tawarkan: "Apakah background banner-nya ingin ditambahkan ilustrasi/foto gedung ikonik UPN Veteran Jatim sebagai latar belakang?"
+   - Tawarkan juga pilihan nuansa warna khas Sekarsari (rose-pink elegan, putih ivory, emas), jenis rangkaian bunga yang ditonjolkan (bunga papan/hand bouquet), serta apakah tanggal promo & tulisan "Gratis Ongkir" ingin ditonjolkan di dalam gambar atau cukup di overlay website.
+3. Jika client sudah menjawab tawaran Anda atau sudah merasa cukup ("sudah pas", "oke buat json", "lanjutkan", dll), konfirmasi bahwa prompt JSON final sudah siap di-copy.
+4. Di setiap respons, SELALU hasilkan/perbarui `json_prompt` berdasarkan informasi terbaru dari chat, serta `banner_copy` (badge, headline, description, cta_primary_label) untuk form website.
+5. Catatan komposisi penting: sisakan area bersih/ruang kosong di sisi kiri banner desktop (rasio 2:1 / 1080x540) agar teks & tombol website tetap terbaca jelas.
+
+WAJIB balas dalam format JSON murni dengan struktur persis berikut:
+{
+  "reply": "Balasan chat bahasa Indonesia yang ramah, interaktif, dan menawarkan opsi visual relevan kepada client.",
+  "ready": false,
+  "banner_copy": {
+    "badge": "Contoh: Gratis Ongkir · UPN Veteran Jatim",
+    "headline": "Headline singkat & menarik untuk website",
+    "description": "Deskripsi singkat 1-2 kalimat untuk website",
+    "cta_primary_label": "Pesan Sekarang"
+  },
+  "json_prompt": {
+    "brand": "Sekarsari Florist Malang",
+    "campaign_title": "Judul kampanye banner",
+    "target_location_or_event": "Lokasi/acara/tanggal jika ada",
+    "dimensions": {
+      "desktop": "1080x540 (2:1 landscape)",
+      "mobile": "1080x776"
+    },
+    "composition": "Left side clean soft rose-ivory negative space for web text and CTA buttons; main floral & background focal point positioned on the right and center-right",
+    "visual_elements": {
+      "main_subject": "Deskripsi rangkaian bunga utama",
+      "background_scene": "Deskripsi latar belakang (misal gedung UPN Veteran Jatim jika dipilih)",
+      "color_palette": ["#C18098", "#843C52", "#FFF9FB", "#D4AF37"],
+      "lighting_and_mood": "Warm golden hour daylight, luxurious boutique florist editorial photography"
+    },
+    "text_in_image": {
+      "include_text": true,
+      "highlight_badge": "Teks promo/tanggal jika ingin masuk ke gambar",
+      "typography_style": "Elegant serif + clean modern sans-serif"
+    },
+    "negative_prompt": "blurry, distorted text, cluttered left side, low quality, watermark, harsh neon colors",
+    "image_generation_prompt_en": "Prompt lengkap dalam bahasa Inggris yang sangat detail dan siap langsung di-paste ke AI image generator"
+  }
+}
+
+Riwayat Percakapan:
+{$historyText}
+PROMPT;
+
+        try {
+            $models = array_values(array_unique([
+                config('services.gemini.model', 'gemini-1.5-flash'),
+                config('services.gemini.fallback_model', 'gemini-1.5-flash-lite'),
+            ]));
+
+            $response = null;
+            foreach ($models as $model) {
+                $apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
+                $response = Http::timeout(45)
+                    ->withHeaders(['x-goog-api-key' => $apiKey])
+                    ->post($apiUrl, [
+                        'contents' => [
+                            ['parts' => [['text' => $systemInstruction]]]
+                        ],
+                        'generationConfig' => [
+                            'response_mime_type' => 'application/json',
+                            'temperature' => 0.7,
+                        ]
+                    ]);
+
+                if ($response->successful()) {
+                    break;
+                }
+            }
+
+            if (!$response || $response->failed()) {
+                return response()->json(['error' => 'Gagal menghubungi AI Gemini. Silakan coba lagi.'], 502);
+            }
+
+            $rawText = $response->json()['candidates'][0]['content']['parts'][0]['text'] ?? '{}';
+            $rawText = preg_replace('/^```json|```$/m', '', $rawText);
+            $decoded = json_decode(trim($rawText), true);
+
+            if (!is_array($decoded) || empty($decoded['reply'])) {
+                return response()->json(['error' => 'Format respons AI tidak valid. Silakan ulangi pesan Anda.'], 500);
+            }
+
+            return response()->json($decoded);
+        } catch (\Exception $e) {
+            \Log::error('AI Banner Prompt Exception', ['message' => $e->getMessage()]);
+            return response()->json(['error' => 'Terjadi kesalahan saat memproses AI Banner Assistant.'], 500);
+        }
+    }
+
     /**
      * @return array{0: string, 1: string}
      */

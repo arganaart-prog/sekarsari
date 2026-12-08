@@ -572,6 +572,9 @@
             <a href="{{ route('admin.categories') }}" class="sidebar-link active">
                 <span class="sidebar-icon">🏷️</span> Kelola Kategori
             </a>
+            <a href="{{ route('admin.sizes') }}" class="sidebar-link">
+                <span class="sidebar-icon">📏</span> Kelola Ukuran
+            </a>
             <a href="{{ route('admin.cities') }}" class="sidebar-link">
                 <span class="sidebar-icon">🏙️</span> Kelola Kota
             </a>
@@ -811,22 +814,6 @@
         modal.show();
     }
 
-    // SweetAlert success
-    @if (session('success'))
-        document.addEventListener('DOMContentLoaded', function() {
-            Swal.fire({
-                icon: 'success', 
-                title: 'Berhasil!',
-                text: '{{ session('success') }}',
-                timer: 3000, 
-                showConfirmButton: false,
-                customClass: {
-                    popup: 'swal-outfit-popup'
-                }
-            });
-        });
-    @endif
-
     // Delete confirmation
     document.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('.delete-form').forEach(form => {
@@ -858,5 +845,6 @@
         border-radius: 20px !important;
     }
 </style>
+@include('admin.partials.notifications')
 </body>
 </html>

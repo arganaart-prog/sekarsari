@@ -53,7 +53,17 @@ npm run build
 npm start
 ```
 
-**Development dengan tunnel:** jalankan `run-tunnels.ps1` di root; script memperbarui `tunnel.json` (`backendUrl`).
+**Development di jaringan lokal (bisa dibuka di HP & Laptop satu Wi-Fi):**
+Jalankan skrip otomatis di root:
+```powershell
+.\run-local.ps1
+```
+Atau manual:
+- Backend: `cd sekarsari-api && php artisan serve --host=0.0.0.0 --port=8000`
+- Frontend: `cd sekarsari-frontend && npm run dev`
+- Buka di HP: `http://<IP_KOMPUTER>:3000` (contoh: `http://192.168.1.12:3000`)
+
+**Development dengan tunnel (akses dari luar jaringan via internet):** jalankan `run-tunnels.ps1` di root; script memperbarui `tunnel.json` (`backendUrl`).
 
 ## CORS
 

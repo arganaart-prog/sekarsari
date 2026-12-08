@@ -760,6 +760,9 @@
         <a href="{{ route('admin.dashboard') }}" class="sidebar-link active">
             <span class="sidebar-icon">📊</span> Dashboard
         </a>
+        <a href="{{ route('admin.heroBanners') }}" class="sidebar-link">
+            <span class="sidebar-icon">🖼️</span> Hero Banner
+        </a>
         <a href="{{ route('admin.testimonials.index') }}" class="sidebar-link">
             <span class="sidebar-icon">⭐</span> Testimoni
         </a>
@@ -777,6 +780,9 @@
         </a>
         <a href="{{ route('admin.categories') }}" class="sidebar-link">
             <span class="sidebar-icon">🏷️</span> Kelola Kategori
+        </a>
+        <a href="{{ route('admin.sizes') }}" class="sidebar-link">
+            <span class="sidebar-icon">📏</span> Kelola Ukuran
         </a>
         <a href="{{ route('admin.cities') }}" class="sidebar-link">
             <span class="sidebar-icon">🏙️</span> Kelola Kota
@@ -1272,7 +1278,11 @@
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     const toastLite = document.getElementById('toastLite');
 
-    function showToast(message) {
+    function showToast(message, type = 'success', title = null) {
+        if (typeof window.sekarsariNotify === 'function') {
+            window.sekarsariNotify(type, message, title);
+            return;
+        }
         toastLite.textContent = message;
         toastLite.classList.add('show');
 
@@ -1509,10 +1519,8 @@
         });
     });
 
-    @if(session('success'))
-        showToast('{{ session("success") }}');
-    @endif
 </script>
 
+@include('admin.partials.notifications')
 </body>
 </html>

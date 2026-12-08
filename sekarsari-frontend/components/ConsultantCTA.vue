@@ -22,10 +22,13 @@ const consultantWaLink = computed(() => {
       <div class="consultant-content">
         <div class="brand-tag">Sekarsari Gift Service</div>
         <h3>Bingung Memilih Rangkaian Bunga yang Sesuai?</h3>
-        <p>
+        <p class="hidden md:block">
           Jadikan setiap perayaan lebih bermakna dengan sentuhan elegan. 
           Gift Consultant Sekarsari siap membantu Anda menemukan karangan bunga terbaik 
           yang mampu mewakili pesan hati Anda untuk pengiriman ke {{ cityName }}.
+        </p>
+        <p class="block md:hidden">
+          Konsultasikan rangkaian bunga terbaik untuk pengiriman ke {{ cityName }}.
         </p>
         <a 
           :href="consultantWaLink" 
@@ -170,21 +173,30 @@ const consultantWaLink = computed(() => {
   
   .consultant-image {
     width: 100%;
-    height: 250px;
+    min-height: 180px;
+    height: 180px;
   }
   
   .consultant-content {
-    padding: 30px 20px;
+    padding: 22px 18px;
     text-align: center;
   }
   
   .consultant-content h3 {
-    font-size: 22px;
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+
+  .consultant-content p {
+    font-size: 13.5px;
+    margin-bottom: 18px;
   }
 
   .wa-button {
     width: 100%;
     justify-content: center;
+    padding: 12px 20px;
+    font-size: 14px;
   }
 }
 

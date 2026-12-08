@@ -37,6 +37,11 @@ class Category extends Model
         return $this->hasMany(Subcategory::class)->orderBy('sort_order');
     }
 
+    public function sizes()
+    {
+        return $this->hasMany(Size::class)->orderBy('sort_order')->orderBy('name');
+    }
+
     /**
      * Apakah kategori ini punya subkategori?
      */

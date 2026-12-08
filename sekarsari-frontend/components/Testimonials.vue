@@ -1,59 +1,105 @@
 <template>
-  <section class="testimonials-section">
-    <div class="testimonials-container">
-      <div class="testimonials-head animate-on-scroll">
-        <h2>Apa Kata Pelanggan Kami?</h2>
-        <p>Testimoni asli dari pelanggan Sekarsari Florist</p>
+  <section class="py-16 md:py-20 bg-[#fff9fb] border-t border-[#f2e4ea] overflow-hidden" aria-labelledby="testimonials-heading">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10 md:mb-12">
+        <span class="text-[#AA617C] font-bold text-xs tracking-widest uppercase block mb-2">Ulasan Pelanggan</span>
+        <h2 id="testimonials-heading" class="font-playfair text-3xl sm:text-4xl font-bold text-[#843C52] leading-tight">
+          Apa Kata Pelanggan Kami?
+        </h2>
+        <p class="text-slate-500 text-xs sm:text-sm leading-relaxed mt-3">
+          Ulasan asli dari para pelanggan yang telah memesan karangan bunga di Sekarsari Florist Malang.
+        </p>
       </div>
 
-      <div class="testimonials-viewport">
-        <div
-          ref="testimonialTrack"
-          class="testimonial-track scrollbar-hide"
-          @mousedown="startDrag"
-          @mousemove="duringDrag"
-          @mouseup="endDrag"
-          @mouseleave="endDrag"
-          @touchstart="startDrag"
-          @touchmove="duringDrag"
-          @touchend="endDrag"
+      <div class="testimonial-carousel relative">
+        <button
+          type="button"
+          class="hidden sm:flex absolute left-0 top-1/2 z-10 -translate-y-1/2 h-11 w-11 items-center justify-center rounded-full bg-white text-[#843C52] shadow-[0_2px_12px_rgba(0,0,0,0.12)] transition-all duration-200 hover:shadow-[0_4px_16px_rgba(0,0,0,0.16)] hover:text-[#AA617C] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+          :disabled="currentIndex <= 0"
+          aria-label="Testimoni sebelumnya"
+          @click="prev"
         >
-          <div
-            v-for="(t, idx) in loopTestimonials"
-            :key="idx"
-            class="testimonial-card animate-on-scroll"
-            :style="`animation-delay:${(idx % (testimonials.length || 1)) * 100}ms`"
-            @mouseenter="pauseAutoScroll"
-            @mouseleave="resumeAutoScroll"
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <ul
+          ref="trackEl"
+          class="testimonial-carousel-track flex gap-4 sm:gap-6 overflow-x-auto px-1 sm:px-10 pb-2 snap-x snap-mandatory cursor-grab active:cursor-grabbing select-none scrollbar-hide"
+          :class="{ 'is-dragging': isDragging }"
+          aria-label="Daftar testimoni pelanggan"
+          @scroll.passive="onScroll"
+          @mouseenter="stopAutoplay"
+          @mouseleave="startAutoplay"
+          @pointerdown="onPointerDown"
+          @pointermove="onPointerMove"
+          @pointerup="onPointerUp"
+          @pointercancel="onPointerUp"
+        >
+          <li
+            v-for="(t, idx) in testimonials"
+            :key="t.name + idx"
+            class="testimonial-carousel-item relative flex-shrink-0 snap-start flex flex-col w-[85vw] max-w-[380px] sm:w-[400px] sm:max-w-none min-h-[250px] p-6 sm:p-8 rounded-xl border border-[#f0dfe6] bg-white shadow-sm hover:shadow-md hover:border-[#dfb8c6] transition-shadow duration-300 list-none"
           >
-            <div class="testimonial-rating" aria-label="Rating pelanggan">
-              <span v-for="i in (t.rating || 5)" :key="i">*</span>
-            </div>
-
-            <p class="testimonial-text">"{{ t.text }}"</p>
-
-            <div class="testimonial-rule"></div>
-
-            <div>
-              <h3>{{ t.name }}</h3>
-              <div class="testimonial-meta">
-                <span>{{ t.job }}</span>
-                <span>{{ t.time }}</span>
+            <article class="flex flex-col h-full justify-between">
+              <div>
+                <div class="flex gap-1 mb-4" role="img" :aria-label="`Rating ${t.rating || 5} dari 5`">
+                  <svg
+                    v-for="star in (t.rating || 5)"
+                    :key="star"
+                    class="w-4 h-4 text-[#AA617C]"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                </div>
+                <p class="text-sm sm:text-base text-slate-700 italic leading-relaxed font-medium">"{{ t.text }}"</p>
               </div>
-            </div>
-          </div>
+
+              <footer class="mt-6 pt-5 border-t border-[#f4e8ed] flex items-center gap-4">
+                <div class="flex-shrink-0 w-11 h-11 rounded-full bg-[#fdf2f6] border border-[#f0d8e1] flex items-center justify-center font-bold text-[#843C52] font-playfair">
+                  <span class="text-xs font-bold tracking-wide">{{ getInitials(t.name) }}</span>
+                </div>
+                <div class="min-w-0">
+                  <cite class="not-italic block font-playfair font-bold text-slate-800 text-sm truncate">{{ t.name }}</cite>
+                  <p class="text-xs text-slate-500 mt-0.5 truncate">{{ t.time }}</p>
+                  <p class="text-[11px] text-[#AA617C] font-bold mt-1 truncate">{{ t.job }}</p>
+                </div>
+              </footer>
+            </article>
+          </li>
+        </ul>
+
+        <button
+          type="button"
+          class="hidden sm:flex absolute right-0 top-1/2 z-10 -translate-y-1/2 h-11 w-11 items-center justify-center rounded-full bg-white text-[#843C52] shadow-[0_2px_12px_rgba(0,0,0,0.12)] transition-all duration-200 hover:shadow-[0_4px_16px_rgba(0,0,0,0.16)] hover:text-[#AA617C] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+          :disabled="currentIndex >= testimonials.length - 1"
+          aria-label="Testimoni berikutnya"
+          @click="next"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <div class="flex justify-center gap-1.5 mt-7">
+          <button
+            v-for="(_, i) in testimonials"
+            :key="i"
+            type="button"
+            class="min-w-[28px] min-h-[36px] inline-flex items-center justify-center p-1 bg-transparent border-0 cursor-pointer"
+            :aria-label="`Testimoni ${i + 1}`"
+            @click="scrollToIndex(i); startAutoplay()"
+          >
+            <span
+              class="block h-2 rounded-full transition-all duration-300"
+              :class="i === currentIndex ? 'bg-[#843C52] w-6' : 'bg-[#d9c1ca] w-2'"
+            ></span>
+          </button>
         </div>
-
-        <div class="testimonial-fade testimonial-fade--left"></div>
-        <div class="testimonial-fade testimonial-fade--right"></div>
-      </div>
-
-      <div class="testimonial-dots">
-        <div
-          v-for="(_, index) in (testimonials || [])"
-          :key="index"
-          :class="{ 'is-active': currentTestimonialIndex === index }"
-        ></div>
       </div>
     </div>
   </section>
@@ -66,12 +112,12 @@ const { data: apiTestimonials } = useFetch(() => `${useApiBase()}/testimonials`,
 
 const testimonials = computed(() => {
   if (apiTestimonials.value && apiTestimonials.value.length > 0) {
-    return apiTestimonials.value.map(t => ({
+    return apiTestimonials.value.map((t) => ({
       name: t.name,
       job: t.product_name || 'Pelanggan Sekarsari',
       time: new Date(t.created_at).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }),
       text: t.text,
-      rating: t.rating
+      rating: t.rating || 5,
     }))
   }
 
@@ -79,325 +125,145 @@ const testimonials = computed(() => {
     {
       name: 'Isti Nurul Shofyah',
       job: 'Customer Malang',
-      time: 'a day ago',
-      text: 'Pelayanan 24 jam by WA fast respon dan sangat baik oleh admin Putri, pengiriman tepat waktu. Administrasi pemesanan juga baik',
-      rating: 5
+      time: 'Pelanggan Terverifikasi',
+      text: 'Pelayanan 24 jam by WA fast respon dan sangat baik oleh admin Putri, pengiriman tepat waktu. Administrasi pemesanan juga baik.',
+      rating: 5,
     },
     {
       name: 'Sabrina Auliya Sari',
-      job: 'Customer Tanggulangin Sidoarjo',
-      time: '2 days ago',
+      job: 'Customer Sidoarjo',
+      time: 'Pelanggan Terverifikasi',
       text: 'Pelayanannya cepat banget! Bunganya fresh semua dan hasilnya lebih bagus dari foto. Worth it!',
-      rating: 5
+      rating: 5,
     },
     {
       name: 'Dewi Maharani',
       job: 'Customer Lowokwaru',
-      time: '3 days ago',
+      time: 'Pelanggan Terverifikasi',
       text: 'Adminnya ramah, prosesnya mudah, harga bersaing. Pesanan dikirim tepat waktu!',
-      rating: 5
+      rating: 5,
     },
     {
       name: 'Rizky Pratama',
       job: 'Customer Dinoyo',
-      time: 'a week ago',
+      time: 'Pelanggan Terverifikasi',
       text: 'Kualitas bunganya juara! Tahan lama dan rangkaiannya rapi. Akan repeat order.',
-      rating: 5
+      rating: 5,
     },
     {
       name: 'Nadya Salsabila',
       job: 'Customer Kepanjen',
-      time: 'a week ago',
+      time: 'Pelanggan Terverifikasi',
       text: 'Hasilnya elegan banget! Cocok untuk acara penting kantor. Sangat direkomendasikan.',
-      rating: 5
+      rating: 5,
     },
     {
       name: 'Farhan Yusuf',
       job: 'Customer Tlogomas',
-      time: '2 weeks ago',
+      time: 'Pelanggan Terverifikasi',
       text: 'Bunga papan duka cita dikerjakan cepat sekali. Hasilnya jauh lebih mewah dari toko lain.',
-      rating: 5
-    }
+      rating: 5,
+    },
   ]
 })
 
-const loopTestimonials = computed(() => {
-  const items = testimonials.value
-  return [...items, ...items]
-})
-
-const testimonialTrack = ref(null)
-let autoScrollInterval = null
-let isAutoScrolling = true
-let isDragging = false
-let startX = 0
-let startScrollLeft = 0
-const currentTestimonialIndex = ref(0)
-
-const updateCurrentTestimonialIndex = () => {
-  const track = testimonialTrack.value
-  if (!track || !testimonials.value.length) return
-
-  const halfWidth = track.scrollWidth / 2
-  const cardWidth = halfWidth / testimonials.value.length
-  const normalizedScroll = track.scrollLeft % halfWidth
-  const index = Math.round(normalizedScroll / cardWidth)
-
-  currentTestimonialIndex.value =
-    ((index % testimonials.value.length) + testimonials.value.length) % testimonials.value.length
+function getInitials(name) {
+  const parts = String(name || 'SF').trim().split(/\s+/)
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase()
+  return (parts[0] || 'SF').slice(0, 2).toUpperCase()
 }
 
-const initAutoScroll = () => {
-  if (autoScrollInterval) clearInterval(autoScrollInterval)
+const trackEl = ref(null)
+const currentIndex = ref(0)
+const isDragging = ref(false)
+let autoplayTimer = null
+let dragStartX = 0
+let dragScrollLeft = 0
 
-  autoScrollInterval = setInterval(() => {
-    const track = testimonialTrack.value
-    if (!track || !isAutoScrolling || isDragging) return
-
-    const card = track.querySelector('.testimonial-card')
-    const cardWidth = card ? card.getBoundingClientRect().width : 350
-    const gap = window.innerWidth <= 767 ? 0 : 18
-    const step = cardWidth + gap
-
-    // Scroll by one card step smoothly
-    track.scrollBy({ left: step, behavior: 'smooth' })
-
-    // Check if we went past the halfWidth (since we duplicated the array)
-    setTimeout(() => {
-      if (!track) return
-      const halfWidth = track.scrollWidth / 2
-      if (track.scrollLeft >= halfWidth - 10) {
-        // Jump back to the start instantly without transitions
-        track.scrollTo({ left: track.scrollLeft - halfWidth, behavior: 'instant' })
-      }
-      updateCurrentTestimonialIndex()
-    }, 600) // Wait for smooth scroll to finish
-  }, 2600) // Exactly 2600ms like Best Seller!
+function getStep() {
+  const track = trackEl.value
+  if (!track) return 360
+  const first = track.querySelector('.testimonial-carousel-item')
+  const gap = parseFloat(getComputedStyle(track).gap) || 20
+  return (first ? first.offsetWidth : 360) + gap
 }
 
-const pauseAutoScroll = () => (isAutoScrolling = false)
-const resumeAutoScroll = () => !isDragging && (isAutoScrolling = true)
-
-const startDrag = (e) => {
-  const track = testimonialTrack.value
+function scrollToIndex(idx) {
+  const track = trackEl.value
   if (!track) return
-
-  isDragging = true
-  isAutoScrolling = false
-
-  startX = e.type.includes('mouse') ? e.pageX : e.touches[0].pageX
-  startScrollLeft = track.scrollLeft
-  track.style.cursor = 'grabbing'
+  const max = Math.max(0, testimonials.value.length - 1)
+  currentIndex.value = Math.max(0, Math.min(idx, max))
+  track.scrollTo({ left: currentIndex.value * getStep(), behavior: 'smooth' })
 }
 
-const duringDrag = (e) => {
-  if (!isDragging) return
-
-  const track = testimonialTrack.value
-  const x = e.type.includes('mouse') ? e.pageX : e.touches[0].pageX
-  const walk = (x - startX) * 1.5
-
-  track.scrollLeft = startScrollLeft - walk
-
-  const halfWidth = track.scrollWidth / 2
-  if (track.scrollLeft >= halfWidth) track.scrollLeft -= halfWidth
-  if (track.scrollLeft < 0) track.scrollLeft += halfWidth
-
-  updateCurrentTestimonialIndex()
+function prev() {
+  stopAutoplay()
+  scrollToIndex(currentIndex.value - 1)
+  startAutoplay()
 }
 
-const endDrag = () => {
-  const track = testimonialTrack.value
-  isDragging = false
-  if (track) track.style.cursor = 'grab'
-  setTimeout(() => !isDragging && (isAutoScrolling = true), 400)
+function next() {
+  stopAutoplay()
+  scrollToIndex(currentIndex.value + 1)
+  startAutoplay()
+}
+
+function onScroll() {
+  if (isDragging.value || !trackEl.value) return
+  const step = getStep()
+  if (step <= 0) return
+  const idx = Math.round(trackEl.value.scrollLeft / step)
+  currentIndex.value = Math.max(0, Math.min(idx, testimonials.value.length - 1))
+}
+
+function stopAutoplay() {
+  if (autoplayTimer) {
+    clearInterval(autoplayTimer)
+    autoplayTimer = null
+  }
+}
+
+function startAutoplay() {
+  stopAutoplay()
+  if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  autoplayTimer = setInterval(() => {
+    const nextIdx = currentIndex.value >= testimonials.value.length - 1 ? 0 : currentIndex.value + 1
+    scrollToIndex(nextIdx)
+  }, 5500)
+}
+
+function onPointerDown(e) {
+  if (e.button !== 0 || !trackEl.value) return
+  isDragging.value = true
+  dragStartX = e.clientX
+  dragScrollLeft = trackEl.value.scrollLeft
+  stopAutoplay()
+}
+
+function onPointerMove(e) {
+  if (!isDragging.value || !trackEl.value) return
+  trackEl.value.scrollLeft = dragScrollLeft - (e.clientX - dragStartX)
+}
+
+function onPointerUp() {
+  if (!isDragging.value) return
+  isDragging.value = false
+  onScroll()
+  startAutoplay()
 }
 
 onMounted(() => {
-  initAutoScroll()
-
-  const fadeObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('animate-fade-in-up')
-        }
-      })
-    },
-    { threshold: 0.15 }
-  )
-
-  document
-    .querySelectorAll('.animate-on-scroll:not(.no-vertical-animation)')
-    .forEach((el) => fadeObserver.observe(el))
+  startAutoplay()
 })
 
 onUnmounted(() => {
-  if (autoScrollInterval) clearInterval(autoScrollInterval)
+  stopAutoplay()
 })
 </script>
 
 <style scoped>
-.testimonials-section {
-  background: #fff5f8;
-  overflow: hidden;
-  padding: 72px 0;
-}
-
-.testimonials-container {
-  margin: 0 auto;
-  width: min(100% - 32px, 1180px);
-}
-
-.testimonials-head {
-  margin: 0 auto 34px;
-  max-width: 720px;
-  text-align: center;
-}
-
-.testimonials-head h2 {
-  color: #843c52;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(30px, 4vw, 42px);
-  font-weight: 800;
-  line-height: 1.16;
-  margin: 0;
-}
-
-.testimonials-head p {
-  color: #665962;
-  font-size: 16px;
-  line-height: 1.65;
-  margin: 10px 0 0;
-}
-
-.testimonials-viewport {
-  position: relative;
-}
-
-.testimonial-track {
-  cursor: grab;
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
-  padding: 10px 2px 16px;
-  scroll-behavior: smooth;
-  user-select: none;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-}
-
-.testimonial-track::-webkit-scrollbar {
-  display: none;
-}
-
-.testimonial-card {
-  background: #fff;
-  border: 1px solid #f0dfe6;
-  border-radius: 12px;
-  box-shadow: 0 12px 30px rgba(132, 60, 82, 0.08);
-  display: flex;
-  flex: 0 0 min(400px, calc(100vw - 48px));
-  flex-direction: column;
-  min-height: 250px;
-  padding: 24px;
-  scroll-snap-align: start;
-  transition: box-shadow 180ms ease, transform 180ms ease;
-}
-
-.testimonial-card:hover {
-  box-shadow: 0 16px 38px rgba(132, 60, 82, 0.12);
-  transform: translateY(-2px);
-}
-
-.testimonial-rating {
-  color: #f5b74d;
-  display: flex;
-  font-size: 18px;
-  gap: 3px;
-  letter-spacing: 0.04em;
-  margin-bottom: 14px;
-}
-
-.testimonial-text {
-  color: #374151;
-  flex: 1;
-  font-size: 17px;
-  font-style: italic;
-  line-height: 1.65;
-  margin: 0 0 22px;
-}
-
-.testimonial-rule {
-  border-top: 1px solid #f0dfe6;
-  margin-bottom: 16px;
-}
-
-.testimonial-card h3 {
-  color: #843c52;
-  font-size: 18px;
-  font-weight: 800;
-  line-height: 1.25;
-  margin: 0;
-}
-
-.testimonial-meta {
-  align-items: center;
-  color: #6b7280;
-  display: flex;
-  font-size: 14px;
-  gap: 12px;
-  justify-content: space-between;
-  margin-top: 8px;
-}
-
-.testimonial-fade {
-  bottom: 0;
-  pointer-events: none;
-  position: absolute;
-  top: 0;
-  width: 64px;
-}
-
-.testimonial-fade--left {
-  background: linear-gradient(90deg, #fff5f8, rgba(255, 245, 248, 0));
-  left: -1px;
-}
-
-.testimonial-fade--right {
-  background: linear-gradient(270deg, #fff5f8, rgba(255, 245, 248, 0));
-  right: -1px;
-}
-
-.testimonial-dots {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  margin-top: 24px;
-}
-
-.testimonial-dots div {
-  background: #dac3cc;
-  border-radius: 999px;
-  height: 8px;
-  transition: background 180ms ease, width 180ms ease;
-  width: 8px;
-}
-
-.testimonial-dots div.is-active {
-  background: #843c52;
-  width: 22px;
-}
-
-.animate-on-scroll {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: 0.6s ease;
-}
-
-.animate-fade-in-up {
-  opacity: 1 !important;
-  transform: translateY(0) !important;
+.font-playfair {
+  font-family: 'Playfair Display', Georgia, serif;
 }
 
 .scrollbar-hide {
@@ -405,152 +271,12 @@ onUnmounted(() => {
   scrollbar-width: none;
 }
 
-/* Desktop Site on Mobile / Low-Res Desktop (1024px - 1279px) */
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .testimonials-container {
-    padding-left: 20px !important;
-    padding-right: 20px !important;
-  }
-  .testimonials-head h2 {
-    font-size: 32px !important;
-  }
-  .testimonials-head p {
-    font-size: 14.5px !important;
-  }
-  .testimonial-card {
-    flex: 0 0 350px !important;
-    min-height: 230px !important;
-    padding: 20px !important;
-  }
-  .testimonial-text {
-    font-size: 15px !important;
-  }
-  .testimonial-card h3 {
-    font-size: 16px !important;
-  }
-  .testimonial-meta {
-    font-size: 12.5px !important;
-  }
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
 
-@media (max-width: 767px) {
-  .testimonials-section {
-    padding: 52px 0;
-  }
-
-  .testimonials-container {
-    width: min(100% - 20px, 1180px);
-  }
-
-  .testimonials-head {
-    margin-bottom: 24px;
-    text-align: left;
-  }
-
-  .testimonials-head h2 {
-    font-size: 28px;
-  }
-
-  .testimonials-head p {
-    font-size: 14px;
-  }
-
-  .testimonial-track {
-    scroll-snap-type: x mandatory !important;
-    gap: 0px !important;
-    margin-inline: 0px !important;
-    padding-bottom: 12px;
-  }
-
-  .testimonial-card {
-    border-radius: 10px;
-    flex: 0 0 100% !important;
-    min-width: 100% !important;
-    min-height: 225px;
-    padding: 20px;
-    scroll-snap-align: center !important;
-  }
-
-  .testimonial-text {
-    font-size: 15px;
-    line-height: 1.58;
-  }
-
-  .testimonial-meta {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .testimonial-fade {
-    display: none;
-  }
-
-  .animate-on-scroll {
-    transform: translateY(6px) !important; /* Perkecil jarak translasi vertikal di mobile */
-    transition: opacity 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) !important;
-    will-change: opacity, transform;
-  }
-  
-  .animate-fade-in-up {
-    transform: translateY(0) !important;
-    opacity: 1 !important;
-  }
-}
-
-@media (min-width: 1920px) {
-  .testimonials-container {
-    width: min(100% - 64px, 1860px) !important;
-  }
-  .testimonials-section {
-    padding: 120px 0 !important;
-  }
-  .testimonials-head {
-    margin-bottom: 56px !important;
-    max-width: 900px !important;
-  }
-  .testimonials-head h2 {
-    font-size: 52px !important;
-  }
-  .testimonials-head p {
-    font-size: 22px !important;
-  }
-  .testimonial-track {
-    gap: 32px !important;
-  }
-  .testimonial-card {
-    flex: 0 0 480px !important;
-    min-height: 320px !important;
-    padding: 36px !important;
-    border-radius: 20px !important;
-  }
-  .testimonial-rating {
-    font-size: 24px !important;
-    margin-bottom: 20px !important;
-    gap: 4px !important;
-  }
-  .testimonial-text {
-    font-size: 21px !important;
-    line-height: 1.75 !important;
-    margin-bottom: 28px !important;
-  }
-  .testimonial-card h3 {
-    font-size: 22px !important;
-  }
-  .testimonial-meta {
-    font-size: 17px !important;
-    margin-top: 10px !important;
-  }
-  .testimonial-dots {
-    margin-top: 40px !important;
-    gap: 12px !important;
-  }
-  .testimonial-dots div {
-    height: 12px !important;
-    width: 12px !important;
-  }
-  .testimonial-dots div.is-active {
-    width: 32px !important;
-  }
+.testimonial-carousel-track.is-dragging {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
 }
 </style>

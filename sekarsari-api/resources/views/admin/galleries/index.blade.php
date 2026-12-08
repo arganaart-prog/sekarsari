@@ -531,6 +531,9 @@
             <a href="{{ route('admin.categories') }}" class="sidebar-link">
                 <span class="sidebar-icon">🏷️</span> Kelola Kategori
             </a>
+            <a href="{{ route('admin.sizes') }}" class="sidebar-link">
+                <span class="sidebar-icon">📏</span> Kelola Ukuran
+            </a>
             <a href="{{ route('admin.cities') }}" class="sidebar-link">
                 <span class="sidebar-icon">🏙️</span> Kelola Kota
             </a>
@@ -560,14 +563,6 @@
                 </form>
             </div>
         </header>
-
-        <!-- Session Flash Message -->
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert" style="border-radius: 14px; background: #e6f7ec; color: var(--success);">
-                <i class="fas fa-check-circle me-1"></i> {{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        @endif
 
         <!-- Panel Table -->
         <section class="panel">
@@ -748,5 +743,6 @@
         border-radius: 20px !important;
     }
 </style>
+@include('admin.partials.notifications')
 </body>
 </html>

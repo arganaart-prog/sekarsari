@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\City;
+use App\Models\HeroBanner;
+use App\Models\Size;
 use App\Models\Subcategory;
 use App\Models\Product;
 use App\Services\ProductService;
@@ -91,8 +93,9 @@ class AdminController extends Controller
     public function create()
     {
         $categories = Category::with('subcategories')->orderBy('sort_order')->orderBy('name')->get();
-        $cities = City::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
-        return view('admin.create', compact('categories', 'cities'));
+        $cities = City::where('is_active', true)->orderByDesc('clicks_count')->orderBy('name')->get();
+        $sizes = Size::with('category')->orderBy('sort_order')->orderBy('name')->get();
+        return view('admin.create', compact('categories', 'cities', 'sizes'));
     }
 
     public function store(Request $request)
@@ -135,8 +138,9 @@ class AdminController extends Controller
     public function edit(Product $product)
     {
         $categories = Category::with('subcategories')->orderBy('sort_order')->orderBy('name')->get();
-        $cities = City::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
-        return view('admin.edit', compact('product', 'categories', 'cities'));
+        $cities = City::where('is_active', true)->orderByDesc('clicks_count')->orderBy('name')->get();
+        $sizes = Size::with('category')->orderBy('sort_order')->orderBy('name')->get();
+        return view('admin.edit', compact('product', 'categories', 'cities', 'sizes'));
     }
 
     public function update(Request $request, Product $product)
@@ -306,7 +310,7 @@ class AdminController extends Controller
     public function bulkCreate()
     {
         $categories = Category::with('subcategories')->orderBy('sort_order')->orderBy('name')->get();
-        $cities = City::where('is_active', true)->orderBy('sort_order')->orderBy('name')->get();
+        $cities = City::where('is_active', true)->orderByDesc('clicks_count')->orderBy('name')->get();
         return view('admin.bulk-create', compact('categories', 'cities'));
     }
 
@@ -395,7 +399,7 @@ class AdminController extends Controller
     public function citiesPage()
     {
         $cities = City::withCount('products')
-            ->orderBy('sort_order')
+            ->orderByDesc('clicks_count')
             ->orderBy('name')
             ->get();
 
@@ -422,10 +426,18 @@ class AdminController extends Controller
             $suffix++;
         }
 
-        // Auto-generate code_prefix dari 3 huruf pertama nama kota jika tidak diisi
+        // Auto-generate code_prefix dari nama kota (hapus awalan Kota/Kabupaten) jika tidak diisi
         $codePrefix = $request->input('code_prefix');
         if (empty($codePrefix)) {
-            $codePrefix = strtoupper(Str::substr(preg_replace('/[^a-zA-Z]/', '', $request->name), 0, 3));
+            $cleanCity = preg_replace('/^(kota|kabupaten|kab\.?)\s+/i', '', trim($request->name));
+            $letters = strtoupper(preg_replace('/[^a-zA-Z]/', '', $cleanCity));
+            $basePrefix = Str::substr($letters ?: 'KOT', 0, 3);
+            $codePrefix = $basePrefix;
+            $idx = 1;
+            while (City::where('code_prefix', $codePrefix)->exists()) {
+                $codePrefix = Str::substr($basePrefix, 0, 2) . $idx;
+                $idx++;
+            }
         } else {
             $codePrefix = strtoupper($codePrefix);
         }
@@ -536,6 +548,220 @@ class AdminController extends Controller
     {
         $this->categoryService->deleteSubcategory($subcategory);
         return redirect()->route('admin.categories')->with('success', 'Subkategori berhasil dihapus');
+    }
+
+    /* =============================================
+     * SIZE CRUD
+     * ============================================= */
+
+    public function sizesPage()
+    {
+        $categories = Category::orderBy('sort_order')->orderBy('name')->get();
+        $sizes = Size::with('category')
+            ->orderBy('category_id')
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.sizes', compact('categories', 'sizes'));
+    }
+
+    public function storeSize(Request $request)
+    {
+        $validated = $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'name'        => 'nullable|string|max:255',
+            'length'      => 'nullable|string|max:50',
+            'width'       => 'nullable|string|max:50',
+            'unit'        => 'nullable|string|max:20',
+            'sort_order'  => 'nullable|integer|min:0',
+        ]);
+
+        $unit = trim($validated['unit'] ?? 'cm') ?: 'cm';
+        $length = trim($validated['length'] ?? '');
+        $width = trim($validated['width'] ?? '');
+        $name = trim($validated['name'] ?? '');
+
+        if ($name === '' && $length !== '' && $width !== '') {
+            $name = "{$length} x {$width} {$unit}";
+        } elseif ($name === '' && $length !== '') {
+            $name = "{$length} {$unit}";
+        }
+
+        if ($name === '') {
+            return back()->withInput()->withErrors(['name' => 'Nama ukuran atau dimensi panjang x lebar wajib diisi.']);
+        }
+
+        Size::create([
+            'category_id' => $validated['category_id'],
+            'name'        => $name,
+            'length'      => $length ?: null,
+            'width'       => $width ?: null,
+            'unit'        => $unit,
+            'sort_order'  => $request->integer('sort_order', 0),
+        ]);
+
+        return redirect()->route('admin.sizes')->with('success', "Ukuran \"{$name}\" berhasil ditambahkan");
+    }
+
+    public function updateSize(Request $request, Size $size)
+    {
+        $validated = $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'name'        => 'nullable|string|max:255',
+            'length'      => 'nullable|string|max:50',
+            'width'       => 'nullable|string|max:50',
+            'unit'        => 'nullable|string|max:20',
+            'sort_order'  => 'nullable|integer|min:0',
+        ]);
+
+        $unit = trim($validated['unit'] ?? 'cm') ?: 'cm';
+        $length = trim($validated['length'] ?? '');
+        $width = trim($validated['width'] ?? '');
+        $name = trim($validated['name'] ?? '');
+
+        if ($name === '' && $length !== '' && $width !== '') {
+            $name = "{$length} x {$width} {$unit}";
+        } elseif ($name === '' && $length !== '') {
+            $name = "{$length} {$unit}";
+        }
+
+        if ($name === '') {
+            return back()->withInput()->withErrors(['name' => 'Nama ukuran atau dimensi panjang x lebar wajib diisi.']);
+        }
+
+        $size->update([
+            'category_id' => $validated['category_id'],
+            'name'        => $name,
+            'length'      => $length ?: null,
+            'width'       => $width ?: null,
+            'unit'        => $unit,
+            'sort_order'  => $request->integer('sort_order', 0),
+        ]);
+
+        return redirect()->route('admin.sizes')->with('success', "Ukuran \"{$name}\" berhasil diperbarui");
+    }
+
+    public function destroySize(Size $size)
+    {
+        $sizeName = $size->name;
+        $size->delete();
+
+        return redirect()->route('admin.sizes')->with('success', "Ukuran \"{$sizeName}\" berhasil dihapus");
+    }
+
+    /* =============================================
+     * HERO BANNER CRUD
+     * ============================================= */
+
+    public function heroBannersPage()
+    {
+        $banners = HeroBanner::orderBy('sort_order')->orderBy('id')->get();
+        $cities = City::where('is_active', true)->orderBy('name')->get();
+        return view('admin.hero-banners', compact('banners', 'cities'));
+    }
+
+    public function storeHeroBanner(Request $request)
+    {
+        $validated = $request->validate([
+            'city_slug'             => 'nullable|string|max:100',
+            'badge'                 => 'nullable|string|max:120',
+            'headline'              => 'required|string|max:255',
+            'description'           => 'nullable|string|max:1000',
+            'desktop_image'         => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'mobile_image'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'alt'                   => 'nullable|string|max:255',
+            'cta_primary_label'     => 'nullable|string|max:80',
+            'cta_primary_href'      => 'nullable|string|max:500',
+            'cta_secondary_label'   => 'nullable|string|max:80',
+            'cta_secondary_href'    => 'nullable|string|max:500',
+            'sort_order'            => 'nullable|integer|min:0',
+        ]);
+
+        $desktopPath = $request->hasFile('desktop_image')
+            ? $this->imageService->upload($request->file('desktop_image'), 'hero-banners')
+            : null;
+        $mobilePath = $request->hasFile('mobile_image')
+            ? $this->imageService->upload($request->file('mobile_image'), 'hero-banners')
+            : $desktopPath;
+
+        HeroBanner::create([
+            'city_slug'              => $validated['city_slug'] ?: null,
+            'badge'                  => $validated['badge'] ?: null,
+            'headline'               => $validated['headline'],
+            'description'            => $validated['description'] ?: null,
+            'desktop_image'          => $desktopPath,
+            'mobile_image'           => $mobilePath,
+            'alt'                    => $validated['alt'] ?: $validated['headline'],
+            'cta_primary_label'      => $validated['cta_primary_label'] ?: null,
+            'cta_primary_href'       => $validated['cta_primary_href'] ?: null,
+            'cta_primary_external'   => $request->boolean('cta_primary_external'),
+            'cta_secondary_label'    => $validated['cta_secondary_label'] ?: null,
+            'cta_secondary_href'     => $validated['cta_secondary_href'] ?: null,
+            'cta_secondary_external' => $request->boolean('cta_secondary_external'),
+            'sort_order'             => $request->integer('sort_order', 0),
+            'is_active'              => $request->boolean('is_active', true),
+        ]);
+
+        return redirect()->route('admin.heroBanners')->with('success', 'Hero Banner berhasil ditambahkan');
+    }
+
+    public function updateHeroBanner(Request $request, HeroBanner $heroBanner)
+    {
+        $validated = $request->validate([
+            'city_slug'             => 'nullable|string|max:100',
+            'badge'                 => 'nullable|string|max:120',
+            'headline'              => 'required|string|max:255',
+            'description'           => 'nullable|string|max:1000',
+            'desktop_image'         => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'mobile_image'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'alt'                   => 'nullable|string|max:255',
+            'cta_primary_label'     => 'nullable|string|max:80',
+            'cta_primary_href'      => 'nullable|string|max:500',
+            'cta_secondary_label'   => 'nullable|string|max:80',
+            'cta_secondary_href'    => 'nullable|string|max:500',
+            'sort_order'            => 'nullable|integer|min:0',
+        ]);
+
+        $data = [
+            'city_slug'              => $validated['city_slug'] ?: null,
+            'badge'                  => $validated['badge'] ?: null,
+            'headline'               => $validated['headline'],
+            'description'            => $validated['description'] ?: null,
+            'alt'                    => $validated['alt'] ?: $validated['headline'],
+            'cta_primary_label'      => $validated['cta_primary_label'] ?: null,
+            'cta_primary_href'       => $validated['cta_primary_href'] ?: null,
+            'cta_primary_external'   => $request->boolean('cta_primary_external'),
+            'cta_secondary_label'    => $validated['cta_secondary_label'] ?: null,
+            'cta_secondary_href'     => $validated['cta_secondary_href'] ?: null,
+            'cta_secondary_external' => $request->boolean('cta_secondary_external'),
+            'sort_order'             => $request->integer('sort_order', 0),
+            'is_active'              => $request->boolean('is_active'),
+        ];
+
+        if ($request->hasFile('desktop_image')) {
+            $this->imageService->delete($heroBanner->desktop_image);
+            $data['desktop_image'] = $this->imageService->upload($request->file('desktop_image'), 'hero-banners');
+        }
+        if ($request->hasFile('mobile_image')) {
+            $this->imageService->delete($heroBanner->mobile_image);
+            $data['mobile_image'] = $this->imageService->upload($request->file('mobile_image'), 'hero-banners');
+        }
+
+        $heroBanner->update($data);
+
+        return redirect()->route('admin.heroBanners')->with('success', 'Hero Banner berhasil diperbarui');
+    }
+
+    public function destroyHeroBanner(HeroBanner $heroBanner)
+    {
+        $this->imageService->delete($heroBanner->desktop_image);
+        if ($heroBanner->mobile_image && $heroBanner->mobile_image !== $heroBanner->desktop_image) {
+            $this->imageService->delete($heroBanner->mobile_image);
+        }
+        $heroBanner->delete();
+
+        return redirect()->route('admin.heroBanners')->with('success', 'Hero Banner berhasil dihapus');
     }
 
     /* =============================================

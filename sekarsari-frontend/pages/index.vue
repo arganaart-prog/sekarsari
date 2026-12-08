@@ -120,11 +120,6 @@ onMounted(() => {
     <!-- HEADER -->
     <Header />
 
-    <!-- Falling petals overlay (ringan, tidak ganggu klik) -->
-    <ClientOnly>
-      <FallingPetals :count="14" />
-    </ClientOnly>
-
     <!-- HERO BANNER -->
     <HeroBanner :popularCities="popularCities" />
 
@@ -140,15 +135,6 @@ onMounted(() => {
     <div class="container mx-auto px-4 mt-12 mb-12">
       <ConsultantCTA cityName="seluruh Indonesia" />
     </div>
-
-    <!-- SERVICE FEATURES -->
-    <ServiceFeatures />
-
-    <!-- WHY CHOOSE SEKARSARI -->
-    <HomeWhyChoose />
-
-    <!-- CARA ORDER SECTION -->
-    <HomeCaraOrder />
 
     <HomeCityShowcase :cities="allCities" />
 

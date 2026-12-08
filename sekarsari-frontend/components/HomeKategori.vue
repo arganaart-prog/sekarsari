@@ -1,4 +1,6 @@
 <script setup>
+import { computed } from 'vue'
+
 const props = defineProps({
   cityName: {
     type: String,
@@ -12,6 +14,65 @@ const props = defineProps({
 
 const kategoriRoot = ref(null)
 const { handleImageLoad, handleImageError } = useImageLoadState(kategoriRoot)
+
+const { data: categoriesData } = useApi('/categories', { lazy: true })
+
+const slugImageMap = {
+  'congratulations': '/images/cat-congratulation 1.webp',
+  'grand-opening': '/images/cat-congratulation 1.webp',
+  'duka-cita': '/images/cat-dukacita 1.webp',
+  'wedding': '/images/cat-wedding 1.webp',
+  'ulang-tahun': '/images/cat-ulangtahun 1.webp',
+  'bucket-bunga': '/images/cat-bucket 1.webp',
+  'hand-bouquet': '/images/cat-bucket 1.webp',
+  'standing-flower': '/images/cat-standing 1.webp',
+  'bunga-meja': '/images/cat-meja 1.webp',
+  'paper-flower': '/images/cat-paper 1.webp',
+}
+
+function resolveCategoryVisual(slug, icon, name) {
+  if (icon && (icon.startsWith('http') || icon.startsWith('/') || icon.includes('.'))) {
+    return { type: 'image', src: icon.startsWith('http') || icon.startsWith('/') ? icon : useImageUrl(icon) }
+  }
+  const s = String(slug || '').toLowerCase()
+  const n = String(name || '').toLowerCase()
+  for (const [key, img] of Object.entries(slugImageMap)) {
+    if (s.includes(key) || n.includes(key.replace(/-/g, ' '))) {
+      return { type: 'image', src: img }
+    }
+  }
+  return { type: 'icon', icon: icon || 'ri-flower-line' }
+}
+
+const dynamicItems = computed(() => {
+  const cats = Array.isArray(categoriesData.value) ? categoriesData.value : []
+  const items = []
+
+  cats.forEach((cat) => {
+    if (Array.isArray(cat.subcategories) && cat.subcategories.length > 0) {
+      cat.subcategories.forEach((sub) => {
+        const displayTitle = sub.name.toLowerCase().includes(cat.name.toLowerCase())
+          ? sub.name
+          : `${cat.name} ${sub.name}`
+        items.push({
+          key: `sub-${cat.id}-${sub.id}`,
+          title: displayTitle,
+          href: `/kategori/${cat.slug}?sub=${sub.slug}`,
+          visual: resolveCategoryVisual(sub.slug, cat.icon, displayTitle),
+        })
+      })
+    } else {
+      items.push({
+        key: `cat-${cat.id}`,
+        title: cat.name,
+        href: `/kategori/${cat.slug}`,
+        visual: resolveCategoryVisual(cat.slug, cat.icon, cat.name),
+      })
+    }
+  })
+
+  return items
+})
 
 function getLink(base) {
   const separator = base.includes('?') ? '&' : '?';
@@ -44,73 +105,32 @@ function getLink(base) {
       </div>
 
       <div class="kategori-section__grid">
-        <NuxtLink :to="getLink('/kategori/bunga-papan?sub=congratulations')" class="kategori-card">
+        <NuxtLink
+          v-for="(item, idx) in dynamicItems"
+          :key="item.key"
+          :to="getLink(item.href)"
+          class="kategori-card"
+        >
           <div class="kategori-card__visual">
             <div class="kategori-card__ring"></div>
-            <img src="/images/cat-congratulation 1.webp" class="kategori-card__img" alt="Congratulations" loading="eager" decoding="async" width="600" height="600" @load="handleImageLoad" @error="handleImageError" />
+            <img
+              v-if="item.visual.type === 'image'"
+              :src="item.visual.src"
+              class="kategori-card__img"
+              :alt="item.title"
+              :loading="idx < 4 ? 'eager' : 'lazy'"
+              decoding="async"
+              width="600"
+              height="600"
+              @load="handleImageLoad"
+              @error="handleImageError"
+            />
+            <div v-else class="w-full h-full rounded-full flex items-center justify-center bg-pink-50 text-[#AA617C] text-3xl">
+              <i :class="item.visual.icon"></i>
+            </div>
           </div>
           <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Bunga Papan Grand Opening{{ cityName ? ' ' + cityName : '' }}</h3>
-          </div>
-        </NuxtLink>
-
-        <NuxtLink :to="getLink('/kategori/bunga-papan?sub=duka-cita')" class="kategori-card">
-          <div class="kategori-card__visual">
-            <div class="kategori-card__ring"></div>
-            <img src="/images/cat-dukacita 1.webp" class="kategori-card__img" alt="Duka Cita" loading="eager" decoding="async" width="600" height="600" @load="handleImageLoad" @error="handleImageError" />
-          </div>
-          <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Bunga Papan Duka Cita{{ cityName ? ' ' + cityName : '' }}</h3>
-          </div>
-        </NuxtLink>
-
-        <NuxtLink :to="getLink('/kategori/bunga-papan?sub=wedding')" class="kategori-card">
-          <div class="kategori-card__visual">
-            <div class="kategori-card__ring"></div>
-            <img src="/images/cat-wedding 1.webp" class="kategori-card__img" alt="Wedding" loading="eager" decoding="async" width="600" height="600" @load="handleImageLoad" @error="handleImageError" />
-          </div>
-          <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Bunga Papan Wedding{{ cityName ? ' ' + cityName : '' }}</h3>
-          </div>
-        </NuxtLink>
-
-        <NuxtLink :to="getLink('/kategori/bucket-bunga')" class="kategori-card">
-          <div class="kategori-card__visual">
-            <div class="kategori-card__ring"></div>
-            <img src="/images/cat-bucket 1.webp" class="kategori-card__img" alt="Hand Bouquet" loading="eager" decoding="async" width="600" height="600" @load="handleImageLoad" @error="handleImageError" />
-          </div>
-          <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Hand Bouquet{{ cityName ? ' ' + cityName : '' }}</h3>
-          </div>
-        </NuxtLink>
-
-        <NuxtLink :to="getLink('/kategori/standing-flower')" class="kategori-card">
-          <div class="kategori-card__visual">
-            <div class="kategori-card__ring"></div>
-            <img src="/images/cat-standing 1.webp" class="kategori-card__img" alt="Standing Flower" loading="lazy" decoding="async" width="600" height="600" @load="handleImageLoad" @error="handleImageError" />
-          </div>
-          <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Standing Flower{{ cityName ? ' ' + cityName : '' }}</h3>
-          </div>
-        </NuxtLink>
-
-        <NuxtLink :to="getLink('/kategori/bunga-meja')" class="kategori-card">
-          <div class="kategori-card__visual">
-            <div class="kategori-card__ring"></div>
-            <img src="/images/cat-meja 1.webp" class="kategori-card__img" alt="Bunga Meja" loading="lazy" decoding="async" width="600" height="600" @load="handleImageLoad" @error="handleImageError" />
-          </div>
-          <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Bunga Meja{{ cityName ? ' ' + cityName : '' }}</h3>
-          </div>
-        </NuxtLink>
-
-        <NuxtLink :to="getLink('/kategori/paper-flower')" class="kategori-card">
-          <div class="kategori-card__visual">
-            <div class="kategori-card__ring"></div>
-            <img src="/images/cat-paper 1.webp" class="kategori-card__img" alt="Paper Flower" loading="lazy" decoding="async" width="600" height="600" @load="handleImageLoad" @error="handleImageError" />
-          </div>
-          <div class="kategori-card__content">
-            <h3 class="kategori-card__title">Paper Flower{{ cityName ? ' ' + cityName : '' }}</h3>
+            <h3 class="kategori-card__title">{{ item.title }}{{ cityName ? ' ' + cityName : '' }}</h3>
           </div>
         </NuxtLink>
       </div>
