@@ -299,6 +299,7 @@ PROMPT;
             ]));
 
             $response = null;
+            $lastRawContent = '';
 
             foreach ($models as $model) {
                 $apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
@@ -307,37 +308,43 @@ PROMPT;
                     'Content-Type' => 'application/json',
                     'x-goog-api-key' => $apiKey,
                 ])->connectTimeout(5)
-                    ->timeout(30)
+                    ->timeout(35)
                     ->retry(2, 300)
                     ->post($apiUrl, [
-                    'contents' => [
-                        [
-                            'parts' => [
-                                ['text' => $prompt],
-                                [
-                                    'inlineData' => [
-                                        'mimeType' => $mimeType,
-                                        'data' => $base64Image
+                        'contents' => [
+                            [
+                                'parts' => [
+                                    ['text' => $prompt],
+                                    [
+                                        'inlineData' => [
+                                            'mimeType' => $mimeType,
+                                            'data' => $base64Image
+                                        ]
                                     ]
                                 ]
                             ]
-                        ]
-                    ]
+                        ],
+                        'generationConfig' => [
+                            'temperature' => 0.4,
+                            'maxOutputTokens' => 2048,
+                            'responseMimeType' => 'application/json',
+                        ],
                     ]);
 
-                if ($response->successful()) {
-                    break;
+                if (!$response->successful()) {
+                    continue;
                 }
-            }
 
-            if ($response && $response->successful()) {
                 $data = $response->json();
-                $rawContent = $data['candidates'][0]['content']['parts'][0]['text'] ?? '{}';
-                
-                $rawContent = str_replace(['```json', '```'], '', $rawContent);
-                $decoded = json_decode(trim($rawContent), true);
-                
-                if ($decoded && (isset($decoded['names']) || isset($decoded['name'])) && isset($decoded['description'])) {
+                $rawContent = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
+                $cleaned = trim(str_replace(['```json', '```'], '', $rawContent));
+                if (preg_match('/\{[\s\S]*\}/', $cleaned, $matches)) {
+                    $cleaned = $matches[0];
+                }
+                $lastRawContent = $cleaned;
+
+                $decoded = json_decode($cleaned, true);
+                if (json_last_error() === JSON_ERROR_NONE && is_array($decoded) && (isset($decoded['names']) || isset($decoded['name'])) && isset($decoded['description'])) {
                     $name = trim((string) ($decoded['name'] ?? ($decoded['names'][0] ?? 'Produk Bunga Sekarsari Florist Malang')));
                     $names = $decoded['names'] ?? [$name];
 
@@ -355,7 +362,7 @@ PROMPT;
                     $decoded['names'] = array_slice($names, 0, 5);
                     $decoded['slug'] = $decoded['slug'] ?? Str::slug($name);
                     $decoded['short_description'] = $decoded['short_description'] ?? Str::limit(strip_tags($decoded['description']), 120, '');
-                    $decoded['seo_title'] = $decoded['seo_title'] ?? Str::limit($name . ' | Sekarsari Florist Malang', 60, '');
+                    $decoded['seo_title'] = $decoded['seo_title'] ?? Str::limit($name . ' | Florist Malang 24 Jam — Sekarsari Florist Malang', 60, '');
                     $decoded['seo_description'] = $decoded['seo_description'] ?? Str::limit(strip_tags($decoded['description']), 155, '');
                     $decoded['alt_text'] = $decoded['alt_text'] ?? $name . ' dari Sekarsari Florist Malang';
                     $decoded['image_alt'] = $decoded['image_alt'] ?? $decoded['alt_text'];
@@ -366,7 +373,16 @@ PROMPT;
 
                     return response()->json($decoded);
                 }
-                return response()->json(['error' => 'Format AI tidak sesuai: ' . $rawContent], 500);
+
+                \Log::warning('AI Image Invalid/Truncated JSON', [
+                    'model' => $model,
+                    'finishReason' => $data['candidates'][0]['finishReason'] ?? null,
+                    'raw' => $rawContent,
+                ]);
+            }
+
+            if ($response && $response->successful()) {
+                return response()->json(['error' => 'Respons AI terpotong atau tidak lengkap. Silakan klik Generate AI sekali lagi.'], 500);
             }
 
             \Log::error('AI Image Error', ['status' => $response?->status(), 'body' => $response?->body()]);

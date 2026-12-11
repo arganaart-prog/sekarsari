@@ -1007,6 +1007,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const subSelect = document.getElementById("subcategorySelect");
     const currentSubcategoryId = "{{ $product->subcategory_id }}";
     let selectedImageFile = null;
+    let cropDirty = false;
     const cropState = { zoom: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0, baseX: 0, baseY: 0 };
 
     function updateSubcategoryDropdown(animate = true) {
@@ -1359,6 +1360,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     imageZoom.addEventListener('input', () => {
+        cropDirty = true;
         cropState.zoom = Number(imageZoom.value);
         applyCropPreview();
     });
@@ -1370,6 +1372,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (zoomInBtn) {
         zoomInBtn.addEventListener('click', () => {
+            cropDirty = true;
             cropState.zoom = Math.min(3, Math.round((cropState.zoom + 0.1) * 100) / 100);
             imageZoom.value = String(cropState.zoom);
             applyCropPreview();
@@ -1378,6 +1381,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (zoomOutBtn) {
         zoomOutBtn.addEventListener('click', () => {
+            cropDirty = true;
             cropState.zoom = Math.max(0.6, Math.round((cropState.zoom - 0.1) * 100) / 100);
             imageZoom.value = String(cropState.zoom);
             applyCropPreview();
@@ -1385,12 +1389,16 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     if (fitCoverBtn) {
-        fitCoverBtn.addEventListener('click', fitCoverCropState);
+        fitCoverBtn.addEventListener('click', () => {
+            cropDirty = true;
+            fitCoverCropState();
+        });
     }
 
     uploadArea.addEventListener('wheel', (e) => {
         if (!uploadArea.classList.contains('has-image')) return;
         e.preventDefault();
+        cropDirty = true;
         const delta = e.deltaY < 0 ? 0.08 : -0.08;
         cropState.zoom = Math.min(3, Math.max(0.6, Math.round((cropState.zoom + delta) * 100) / 100));
         imageZoom.value = String(cropState.zoom);
@@ -1399,21 +1407,30 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (editCurrentImageBtn) {
         editCurrentImageBtn.addEventListener('click', async () => {
-            const currentImg = document.querySelector('.current-image');
-            if (!currentImg || !currentImg.src) return;
-            try {
-                const res = await fetch(currentImg.src);
-                const blob = await res.blob();
-                const file = new File([blob], 'current-product.jpg', { type: blob.type || 'image/jpeg' });
-                handleImageSelection(file);
-                uploadArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            } catch (err) {
-                Swal.fire('Gagal memuat gambar', 'Silakan upload ulang gambar dari perangkat Anda untuk melakukan crop.', 'warning');
-            }
+            uploadArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
     }
 
-    resetCropBtn.addEventListener('click', resetCropState);
+    resetCropBtn.addEventListener('click', () => {
+        cropDirty = true;
+        resetCropState();
+    });
+
+    // Auto-load existing product image into Crop & Zoom editor so user can immediately zoom out & drag
+    const initialCurrentImg = document.querySelector('.current-image');
+    if (initialCurrentImg && initialCurrentImg.src) {
+        imagePreview.onload = () => {
+            fitCoverCropState();
+        };
+        imagePreview.src = initialCurrentImg.src;
+        imagePreview.classList.add('loaded');
+        uploadPlaceholder.style.display = 'none';
+        uploadArea.classList.add('has-image');
+        cropControls.style.display = 'block';
+        if (imagePreview.complete && imagePreview.naturalWidth) {
+            fitCoverCropState();
+        }
+    }
 
     // Drag and Panning Support for both mouse and touch events
     uploadArea.addEventListener('mousedown', (e) => {
@@ -1430,6 +1447,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     window.addEventListener('mousemove', (e) => {
         if (!cropState.dragging) return;
+        cropDirty = true;
         cropState.x = cropState.baseX + (e.clientX - cropState.startX);
         cropState.y = cropState.baseY + (e.clientY - cropState.startY);
         applyCropPreview();
@@ -1494,10 +1512,12 @@ document.addEventListener('DOMContentLoaded', function() {
         e.preventDefault();
 
         if (e.touches.length === 1 && cropState.dragging) {
+            cropDirty = true;
             cropState.x = cropState.baseX + (e.touches[0].clientX - cropState.startX);
             cropState.y = cropState.baseY + (e.touches[0].clientY - cropState.startY);
             applyCropPreview();
         } else if (e.touches.length === 2 && isPinchZooming) {
+            cropDirty = true;
             const currentDistance = Math.hypot(
                 e.touches[0].clientX - e.touches[1].clientX,
                 e.touches[0].clientY - e.touches[1].clientY
@@ -1894,7 +1914,10 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        if (selectedImageFile && editProductForm.dataset.cropReady !== '1') {
+        if ((selectedImageFile || cropDirty) && editProductForm.dataset.cropReady !== '1') {
+            if (!selectedImageFile) {
+                selectedImageFile = { name: 'product-cropped.jpg' };
+            }
             e.preventDefault();
             
             // Show loading overlay

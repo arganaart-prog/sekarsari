@@ -607,15 +607,15 @@
                 <h5 class="panel-title"><i class="fas fa-plus-circle me-2 text-primary"></i>Tambah Kategori Baru</h5>
             </div>
             <div class="card-body p-4">
-                <form action="{{ route('admin.categories.store') }}" method="POST">
+                <form action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="row g-3 align-items-end">
-                        <div class="col-md-5">
+                        <div class="col-md-4">
                             <label class="form-label">Nama Kategori</label>
                             <input type="text" name="name" class="form-control"
                                    placeholder="Contoh: Bunga Papan, Buket, Standing Flower..." required>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <label class="form-label">Tampilan Mobile (HP)</label>
                             <select name="mobile_layout_type" class="form-select" required>
                                 <option value="slider">Geser Horizontal (Slider)</option>
@@ -623,8 +623,15 @@
                             </select>
                         </div>
                         <div class="col-md-3">
+                            <label class="form-label">Logo Kategori (Opsional)</label>
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="file" name="icon" id="addCategoryLogoInput" class="form-control" accept="image/*">
+                                <img id="addCategoryLogoPreview" src="" alt="Preview" style="display:none; width:44px; height:44px; object-fit:cover; border-radius:10px; border:1px solid var(--border); flex-shrink:0;">
+                            </div>
+                        </div>
+                        <div class="col-md-2">
                             <button type="submit" class="btn btn-primary-custom w-100 py-2 h-100">
-                                <i class="fas fa-plus me-2"></i>Tambah Kategori
+                                <i class="fas fa-plus me-2"></i>Tambah
                             </button>
                         </div>
                     </div>
@@ -644,8 +651,12 @@
                         <!-- Category Row -->
                         <div class="category-item-row">
                             <div class="category-info-block">
-                                <div class="category-icon">
-                                    <i class="fas fa-tag"></i>
+                                <div class="category-icon" style="overflow:hidden;">
+                                    @if($category->icon && (str_starts_with($category->icon, 'http') || str_starts_with($category->icon, '/') || str_contains($category->icon, '.')))
+                                        <img src="{{ str_starts_with($category->icon, 'http') || str_starts_with($category->icon, '/') ? $category->icon : asset('storage/' . $category->icon) }}" alt="{{ $category->name }}" style="width:100%; height:100%; object-fit:cover;">
+                                    @else
+                                        <i class="fas fa-tag"></i>
+                                    @endif
                                 </div>
                                 <div class="category-details">
                                     <h4 class="category-name-text">{{ $category->name }}</h4>
@@ -664,7 +675,12 @@
                                 <button class="btn btn-sm btn-soft" onclick="toggleSubSection({{ $category->id }})">
                                     <i class="fas fa-layer-group me-1 text-primary"></i>Subkategori
                                 </button>
-                                <button class="btn btn-sm btn-soft" onclick="openEditCategoryModal({{ $category->id }}, '{{ addslashes($category->name) }}', '{{ $category->mobile_layout_type }}')">
+                                @php
+                                    $catLogoUrl = ($category->icon && (str_starts_with($category->icon, 'http') || str_starts_with($category->icon, '/') || str_contains($category->icon, '.')))
+                                        ? (str_starts_with($category->icon, 'http') || str_starts_with($category->icon, '/') ? $category->icon : asset('storage/' . $category->icon))
+                                        : '';
+                                @endphp
+                                <button class="btn btn-sm btn-soft" onclick="openEditCategoryModal({{ $category->id }}, '{{ addslashes($category->name) }}', '{{ $category->mobile_layout_type }}', '{{ addslashes($catLogoUrl) }}')">
                                     <i class="fas fa-edit me-1 text-warning"></i>Edit
                                 </button>
                                 <form action="{{ route('admin.categories.destroy', $category->id) }}" method="POST" class="delete-form d-inline">
@@ -743,7 +759,7 @@
                 <h5 class="modal-title font-bold" id="editCategoryModalLabel"><i class="fas fa-edit me-2 text-primary"></i>Edit Kategori</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form id="editCategoryForm" method="POST">
+            <form id="editCategoryForm" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 <div class="modal-body p-4">
@@ -757,6 +773,14 @@
                             <option value="slider">Geser Horizontal (Slider)</option>
                             <option value="grid">Grid 2 Kolom ke Bawah</option>
                         </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Logo Kategori (Opsional)</label>
+                        <div class="d-flex align-items-center gap-3">
+                            <img id="editCategoryLogoPreview" src="" alt="Logo Kategori" style="display:none; width:56px; height:56px; object-fit:cover; border-radius:12px; border:1px solid var(--border); flex-shrink:0;">
+                            <input type="file" name="icon" id="editCategoryLogoInput" class="form-control" accept="image/*">
+                        </div>
+                        <small class="text-muted">Upload gambar logo baru untuk mengganti logo kategori.</small>
                     </div>
                 </div>
                 <div class="modal-footer border-0 p-3 bg-light">
@@ -801,15 +825,54 @@
         el.style.display = el.style.display === 'none' ? 'block' : 'none';
     }
 
-    function openEditCategoryModal(id, name, layout) {
+    function openEditCategoryModal(id, name, layout, logoUrl = '') {
         const form = document.getElementById('editCategoryForm');
         form.action = `/admin/categories/${id}/update`;
         document.getElementById('editCategoryName').value = name;
         document.getElementById('editCategoryLayout').value = layout;
+        const preview = document.getElementById('editCategoryLogoPreview');
+        const input = document.getElementById('editCategoryLogoInput');
+        if (input) input.value = '';
+        if (preview) {
+            if (logoUrl) {
+                preview.src = logoUrl;
+                preview.style.display = 'block';
+            } else {
+                preview.src = '';
+                preview.style.display = 'none';
+            }
+        }
 
         const modal = new bootstrap.Modal(document.getElementById('editCategoryModal'));
         modal.show();
     }
+
+    document.getElementById('addCategoryLogoInput')?.addEventListener('change', function () {
+        const preview = document.getElementById('addCategoryLogoPreview');
+        const file = this.files?.[0];
+        if (!file || !preview) {
+            if (preview) preview.style.display = 'none';
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    });
+
+    document.getElementById('editCategoryLogoInput')?.addEventListener('change', function () {
+        const preview = document.getElementById('editCategoryLogoPreview');
+        const file = this.files?.[0];
+        if (!file || !preview) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    });
 
     // Delete confirmation
     document.addEventListener('DOMContentLoaded', function() {

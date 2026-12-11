@@ -7,6 +7,7 @@ use App\Models\City;
 use App\Models\Product;
 use App\Models\Subcategory;
 use App\Events\ProductChanged;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ProductService
@@ -528,6 +529,7 @@ class ProductService
         $data['best_seller']  = !empty($data['best_seller']) ? 1 : 0;
         $data = $this->prepareSeoFields($data);
 
+        $this->syncProductAutoIncrement();
         $product = Product::create($data);
         $product->cities()->sync($cityIds);
 
@@ -577,6 +579,7 @@ class ProductService
     {
         $this->imageService->delete($product->image);
         $product->delete();
+        $this->syncProductAutoIncrement();
 
         event(new ProductChanged($product));
     }
@@ -597,12 +600,22 @@ class ProductService
         $clone->image        = $this->imageService->duplicate($product->image);
         $clone->slug         = $this->uniqueSlug($product->name, null);
 
+        $this->syncProductAutoIncrement();
         $clone->save();
         $clone->cities()->sync($product->cities()->pluck('cities.id')->all());
 
         event(new ProductChanged($clone));
 
         return $clone->load(['category', 'subcategory', 'cities']);
+    }
+
+    private function syncProductAutoIncrement(): void
+    {
+        if (DB::getDriverName() === 'mysql' && DB::transactionLevel() === 0) {
+            $maxId = (int) (Product::max('id') ?? 0);
+            $nextId = $maxId + 1;
+            DB::statement("ALTER TABLE products AUTO_INCREMENT = {$nextId}");
+        }
     }
 
     /* ===============================================

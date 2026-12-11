@@ -361,12 +361,19 @@ class AdminController extends Controller
         $request->validate([
             'name' => 'required|string|max:255|unique:categories,name',
             'mobile_layout_type' => 'required|string|in:slider,grid',
+            'icon' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
         ]);
 
-        $this->categoryService->createCategory([
+        $data = [
             'name' => $request->name,
             'mobile_layout_type' => $request->mobile_layout_type,
-        ]);
+        ];
+
+        if ($request->hasFile('icon')) {
+            $data['icon'] = $this->imageService->upload($request->file('icon'), 'categories');
+        }
+
+        $this->categoryService->createCategory($data);
 
         return redirect()->route('admin.categories')->with('success', 'Kategori berhasil dibuat');
     }
@@ -376,18 +383,31 @@ class AdminController extends Controller
         $request->validate([
             'name' => 'required|string|max:255|unique:categories,name,' . $category->id,
             'mobile_layout_type' => 'required|string|in:slider,grid',
+            'icon' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
         ]);
 
-        $this->categoryService->updateCategory($category, [
+        $data = [
             'name' => $request->name,
             'mobile_layout_type' => $request->mobile_layout_type,
-        ]);
+        ];
+
+        if ($request->hasFile('icon')) {
+            if ($category->icon && str_starts_with($category->icon, 'categories/')) {
+                $this->imageService->delete($category->icon);
+            }
+            $data['icon'] = $this->imageService->upload($request->file('icon'), 'categories');
+        }
+
+        $this->categoryService->updateCategory($category, $data);
 
         return redirect()->route('admin.categories')->with('success', 'Kategori berhasil diperbarui');
     }
 
     public function destroyCategory(Category $category)
     {
+        if ($category->icon && str_starts_with($category->icon, 'categories/')) {
+            $this->imageService->delete($category->icon);
+        }
         $this->categoryService->deleteCategory($category);
         return redirect()->route('admin.categories')->with('success', 'Kategori berhasil dihapus');
     }
