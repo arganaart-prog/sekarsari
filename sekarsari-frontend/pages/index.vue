@@ -48,8 +48,8 @@ const homeSchema = computed(() => {
 })
 
 useSeo({
-  title: 'Toko Bunga Online Indonesia | Sekarsari Florist Malang',
-  description: 'Pesan bunga online di Sekarsari Florist Malang. Tersedia karangan bunga, hand bouquet, bunga papan, wedding flower, dan pengiriman ke seluruh Indonesia.',
+  title: 'Florist Malang 24 Jam | Sekarsari Florist Malang',
+  description: 'Florist Malang 24 Jam terpercaya — Sekarsari Florist Malang. Tersedia karangan bunga, hand bouquet, bunga papan, wedding flower, dan pengiriman ke seluruh Malang Raya.',
   path: '/',
   image: '/images/logo-sekarsari.png',
   schema: homeSchema

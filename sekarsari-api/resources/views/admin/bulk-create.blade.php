@@ -451,8 +451,11 @@
                     <!-- PREVIEW GAMBAR -->
                     <div class="col-md-6 text-center">
                         <div class="d-flex flex-column align-items-center">
-                            <img src="" class="img-preview d-none mb-2" alt="preview">
-                            <small class="text-muted">Preview gambar</small>
+                            <img src="" class="img-preview d-none mb-2" alt="preview" style="aspect-ratio:1/1; object-fit:cover; width:140px; height:140px; border-radius:14px;">
+                            <button type="button" class="btn btn-outline-primary btn-sm d-none btn-crop-bulk mb-1">
+                                <i class="fas fa-crop-alt me-1"></i>Crop &amp; Zoom (1:1)
+                            </button>
+                            <small class="text-muted">Preview ProductCard 1:1</small>
                         </div>
                     </div>
 
@@ -569,8 +572,11 @@ function addProductForm() {
             <!-- PREVIEW -->
             <div class="col-md-6 text-center">
                 <div class="d-flex flex-column align-items-center">
-                    <img src="" class="img-preview d-none mb-2" alt="preview">
-                    <small class="text-muted">Preview gambar</small>
+                    <img src="" class="img-preview d-none mb-2" alt="preview" style="aspect-ratio:1/1; object-fit:cover; width:140px; height:140px; border-radius:14px;">
+                    <button type="button" class="btn btn-outline-primary btn-sm d-none btn-crop-bulk mb-1">
+                        <i class="fas fa-crop-alt me-1"></i>Crop &amp; Zoom (1:1)
+                    </button>
+                    <small class="text-muted">Preview ProductCard 1:1</small>
                 </div>
             </div>
 
@@ -724,39 +730,253 @@ function attachImagePreviewLogic() {
         if (input.dataset.boundPrev) return;
         input.dataset.boundPrev = "yes";
 
+        const productItem = input.closest(".product-item");
+        const cropBtn = productItem.querySelector(".btn-crop-bulk");
+
+        if (cropBtn && !cropBtn.dataset.boundCrop) {
+            cropBtn.dataset.boundCrop = "yes";
+            cropBtn.addEventListener("click", () => {
+                if (input._originalDataUrl) {
+                    openBulkCropModal(input, input._originalDataUrl);
+                }
+            });
+        }
+
         input.addEventListener("change", function () {
+            if (input._skipChangeHandler) {
+                input._skipChangeHandler = false;
+                return;
+            }
             const file = this.files[0];
-            const preview = this.closest(".product-item").querySelector(".img-preview");
-            const uploadContainer = this.closest(".image-upload-container");
+            const preview = productItem.querySelector(".img-preview");
 
             if (!file) {
                 preview.src = "";
                 preview.classList.add("d-none");
+                if (cropBtn) cropBtn.classList.add("d-none");
                 return;
             }
 
-            // File size validation
-            if (file.size > 2 * 1024 * 1024) {
-                showNotification("Ukuran file maksimal 2MB", "warning");
+            if (file.size > 20 * 1024 * 1024) {
+                showNotification("Ukuran file maksimal 20MB", "warning");
                 this.value = "";
                 return;
             }
 
             const reader = new FileReader();
             reader.onload = e => {
+                input._originalDataUrl = e.target.result;
                 preview.src = e.target.result;
                 preview.classList.remove("d-none");
-                
-                // Animate preview appearance
-                preview.style.transform = "scale(0.8)";
-                setTimeout(() => {
-                    preview.style.transition = "all 0.3s ease";
-                    preview.style.transform = "scale(1)";
-                }, 10);
+                if (cropBtn) cropBtn.classList.remove("d-none");
+                openBulkCropModal(input, e.target.result);
             };
             reader.readAsDataURL(file);
         });
     });
+}
+
+/* ============================
+   BULK CROP & ZOOM MODAL (1:1)
+============================ */
+let bulkCropTargetInput = null;
+const bulkCropState = { zoom: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0, baseX: 0, baseY: 0 };
+
+function ensureBulkCropModal() {
+    if (document.getElementById("bulkCropModal")) return;
+    const modalHtml = `
+    <div class="modal fade" id="bulkCropModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Crop &amp; Zoom Gambar (ProductCard 1:1)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="bulkCropStage" style="position:relative; width:min(100%, 340px); aspect-ratio:1/1; margin:0 auto; overflow:hidden; background:#111827; border-radius:14px; cursor:grab; touch-action:none;">
+                        <img id="bulkCropImg" src="" alt="Crop Preview" style="position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; user-select:none;">
+                        <div style="position:absolute; inset:0; border:3px solid #fbbf24; pointer-events:none; z-index:5;"></div>
+                        <div style="position:absolute; left:10px; top:10px; z-index:6; padding:4px 10px; border-radius:999px; background:#fbbf24; color:#111827; font-size:11px; font-weight:800; pointer-events:none;">Frame ProductCard 1:1</div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label small fw-semibold mb-0">Zoom Gambar</label>
+                            <span id="bulkZoomBadge" class="badge bg-warning text-dark">100%</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" id="bulkZoomOutBtn" class="btn btn-outline-secondary btn-sm"><i class="fas fa-search-minus"></i></button>
+                            <input type="range" id="bulkZoomRange" class="form-range flex-grow-1" min="0.6" max="3" step="0.02" value="1">
+                            <button type="button" id="bulkZoomInBtn" class="btn btn-outline-secondary btn-sm"><i class="fas fa-search-plus"></i></button>
+                        </div>
+                        <div class="d-flex gap-2 mt-2">
+                            <button type="button" id="bulkFitCoverBtn" class="btn btn-outline-success btn-sm"><i class="fas fa-expand-arrows-alt me-1"></i>Isi Penuh 1:1</button>
+                            <button type="button" id="bulkResetCropBtn" class="btn btn-outline-secondary btn-sm"><i class="fas fa-undo me-1"></i>Reset</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" id="bulkApplyCropBtn" class="btn btn-success fw-semibold"><i class="fas fa-check me-1"></i>Terapkan Crop</button>
+                </div>
+            </div>
+        </div>
+    </div>`;
+    document.body.insertAdjacentHTML("beforeend", modalHtml);
+
+    const stage = document.getElementById("bulkCropStage");
+    const img = document.getElementById("bulkCropImg");
+    const range = document.getElementById("bulkZoomRange");
+    const badge = document.getElementById("bulkZoomBadge");
+
+    function updateBulkPreview() {
+        img.style.transform = `translate(${bulkCropState.x}px, ${bulkCropState.y}px) scale(${bulkCropState.zoom})`;
+        badge.textContent = `${Math.round(bulkCropState.zoom * 100)}%`;
+    }
+
+    function fitBulkCover() {
+        if (!img.naturalWidth || !img.naturalHeight) return;
+        const r = Math.max(img.naturalWidth / img.naturalHeight, img.naturalHeight / img.naturalWidth);
+        bulkCropState.zoom = Math.min(3, Math.max(1, Math.round(r * 100) / 100));
+        bulkCropState.x = 0;
+        bulkCropState.y = 0;
+        range.value = String(bulkCropState.zoom);
+        updateBulkPreview();
+    }
+
+    range.addEventListener("input", () => {
+        bulkCropState.zoom = Number(range.value);
+        updateBulkPreview();
+    });
+    document.getElementById("bulkZoomInBtn").addEventListener("click", () => {
+        bulkCropState.zoom = Math.min(3, Math.round((bulkCropState.zoom + 0.1) * 100) / 100);
+        range.value = String(bulkCropState.zoom);
+        updateBulkPreview();
+    });
+    document.getElementById("bulkZoomOutBtn").addEventListener("click", () => {
+        bulkCropState.zoom = Math.max(0.6, Math.round((bulkCropState.zoom - 0.1) * 100) / 100);
+        range.value = String(bulkCropState.zoom);
+        updateBulkPreview();
+    });
+    document.getElementById("bulkFitCoverBtn").addEventListener("click", fitBulkCover);
+    document.getElementById("bulkResetCropBtn").addEventListener("click", () => {
+        bulkCropState.zoom = 1;
+        bulkCropState.x = 0;
+        bulkCropState.y = 0;
+        range.value = "1";
+        updateBulkPreview();
+    });
+
+    stage.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        bulkCropState.zoom = Math.min(3, Math.max(0.6, Math.round((bulkCropState.zoom + delta) * 100) / 100));
+        range.value = String(bulkCropState.zoom);
+        updateBulkPreview();
+    }, { passive: false });
+
+    stage.addEventListener("mousedown", (e) => {
+        bulkCropState.dragging = true;
+        bulkCropState.startX = e.clientX;
+        bulkCropState.startY = e.clientY;
+        bulkCropState.baseX = bulkCropState.x;
+        bulkCropState.baseY = bulkCropState.y;
+        stage.style.cursor = "grabbing";
+        e.preventDefault();
+    });
+    window.addEventListener("mousemove", (e) => {
+        if (!bulkCropState.dragging) return;
+        bulkCropState.x = bulkCropState.baseX + (e.clientX - bulkCropState.startX);
+        bulkCropState.y = bulkCropState.baseY + (e.clientY - bulkCropState.startY);
+        updateBulkPreview();
+    });
+    window.addEventListener("mouseup", () => {
+        if (bulkCropState.dragging) {
+            bulkCropState.dragging = false;
+            stage.style.cursor = "grab";
+        }
+    });
+
+    let touchPinchDist = 0;
+    let touchInitZoom = 1;
+    stage.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) {
+            bulkCropState.dragging = true;
+            bulkCropState.startX = e.touches[0].clientX;
+            bulkCropState.startY = e.touches[0].clientY;
+            bulkCropState.baseX = bulkCropState.x;
+            bulkCropState.baseY = bulkCropState.y;
+        } else if (e.touches.length === 2) {
+            bulkCropState.dragging = false;
+            touchPinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            touchInitZoom = bulkCropState.zoom;
+        }
+    }, { passive: false });
+    stage.addEventListener("touchmove", (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && bulkCropState.dragging) {
+            bulkCropState.x = bulkCropState.baseX + (e.touches[0].clientX - bulkCropState.startX);
+            bulkCropState.y = bulkCropState.baseY + (e.touches[0].clientY - bulkCropState.startY);
+            updateBulkPreview();
+        } else if (e.touches.length === 2 && touchPinchDist > 10) {
+            const cur = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+            bulkCropState.zoom = Math.min(3, Math.max(0.6, Math.round(touchInitZoom * (cur / touchPinchDist) * 100) / 100));
+            range.value = String(bulkCropState.zoom);
+            updateBulkPreview();
+        }
+    }, { passive: false });
+    stage.addEventListener("touchend", () => { bulkCropState.dragging = false; });
+
+    document.getElementById("bulkApplyCropBtn").addEventListener("click", () => {
+        if (!bulkCropTargetInput || !img.naturalWidth) return;
+        const size = 1000;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, size, size);
+
+        const box = stage.getBoundingClientRect();
+        const baseScale = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
+        const displayW = img.naturalWidth * baseScale * bulkCropState.zoom;
+        const displayH = img.naturalHeight * baseScale * bulkCropState.zoom;
+        const ratio = size / Math.min(box.width, box.height);
+        const dx = ((size - displayW * ratio) / 2) + (bulkCropState.x * ratio);
+        const dy = ((size - displayH * ratio) / 2) + (bulkCropState.y * ratio);
+        ctx.drawImage(img, dx, dy, displayW * ratio, displayH * ratio);
+
+        canvas.toBlob((blob) => {
+            if (!blob) return;
+            const file = new File([blob], "product-cropped.jpg", { type: "image/jpeg" });
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            bulkCropTargetInput._skipChangeHandler = true;
+            bulkCropTargetInput.files = dt.files;
+
+            const preview = bulkCropTargetInput.closest(".product-item").querySelector(".img-preview");
+            if (preview) {
+                preview.src = canvas.toDataURL("image/jpeg", 0.9);
+                preview.classList.remove("d-none");
+            }
+            const modalEl = document.getElementById("bulkCropModal");
+            bootstrap.Modal.getInstance(modalEl)?.hide();
+        }, "image/jpeg", 0.9);
+    });
+
+    img._fitBulkCover = fitBulkCover;
+}
+
+function openBulkCropModal(inputEl, dataUrl) {
+    ensureBulkCropModal();
+    bulkCropTargetInput = inputEl;
+    const img = document.getElementById("bulkCropImg");
+    const modalEl = document.getElementById("bulkCropModal");
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    img.onload = () => {
+        if (img._fitBulkCover) img._fitBulkCover();
+    };
+    img.src = dataUrl;
+    modal.show();
 }
 
 /* ============================

@@ -38,7 +38,7 @@ function scrollTo(id) {
 
         <p class="city-hero__description">
           Rangkaian bunga segar pilihan terbaik, dirangkai oleh florist profesional dan dikirim langsung ke tujuan Anda. 
-          Garansi kualitas premium & pengiriman tepat waktu ke seluruh Indonesia.
+          Garansi kualitas premium & pengiriman tepat waktu ke seluruh Malang Raya.
         </p>
 
         <div class="city-hero__location">

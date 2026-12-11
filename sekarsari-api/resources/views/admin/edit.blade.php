@@ -786,7 +786,10 @@
                                             <i class="fas fa-image me-2 text-success"></i>Gambar Saat Ini
                                         </h6>
                                         <img src="{{ asset('storage/'.$product->image) }}" class="current-image" crossorigin="anonymous" alt="{{ $product->name }}">
-                                        <p class="text-muted mt-2 mb-0">Klik gambar untuk memperbesar</p>
+                                        <p class="text-muted mt-2 mb-2">Klik gambar untuk memperbesar</p>
+                                        <button type="button" id="editCurrentImageBtn" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-crop-alt me-1"></i>Crop &amp; Zoom Gambar Ini (1:1 ProductCard)
+                                        </button>
                                     </div>
                                 @else
                                     <div class="alert alert-warning mb-4">
@@ -817,18 +820,51 @@
                                 </div>
                                 <div id="cropControls" class="crop-controls mt-3" style="display:none;">
                                     <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
-                                        <div class="flex-grow-1">
-                                            <label class="form-label small fw-semibold mb-1">Zoom gambar</label>
-                                            <input type="range" id="imageZoom" class="form-range" min="1" max="2.5" step="0.05" value="1">
-                                            <div class="crop-help">Area kotak kuning adalah bagian yang akan terlihat di ProductCard. Geser gambar untuk mengatur posisi.</div>
+                                        <div class="flex-grow-1" style="min-width: 220px;">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <label class="form-label small fw-semibold mb-0">Zoom Gambar (Sesuai ProductCard 1:1)</label>
+                                                <span id="zoomPercentBadge" class="badge bg-warning text-dark">100%</span>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <button type="button" id="zoomOutBtn" class="btn btn-outline-secondary btn-sm px-2" title="Perkecil">
+                                                    <i class="fas fa-search-minus"></i>
+                                                </button>
+                                                <input type="range" id="imageZoom" class="form-range flex-grow-1" min="0.6" max="3" step="0.02" value="1">
+                                                <button type="button" id="zoomInBtn" class="btn btn-outline-secondary btn-sm px-2" title="Perbesar">
+                                                    <i class="fas fa-search-plus"></i>
+                                                </button>
+                                            </div>
+                                            <div class="crop-help mt-1">Area kotak kuning adalah tampilan <strong>ProductCard 1:1</strong> di Desktop &amp; Mobile. Geser foto atau scroll/pinch untuk mengepaskan.</div>
                                         </div>
-                                        <div class="d-flex gap-2">
+                                        <div class="d-flex gap-2 flex-wrap">
+                                            <button type="button" id="fitCoverBtn" class="btn btn-outline-success btn-sm" title="Isi penuh frame 1:1 tanpa ruang kosong">
+                                                <i class="fas fa-expand-arrows-alt me-1"></i>Isi Penuh 1:1
+                                            </button>
                                             <button type="button" id="changeImageBtn" class="btn btn-outline-primary btn-sm">
                                                 <i class="fas fa-image me-1"></i>Ganti
                                             </button>
                                             <button type="button" id="resetCropBtn" class="btn btn-outline-secondary btn-sm">
-                                                <i class="fas fa-compress-arrows-alt me-1"></i>Reset
+                                                <i class="fas fa-undo me-1"></i>Reset
                                             </button>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 pt-3 border-top d-flex align-items-center justify-content-between flex-wrap gap-3">
+                                        <div class="small text-muted">
+                                            <strong>Preview Hasil ProductCard:</strong> Rasio <code>1:1</code> otomatis pas untuk tampilan Desktop &amp; Mobile.
+                                        </div>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="text-center">
+                                                <div style="width: 68px; aspect-ratio: 1/1; border-radius: 12px; border: 2px solid #e7dcc5; overflow: hidden; background: #fff;">
+                                                    <canvas id="desktopCardPreview" width="136" height="136" style="width:100%; height:100%; display:block;"></canvas>
+                                                </div>
+                                                <div style="font-size: 10px; color: #6b7280; margin-top: 3px;">Desktop</div>
+                                            </div>
+                                            <div class="text-center">
+                                                <div style="width: 52px; aspect-ratio: 1/1; border-radius: 10px; border: 2px solid #e7dcc5; overflow: hidden; background: #fff;">
+                                                    <canvas id="mobileCardPreview" width="104" height="104" style="width:100%; height:100%; display:block;"></canvas>
+                                                </div>
+                                                <div style="font-size: 10px; color: #6b7280; margin-top: 3px;">Mobile</div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -1092,6 +1128,23 @@ document.addEventListener('DOMContentLoaded', function() {
         return true;
     }
 
+    function getCoverZoom() {
+        if (!imagePreview.naturalWidth || !imagePreview.naturalHeight) return 1;
+        const ratio = Math.max(
+            imagePreview.naturalWidth / imagePreview.naturalHeight,
+            imagePreview.naturalHeight / imagePreview.naturalWidth
+        );
+        return Math.min(3, Math.max(1, Math.round(ratio * 100) / 100));
+    }
+
+    function fitCoverCropState() {
+        cropState.zoom = getCoverZoom();
+        cropState.x = 0;
+        cropState.y = 0;
+        imageZoom.value = String(cropState.zoom);
+        applyCropPreview();
+    }
+
     function resetCropState() {
         cropState.zoom = 1;
         cropState.x = 0;
@@ -1100,8 +1153,32 @@ document.addEventListener('DOMContentLoaded', function() {
         applyCropPreview();
     }
 
+    function renderMiniCardPreviews() {
+        const dCanvas = document.getElementById('desktopCardPreview');
+        const mCanvas = document.getElementById('mobileCardPreview');
+        [dCanvas, mCanvas].forEach((canvas) => {
+            if (!canvas || !imagePreview.naturalWidth || !uploadArea.classList.contains('has-image')) return;
+            const ctx = canvas.getContext('2d');
+            const size = canvas.width;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+            const box = uploadArea.getBoundingClientRect();
+            if (!box.width || !box.height) return;
+            const baseScale = Math.min(box.width / imagePreview.naturalWidth, box.height / imagePreview.naturalHeight);
+            const displayW = imagePreview.naturalWidth * baseScale * cropState.zoom;
+            const displayH = imagePreview.naturalHeight * baseScale * cropState.zoom;
+            const ratio = size / Math.min(box.width, box.height);
+            const dx = ((size - displayW * ratio) / 2) + (cropState.x * ratio);
+            const dy = ((size - displayH * ratio) / 2) + (cropState.y * ratio);
+            ctx.drawImage(imagePreview, dx, dy, displayW * ratio, displayH * ratio);
+        });
+    }
+
     function applyCropPreview() {
         imagePreview.style.transform = `translate(${cropState.x}px, ${cropState.y}px) scale(${cropState.zoom})`;
+        const badge = document.getElementById('zoomPercentBadge');
+        if (badge) badge.textContent = `${Math.round(cropState.zoom * 100)}%`;
+        renderMiniCardPreviews();
     }
 
     // Drag and drop functionality
@@ -1199,7 +1276,12 @@ document.addEventListener('DOMContentLoaded', function() {
             cropControls.style.display = 'block';
             const aiBtn = document.getElementById('btnScanAI');
             if (aiBtn) aiBtn.style.display = 'block';
-            resetCropState();
+            imagePreview.onload = () => {
+                fitCoverCropState();
+            };
+            if (imagePreview.complete && imagePreview.naturalWidth) {
+                fitCoverCropState();
+            }
             
             // Pulse animation for successful selection
             uploadArea.style.animation = 'pulse 0.6s ease';
@@ -1280,6 +1362,56 @@ document.addEventListener('DOMContentLoaded', function() {
         cropState.zoom = Number(imageZoom.value);
         applyCropPreview();
     });
+
+    const zoomInBtn = document.getElementById('zoomInBtn');
+    const zoomOutBtn = document.getElementById('zoomOutBtn');
+    const fitCoverBtn = document.getElementById('fitCoverBtn');
+    const editCurrentImageBtn = document.getElementById('editCurrentImageBtn');
+
+    if (zoomInBtn) {
+        zoomInBtn.addEventListener('click', () => {
+            cropState.zoom = Math.min(3, Math.round((cropState.zoom + 0.1) * 100) / 100);
+            imageZoom.value = String(cropState.zoom);
+            applyCropPreview();
+        });
+    }
+
+    if (zoomOutBtn) {
+        zoomOutBtn.addEventListener('click', () => {
+            cropState.zoom = Math.max(0.6, Math.round((cropState.zoom - 0.1) * 100) / 100);
+            imageZoom.value = String(cropState.zoom);
+            applyCropPreview();
+        });
+    }
+
+    if (fitCoverBtn) {
+        fitCoverBtn.addEventListener('click', fitCoverCropState);
+    }
+
+    uploadArea.addEventListener('wheel', (e) => {
+        if (!uploadArea.classList.contains('has-image')) return;
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        cropState.zoom = Math.min(3, Math.max(0.6, Math.round((cropState.zoom + delta) * 100) / 100));
+        imageZoom.value = String(cropState.zoom);
+        applyCropPreview();
+    }, { passive: false });
+
+    if (editCurrentImageBtn) {
+        editCurrentImageBtn.addEventListener('click', async () => {
+            const currentImg = document.querySelector('.current-image');
+            if (!currentImg || !currentImg.src) return;
+            try {
+                const res = await fetch(currentImg.src);
+                const blob = await res.blob();
+                const file = new File([blob], 'current-product.jpg', { type: blob.type || 'image/jpeg' });
+                handleImageSelection(file);
+                uploadArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } catch (err) {
+                Swal.fire('Gagal memuat gambar', 'Silakan upload ulang gambar dari perangkat Anda untuk melakukan crop.', 'warning');
+            }
+        });
+    }
 
     resetCropBtn.addEventListener('click', resetCropState);
 

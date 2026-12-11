@@ -62,7 +62,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                   <i class="ri-truck-fill text-[#AA617C] text-base"></i>
-                  <span>Pengiriman Seluruh Indonesia</span>
+                  <span>Pengiriman Seluruh Malang Raya</span>
                 </div>
               </div>
             </div>
@@ -398,8 +398,8 @@ const aboutSchema = computed(() => {
 })
 
 useSeo({
-  title: 'Tentang Sekarsari Florist Malang | Toko Bunga Premium',
-  description: 'Kenali Sekarsari Florist Malang, toko bunga premium untuk buket, karangan bunga, bunga papan, dekorasi acara, dan pengiriman bunga berkualitas.',
+  title: 'Tentang Kami | Florist Malang 24 Jam — Sekarsari Florist Malang',
+  description: 'Kenali Sekarsari Florist Malang, florist Malang 24 jam untuk buket, karangan bunga, bunga papan, dekorasi acara, dan pengiriman bunga segar ke seluruh Malang Raya.',
   path: '/tentang-kami',
   image: '/images/about-hero.webp',
   schema: aboutSchema

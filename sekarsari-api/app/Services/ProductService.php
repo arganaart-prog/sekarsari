@@ -279,7 +279,7 @@ class ProductService
             $this->applyProductFilters($query, $filters);
 
             // Generate dynamic FAQs based on city
-            $cityName = $filters['city'] ? (City::where('slug', $filters['city'])->value('name') ?: ucfirst($filters['city'])) : 'Seluruh Indonesia';
+            $cityName = $filters['city'] ? (City::where('slug', $filters['city'])->value('name') ?: ucfirst($filters['city'])) : 'Malang Raya';
             $faqs = [
                 [
                     'q' => "Apakah bisa kirim {$category->name} di {$cityName} hari ini?",

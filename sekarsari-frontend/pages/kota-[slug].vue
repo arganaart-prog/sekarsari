@@ -108,11 +108,11 @@ watch(() => route.params.slug, async () => {
 })
 
 const citySeoTitle = computed(() => data.value?.city
-  ? `Toko Bunga ${data.value.city.name} | Buket, Karangan Bunga & Bunga Papan`
-  : 'Toko Bunga Online Indonesia | Sekarsari Florist Malang')
+  ? `Toko Bunga ${data.value.city.name} | Florist Malang 24 Jam — Sekarsari Florist Malang`
+  : 'Florist Malang 24 Jam | Sekarsari Florist Malang')
 const citySeoDescription = computed(() => data.value?.city
   ? `Pesan buket bunga, karangan bunga, bunga papan, papan ucapan, bunga duka cita, bunga pernikahan, dan standing flower di ${data.value.city.name} melalui Sekarsari Florist Malang.`
-  : 'Sekarsari Florist Malang melayani pengiriman bunga ke berbagai kota di Indonesia.')
+  : 'Sekarsari Florist Malang — Florist Malang 24 Jam melayani pengiriman karangan bunga segar ke seluruh Malang Raya.')
 const cityKeywordServices = computed(() => {
   const city = data.value?.city?.name || 'kota Anda'
   const citySlug = data.value?.city?.slug
