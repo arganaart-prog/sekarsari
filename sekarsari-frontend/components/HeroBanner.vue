@@ -537,7 +537,7 @@ useHead({
               <i class="ri-truck-line text-lg"></i>
             </div>
             <div>
-              <h4 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">Fokus Area Malang</h4>
+              <h4 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">Seluruh Malang Raya</h4>
               <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-tight">Luar kota? Hubungi admin kami</p>
             </div>
           </div>

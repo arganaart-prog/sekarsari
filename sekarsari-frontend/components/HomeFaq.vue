@@ -17,7 +17,7 @@ const faqs = [
   {
     question: 'Apakah melayani pengiriman di Malang dan luar kota?',
     answer:
-      'Kami berfokus melayani penjualan dan pengiriman utama di area Malang Raya (Kota Malang, Kabupaten Malang, dan Kota Batu). Untuk pemesanan di luar kota Malang, silakan hubungi admin kami untuk informasi lebih lanjut.',
+      'Kami melayani pengiriman ke seluruh Malang Raya (Kota Malang, Kabupaten Malang, dan Kota Batu). Untuk pemesanan di luar kota Malang, silakan hubungi admin kami untuk informasi lebih lanjut.',
   },
   {
     question: 'Apakah bisa melihat foto hasil sebelum dikirim?',

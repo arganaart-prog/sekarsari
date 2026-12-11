@@ -14,6 +14,7 @@ const page = ref(Number.parseInt(route.query.page || '1', 10))
 const sub = ref(route.query.sub || '')
 const search = ref(route.query.search || '')
 const sort = ref(route.query.sort || 'latest')
+const budget = ref('')
 const city = ref(route.query.city || '')
 const refer = ref(route.query.refer || '')
 const isLocationModalOpen = ref(false)
@@ -156,8 +157,35 @@ function resetFilters() {
   sub.value = ''
   search.value = ''
   sort.value = 'latest'
+  budget.value = ''
   updateCatalog({ sub: '', search: '', sort: 'latest', page: 1 })
 }
+
+function resetToolbarFilters() {
+  budget.value = ''
+  if (sort.value !== 'latest') {
+    changeSort('latest')
+  }
+}
+
+const filteredProducts = computed(() => {
+  const items = data.value?.products?.data || []
+  if (!budget.value) return items
+  return items.filter((product) => {
+    const price = Number(product.promo_price || product.price || 0)
+    if (budget.value === 'low') return price > 0 && price < 500000
+    if (budget.value === 'med') return price >= 500000 && price <= 1000000
+    if (budget.value === 'high') return price > 1000000
+    return true
+  })
+})
+
+const displayedProductCount = computed(() => {
+  if (budget.value) return filteredProducts.value.length
+  return data.value?.products?.total ?? filteredProducts.value.length
+})
+
+const hasActiveToolbarFilter = computed(() => Boolean(budget.value) || sort.value !== 'latest')
 
 function goPage(nextPage) {
   updateCatalog({ page: nextPage })
@@ -309,31 +337,50 @@ useSeo({
         <template v-if="!(data.sections?.length && !sub && !search)">
           <div class="catalog-toolbar">
             <div class="catalog-results-info">
-              <span class="results-dot"></span>
-              <span class="results-count">{{ data.products.total || 0 }}</span>
-              <span class="results-label">Pilihan Produk</span>
+              <span class="results-icon" aria-hidden="true">
+                <i class="ri-layout-grid-line"></i>
+              </span>
+              <div class="results-text">
+                <div class="results-main">
+                  <span class="results-count">{{ displayedProductCount }}</span>
+                  <span class="results-label">Pilihan Produk</span>
+                </div>
+                <span v-if="budget" class="results-sub">Difilter berdasarkan rentang budget</span>
+              </div>
             </div>
 
             <div class="catalog-toolbar__filters">
-              <!-- Budget Filter Placeholder (as seen in screenshot) -->
               <div class="filter-group">
-                <select>
-                  <option value="">- Pilihan Budget -</option>
-                  <option value="low">Di bawah 500rb</option>
-                  <option value="med">500rb - 1jt</option>
-                  <option value="high">Di atas 1jt</option>
+                <i class="ri-wallet-3-line filter-icon" aria-hidden="true"></i>
+                <select v-model="budget" aria-label="Filter berdasarkan budget">
+                  <option value="">Semua Budget</option>
+                  <option value="low">Di bawah Rp 500rb</option>
+                  <option value="med">Rp 500rb – Rp 1jt</option>
+                  <option value="high">Di atas Rp 1jt</option>
                 </select>
+                <i class="ri-arrow-down-s-line filter-chevron" aria-hidden="true"></i>
               </div>
 
               <div class="filter-group">
-                <select :value="sort" @change="changeSort($event.target.value)">
-                  <option value="latest">- Urutkan -</option>
-                  <option value="latest">Terbaru</option>
+                <i class="ri-arrow-up-down-line filter-icon" aria-hidden="true"></i>
+                <select :value="sort" aria-label="Urutkan produk" @change="changeSort($event.target.value)">
+                  <option value="latest">Urutkan: Terbaru</option>
                   <option value="price_asc">Harga Terendah</option>
                   <option value="price_desc">Harga Tertinggi</option>
                   <option value="name_asc">Nama A-Z</option>
                 </select>
+                <i class="ri-arrow-down-s-line filter-chevron" aria-hidden="true"></i>
               </div>
+
+              <button
+                v-if="hasActiveToolbarFilter"
+                type="button"
+                class="filter-reset-btn"
+                @click="resetToolbarFilters"
+              >
+                <i class="ri-refresh-line"></i>
+                <span>Reset</span>
+              </button>
             </div>
           </div>
         </template>
@@ -401,8 +448,8 @@ useSeo({
         </div>
 
         <!-- GRID PRODUK STANDAR (Tampil jika sedang filter subkat, cari, atau tidak ada sections) -->
-        <div v-else-if="data.products.data.length" class="product-grid">
-          <div v-for="(product, index) in data.products.data" :key="product.id" class="product-slot">
+        <div v-else-if="filteredProducts.length" class="product-grid">
+          <div v-for="(product, index) in filteredProducts" :key="product.id" class="product-slot">
             <ProductCard :product="product" :loading="index < 8 ? 'eager' : 'lazy'" />
           </div>
         </div>
@@ -560,70 +607,148 @@ useSeo({
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 50px;
-  padding: 0 0 20px;
-  border-bottom: 1px solid #f1f1f1;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 40px;
+  padding: 16px 22px;
+  background: #ffffff;
+  border: 1px solid #f0e4e8;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(45, 21, 32, 0.04);
 }
 
 .catalog-results-info {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
-.results-dot {
-  width: 6px;
-  height: 6px;
-  background: #333;
-  border-radius: 50%;
+.results-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fdf2f5 0%, #fce7ee 100%);
+  border: 1px solid rgba(216, 106, 135, 0.18);
+  color: #b44565;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
 }
+
+.results-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.results-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
 .results-count {
   font-size: 20px;
   font-weight: 800;
-  color: #333;
+  color: #2d1520;
+  line-height: 1.1;
 }
 
 .results-label {
-  font-size: 16px;
-  color: #666;
+  font-size: 15px;
+  color: #6b535b;
+  font-weight: 600;
+}
+
+.results-sub {
+  font-size: 12px;
+  color: #b44565;
   font-weight: 600;
 }
 
 .catalog-toolbar__filters {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 12px;
+  flex-wrap: wrap;
+}
+
+.filter-group {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.filter-icon {
+  position: absolute;
+  left: 14px;
+  font-size: 16px;
+  color: #b44565;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.filter-chevron {
+  position: absolute;
+  right: 12px;
+  font-size: 18px;
+  color: #8a6d77;
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.2s ease;
 }
 
 .filter-group select {
+  appearance: none;
+  -webkit-appearance: none;
   height: 44px;
-  padding: 0 16px;
-  border: 1px solid #e5e5e5;
-  border-radius: 10px;
+  padding: 0 38px 0 40px;
+  border: 1px solid #eadbe0;
+  border-radius: 12px;
   font-size: 14px;
   font-weight: 600;
-  color: #666;
+  color: #2d1520;
   outline: none;
-  background-color: #f9f9f9;
+  background-color: #fdf9fa;
   cursor: pointer;
-  min-width: 160px;
+  min-width: 190px;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-group select:hover {
+  border-color: #d86a87;
+  background-color: #ffffff;
+}
+
+.filter-group select:focus {
+  border-color: #b44565;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(216, 106, 135, 0.14);
 }
 
 .filter-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   height: 44px;
-  padding: 0 20px;
-  border: none;
-  background: transparent;
-  color: #b45a72;
+  padding: 0 16px;
+  border: 1px solid #f0d7df;
+  background: #fdf2f5;
+  color: #b44565;
+  font-size: 13.5px;
   font-weight: 700;
-  border-radius: 10px;
+  border-radius: 12px;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: all 0.2s ease;
 }
 
 .filter-reset-btn:hover {
-  text-decoration: underline;
+  background: #b44565;
+  border-color: #b44565;
+  color: #ffffff;
 }
 
 /* MASTER GALLERY */
@@ -860,14 +985,11 @@ useSeo({
   .catalog-toolbar {
     flex-direction: row;
     align-items: center;
-  }
-
-  .catalog-toolbar__search {
-    flex: 1;
+    justify-content: space-between;
   }
 
   .catalog-toolbar__filters {
-    flex: 2;
+    justify-content: flex-end;
   }
 }
 

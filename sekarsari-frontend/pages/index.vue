@@ -126,6 +126,9 @@ onMounted(() => {
       <ConsultantCTA cityName="Malang" />
     </div>
 
+    <!-- FLORIST PROFESIONAL & TERBAIK -->
+    <HomeFloristIntro />
+
     <HomeCityShowcase />
 
     <!-- FAQ SECTION -->

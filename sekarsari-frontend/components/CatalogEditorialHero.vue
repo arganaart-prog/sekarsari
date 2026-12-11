@@ -23,6 +23,15 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['change-location'])
+
+const { waMainLink } = useSiteConfig()
+
+const waOrderLink = computed(() => {
+  const categoryText = props.title ? ` kategori ${props.title}` : ''
+  const cityText = props.cityName ? ` untuk pengiriman ke ${props.cityName}` : ''
+  const text = `Halo Sekarsari Florist Malang, saya ingin konsultasi & pesan${categoryText}${cityText}.`
+  return `${waMainLink.value}?text=${encodeURIComponent(text)}`
+})
 </script>
 
 <template>
@@ -64,10 +73,15 @@ const emit = defineEmits(['change-location'])
         </div>
 
         <div class="catalog-hero__actions">
-          <button class="catalog-hero__btn-primary" @click="emit('change-location')">
-            <i class="ri-map-pin-line"></i>
-            Ubah Lokasi Pengiriman
-          </button>
+          <a
+            :href="waOrderLink"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="catalog-hero__btn-primary"
+          >
+            <i class="ri-whatsapp-line"></i>
+            Pesan Sekarang via WhatsApp
+          </a>
         </div>
       </div>
 
@@ -236,6 +250,7 @@ const emit = defineEmits(['change-location'])
   color: #2d1520;
   font-size: 14px;
   cursor: pointer;
+  text-decoration: none;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   width: fit-content;
 }
@@ -306,6 +321,7 @@ const emit = defineEmits(['change-location'])
   font-weight: 700;
   font-size: 15px;
   cursor: pointer;
+  text-decoration: none;
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: 0 8px 20px rgba(216, 106, 135, 0.25);
   width: fit-content;

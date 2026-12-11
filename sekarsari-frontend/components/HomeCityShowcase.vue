@@ -13,9 +13,9 @@ const outsideCityWaLink = computed(() => {
       <div class="malang-service-card">
         <div class="malang-service-main">
           <span class="malang-service-kicker">Area Layanan Utama</span>
-          <h2 class="malang-service-title">Fokus Pengiriman Area Malang Raya</h2>
+          <h2 class="malang-service-title">Melayani Pengiriman ke Seluruh Malang Raya</h2>
           <p class="malang-service-desc">
-            Sekarsari Florist berfokus melayani pemesanan dan pengiriman karangan bunga segar untuk wilayah
+            Sekarsari Florist Malang melayani pengiriman karangan bunga segar ke seluruh Malang Raya, meliputi
             <strong>Kota Malang</strong>, <strong>Kabupaten Malang</strong>, dan <strong>Kota Batu</strong> dengan kualitas terjaga dan pengiriman tepat waktu.
           </p>
 
