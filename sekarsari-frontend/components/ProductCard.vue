@@ -19,6 +19,15 @@ const { handleImageLoad, handleImageError } = useImageLoadState(cardRoot)
 const getWhatsAppLink = (product) => {
   return getWhatsAppOrderLink(product)
 }
+
+const MAX_TITLE_LENGTH = 36
+const displayName = computed(() => {
+  const raw = String(props.product?.name || 'Produk').trim().replace(/\s+/g, ' ')
+  if (raw.length <= MAX_TITLE_LENGTH) return raw
+  const cut = raw.slice(0, MAX_TITLE_LENGTH)
+  const lastSpace = cut.lastIndexOf(' ')
+  return (lastSpace > 20 ? cut.slice(0, lastSpace) : cut).trim() + '...'
+})
 </script>
 
 <template>
@@ -41,8 +50,8 @@ const getWhatsAppLink = (product) => {
 
     <div class="product-card__body">
       <NuxtLink :to="productPath(product)" class="product-card__name-link">
-        <h2 class="product-card__name">
-          {{ product.name || 'Produk' }}
+        <h2 class="product-card__name" :title="product.name || 'Produk'">
+          {{ displayName }}
         </h2>
       </NuxtLink>
 
@@ -75,7 +84,6 @@ const getWhatsAppLink = (product) => {
           <p class="product-card__price">
             Rp {{ Number(product.price || 0).toLocaleString('id-ID') }}
           </p>
-          <p class="product-card__price-original invisible select-none">&nbsp;</p>
         </template>
       </div>
 
@@ -102,16 +110,17 @@ const getWhatsAppLink = (product) => {
   width: 100%;
   overflow: hidden;
   border-radius: 20px;
-  border: 2px solid #e7dcc5;
+  border: 1.5px solid #e7dcc5;
   background: white;
-  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.06);
-  transition: all 0.35s ease;
+  box-shadow: 0 4px 16px rgba(45, 21, 32, 0.05);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
   box-sizing: border-box;
 }
 
 .product-card:hover {
-  box-shadow: 0 12px 30px rgba(129, 41, 64, 0.08);
-  border-color: rgba(231, 220, 197, 0.8);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(129, 41, 64, 0.1);
+  border-color: #d8c6a2;
 }
 
 /* ── Image Area ── */
@@ -161,8 +170,9 @@ const getWhatsAppLink = (product) => {
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 8px 14px 12px;
+  padding: 12px 14px 14px;
   text-align: center;
+  border-top: 1px solid rgba(231, 220, 197, 0.45);
 }
 
 .product-card__name-link {
@@ -171,16 +181,19 @@ const getWhatsAppLink = (product) => {
 }
 
 .product-card__name {
-  font-size: 15px;
-  font-weight: 600;
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
   line-height: 1.35;
-  height: 2.7em; /* Force exactly 2 lines height */
-  color: #374151;
+  max-height: 2.7em;
+  color: #2d2528;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  transition: color 0.3s;
+  text-overflow: ellipsis;
+  word-break: break-word;
+  transition: color 0.25s ease;
 }
 
 .product-card__name-link:hover .product-card__name {
@@ -188,37 +201,44 @@ const getWhatsAppLink = (product) => {
 }
 
 .product-card__code {
-  margin-top: auto;
-  margin-bottom: 2px;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  color: #9ca3af;
+  display: inline-block;
+  align-self: center;
+  margin: 6px 0 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #faf6f7;
+  border: 1px solid #efe4e7;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #8a7379;
 }
 
 /* ── Price ── */
 .product-card__price-area {
   margin-top: auto;
-  margin-bottom: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding-top: 0px;
+  padding-top: 10px;
 }
 
 .product-card__price {
-  font-size: clamp(16px, 4vw, 20px);
+  margin: 0;
+  font-size: clamp(16px, 4vw, 19px);
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
   color: #812940;
 }
 
 .product-card__price-original {
-  margin-top: 2px;
-  font-size: 15px;
+  margin: 3px 0 0;
+  font-size: 13.5px;
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
   color: #ef4444;
   text-decoration: line-through;
 }
@@ -231,19 +251,21 @@ const getWhatsAppLink = (product) => {
   justify-content: center;
   gap: 6px;
   margin-top: 10px;
-  padding: 11px 10px;
+  padding: 10px 12px;
   border-radius: 10px;
+  border: 1px solid rgba(129, 41, 64, 0.08);
   background: #F5E7EA;
   color: #812940;
   font-size: 13px;
   font-weight: 700;
   line-height: 1.1;
   text-decoration: none;
-  transition: background 0.3s;
+  transition: background 0.25s ease, border-color 0.25s ease;
 }
 
 .product-card__cta:hover {
-  background: #E8CED3;
+  background: #ebd3d8;
+  border-color: rgba(129, 41, 64, 0.16);
 }
 
 .product-card__cta-icon {
@@ -269,13 +291,14 @@ const getWhatsAppLink = (product) => {
   }
 
   .product-card__body {
-    padding: 8px 10px 10px;
+    padding: 10px 10px 12px;
   }
 
   .product-card__name {
     font-size: 13px;
-    line-height: 1.25;
-    height: 2.5em; /* Force exactly 2 lines height on tablet/mobile */
+    line-height: 1.3;
+    height: 2.6em;
+    max-height: 2.6em;
   }
 
   .product-card__code {
