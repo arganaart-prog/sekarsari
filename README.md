@@ -1,6 +1,28 @@
 # Sekarsari Florist
 
-Website toko bunga online: **Laravel API** (`sekarsari-api`) + **Nuxt 4 frontend** (`sekarsari-frontend`).
+Website toko bunga online: **Laravel 12 API** (`sekarsari-api`) + **Nuxt 4 frontend** (`sekarsari-frontend`).
+
+## Spesifikasi Website
+
+| Komponen | Teknologi & Versi | Keterangan |
+|----------|-------------------|------------|
+| Backend / Admin CMS | Laravel 12 (`^12.0`), PHP 8.2+ | REST API + Panel Admin Blade |
+| Frontend (Publik) | Nuxt 4 (`4.2.1`), Vue 3 (`3.5.24`), Tailwind CSS | SSR via Node.js |
+| Database | MySQL / MariaDB | `products`, `categories`, `subcategories`, `cities`, `sizes`, `hero_banners`, `articles`, `testimonials`, `galleries`, `chat_messages` |
+| Integrasi AI | Google Gemini API | Generate artikel blog, deskripsi produk dari gambar, & AI Banner Prompt JSON |
+| Optimasi Gambar | `ImageService` (PHP GD / WebP) | Resize otomatis max lebar `1200px`, target kompresi `≤ 800 KB` (batas upload `8 MB`) |
+| Performa & Keamanan | `CacheService`, Rate Limiter, HTMLPurifier | Caching home/kategori/kota & paginasi API |
+
+## Estimasi Kapasitas untuk ±650 Produk
+
+- **Optimasi Otomatis:** Setiap gambar produk yang diupload (maks. `8 MB`, format `JPG`/`PNG`/`WebP`) otomatis di-resize maksimal lebar `1200 px` dan dikompresi (kualitas `85` → min `60`) dengan target ukuran di bawah `800 KB`.
+- **Kebutuhan Storage Gambar:**
+  - Rata-rata realistis (`150–400 KB`/foto): sekitar **130 MB – 260 MB** untuk 650 produk.
+  - Batas maksimal (`800 KB`/foto): sekitar **520 MB** + database MySQL ± `5–15 MB`.
+- **Performa Halaman:** Homepage hanya memuat `10–12` produk per kategori dengan cache aktif, dan halaman katalog/kota menggunakan paginasi `20` produk per halaman.
+- **Rekomendasi Server Deploy:**
+  - Backend: PHP 8.2+ (ekstensi `gd`/`imagick`, `pdo_mysql`, `fileinfo`), `upload_max_filesize = 16M`, `post_max_size = 32M`, RAM `1–2 GB`, Storage minimal `5 GB SSD`.
+  - Frontend: Vercel atau Node.js v20+ (RAM minimal `512 MB – 1 GB`).
 
 ## Arsitektur deploy (disarankan)
 

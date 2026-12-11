@@ -104,16 +104,6 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | CITY CRUD
-    |--------------------------------------------------------------------------
-    */
-    Route::get('/admin/cities', [AdminController::class, 'citiesPage'])->name('admin.cities');
-    Route::post('/admin/cities/store', [AdminController::class, 'storeCity'])->name('admin.cities.store');
-    Route::put('/admin/cities/{city}/update', [AdminController::class, 'updateCity'])->name('admin.cities.update');
-    Route::delete('/admin/cities/{city}/delete', [AdminController::class, 'destroyCity'])->name('admin.cities.destroy');
-
-    /*
-    |--------------------------------------------------------------------------
     | SIZE CRUD
     |--------------------------------------------------------------------------
     */

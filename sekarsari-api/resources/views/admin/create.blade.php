@@ -712,36 +712,6 @@
                 <section class="section-card">
                     <div class="section-header">
                         <div>
-                            <h2 class="section-title">Kota Tujuan</h2>
-                            <p class="section-desc">Pilih kota tempat produk ini akan tampil.</p>
-                        </div>
-
-                        <a href="{{ route('admin.cities') }}" class="btn-soft-clean">
-                            <i class="fas fa-city"></i>
-                            Kelola Kota
-                        </a>
-                    </div>
-
-                    <div class="city-picker">
-                        @forelse ($cities as $city)
-                            <label class="city-option">
-                                <input type="checkbox" name="city_ids[]" value="{{ $city->id }}">
-                                <span>{{ $city->name }}</span>
-                            </label>
-                        @empty
-                            <div class="text-muted">
-                                Belum ada kota. Tambahkan dulu di menu
-                                <a href="{{ route('admin.cities') }}">Kelola Kota</a>.
-                            </div>
-                        @endforelse
-                    </div>
-
-                    <div class="field-help">Pilih satu atau lebih kota agar produk muncul di area yang tepat.</div>
-                </section>
-
-                <section class="section-card">
-                    <div class="section-header">
-                        <div>
                             <h2 class="section-title">Harga Produk</h2>
                             <p class="section-desc">Harga utama wajib diisi. Harga coret dan harga promo bersifat opsional untuk menampilkan diskon.</p>
                         </div>
@@ -1071,11 +1041,6 @@ document.addEventListener('DOMContentLoaded', function() {
     function ensureProductContextSelected() {
         if (!categorySelect.value) {
             Swal.fire('Pilih kategori dulu', 'Kategori membantu AI mengenali apakah produk ini bunga papan, standing flower, buket, atau jenis lain.', 'warning');
-            return false;
-        }
-
-        if (selectedCityNames().length === 0) {
-            Swal.fire('Pilih kota tujuan dulu', 'Kota target wajib dipilih sebelum upload gambar agar AI tidak salah menyebut kota, misalnya Malang padahal produknya untuk Surabaya.', 'warning');
             return false;
         }
 

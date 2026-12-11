@@ -150,7 +150,6 @@
             <a href="{{ route('admin.products.create') }}" class="sidebar-link"><span class="sidebar-icon">➕</span> Tambah Produk</a>
             <a href="{{ route('admin.categories') }}" class="sidebar-link"><span class="sidebar-icon">🏷️</span> Kelola Kategori</a>
             <a href="{{ route('admin.sizes') }}" class="sidebar-link"><span class="sidebar-icon">📏</span> Kelola Ukuran</a>
-            <a href="{{ route('admin.cities') }}" class="sidebar-link"><span class="sidebar-icon">🏙️</span> Kelola Kota</a>
             <a href="{{ route('admin.products.bulk') }}" class="sidebar-link"><span class="sidebar-icon">📦</span> Tambah Banyak Produk</a>
         </nav>
     </aside>
@@ -238,22 +237,13 @@
                 <form action="{{ route('admin.heroBanners.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="row g-3">
-                        <div class="col-md-4">
+                        <div class="col-md-5">
                             <label class="form-label">Badge (Label Kecil)</label>
                             <input type="text" name="badge" id="createBadge" class="form-control" placeholder="Contoh: Sekarsari Florist Malang">
                         </div>
-                        <div class="col-md-5">
+                        <div class="col-md-7">
                             <label class="form-label">Judul Utama (Headline) *</label>
                             <input type="text" name="headline" id="createHeadline" class="form-control" required placeholder="Contoh: Keindahan yang Disampaikan dengan Penuh Ketulusan">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Target Kota (Opsional)</label>
-                            <select name="city_slug" class="form-select">
-                                <option value="">Semua Halaman (Global)</option>
-                                @foreach($cities as $city)
-                                    <option value="{{ $city->slug }}">{{ $city->name }}</option>
-                                @endforeach
-                            </select>
                         </div>
 
                         <div class="col-12">
@@ -382,16 +372,7 @@
                         <label class="form-label">Deskripsi</label>
                         <textarea name="description" id="editDescription" rows="2" class="form-control"></textarea>
                     </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Target Kota</label>
-                        <select name="city_slug" id="editCitySlug" class="form-select">
-                            <option value="">Semua Halaman (Global)</option>
-                            @foreach($cities as $city)
-                                <option value="{{ $city->slug }}">{{ $city->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-6 d-flex align-items-end">
+                    <div class="col-12 d-flex align-items-end">
                         <div class="form-check mb-2">
                             <input class="form-check-input" type="checkbox" name="is_active" id="editIsActive" value="1">
                             <label class="form-check-label fw-semibold" for="editIsActive">Aktifkan Slide</label>
@@ -449,7 +430,6 @@
         document.getElementById('editBadge').value = b.badge || '';
         document.getElementById('editHeadline').value = b.headline || '';
         document.getElementById('editDescription').value = b.description || '';
-        document.getElementById('editCitySlug').value = b.city_slug || '';
         document.getElementById('editIsActive').checked = Boolean(b.is_active);
         document.getElementById('editCta1Label').value = b.cta_primary_label || '';
         document.getElementById('editCta1Href').value = b.cta_primary_href || '';

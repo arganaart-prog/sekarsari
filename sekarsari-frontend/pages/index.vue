@@ -2,10 +2,8 @@
 import { ref, computed, onMounted } from 'vue'
 
 const homePromise = useApi('/home')
-const citiesPromise = useApi('/cities')
-await Promise.all([homePromise, citiesPromise])
+await homePromise
 const { data, pending, error } = homePromise
-const { data: citiesData } = citiesPromise
 const config = useRuntimeConfig()
 
 const findCat = (name) => {
@@ -16,14 +14,6 @@ const findCat = (name) => {
 
 const sections = computed(() => {
   return data.value?.products || []
-})
-
-const allCities = computed(() => {
-  return citiesData.value?.cities || []
-})
-
-const popularCities = computed(() => {
-  return allCities.value.filter(city => city.is_popular).slice(0, 6)
 })
 
 const homeSchema = computed(() => {
@@ -121,7 +111,7 @@ onMounted(() => {
     <Header />
 
     <!-- HERO BANNER -->
-    <HeroBanner :popularCities="popularCities" />
+    <HeroBanner />
 
     <!-- KATEGORI PRODUK -->
     <HomeKategori />
@@ -133,10 +123,10 @@ onMounted(() => {
 
     <!-- Consultant CTA -->
     <div class="container mx-auto px-4 mt-12 mb-12">
-      <ConsultantCTA cityName="seluruh Indonesia" />
+      <ConsultantCTA cityName="Malang" />
     </div>
 
-    <HomeCityShowcase :cities="allCities" />
+    <HomeCityShowcase />
 
     <!-- FAQ SECTION -->
     <HomeFaq />

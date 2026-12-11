@@ -15,9 +15,9 @@ const faqs = [
       'Bisa, selama area tujuan masih dalam jangkauan produksi dan pengiriman. Pesanan bunga papan hari ini diproses setelah detail pesanan dan pembayaran terkonfirmasi, dengan estimasi mengikuti antrean serta lokasi pengiriman.',
   },
   {
-    question: 'Apakah melayani pengiriman ke Malang dan kota lain?',
+    question: 'Apakah melayani pengiriman di Malang dan luar kota?',
     answer:
-      'Ya, Sekarsari melayani pengiriman bunga di Malang dan beberapa kota lain seperti Surabaya, Sidoarjo, Kediri, Bandung, serta area lain sesuai ketersediaan layanan. Tim kami akan membantu cek ongkir dan estimasi sebelum pesanan dikonfirmasi.',
+      'Kami berfokus melayani penjualan dan pengiriman utama di area Malang Raya (Kota Malang, Kabupaten Malang, dan Kota Batu). Untuk pemesanan di luar kota Malang, silakan hubungi admin kami untuk informasi lebih lanjut.',
   },
   {
     question: 'Apakah bisa melihat foto hasil sebelum dikirim?',

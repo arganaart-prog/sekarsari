@@ -332,9 +332,6 @@
             <a href="{{ route('admin.categories') }}" class="sidebar-link">
                 <span class="sidebar-icon">🏷️</span> Kelola Kategori
             </a>
-            <a href="{{ route('admin.cities') }}" class="sidebar-link">
-                <span class="sidebar-icon">🏙️</span> Kelola Kota
-            </a>
             <a href="{{ route('admin.products.bulk') }}" class="sidebar-link">
                 <span class="sidebar-icon">📦</span> Tambah Banyak Produk
             </a>

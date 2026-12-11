@@ -32,13 +32,14 @@ const defaultSlides = computed(() => [
     id: 'sekarsari-hero-utama',
     badge: 'Sekarsari Florist Malang',
     headline: 'Keindahan yang Disampaikan dengan Penuh Ketulusan',
-    description: 'Rangkaian bunga segar pilihan terbaik, dirangkai oleh florist profesional dan dikirim langsung ke tujuan Anda. Garansi kualitas premium & pengiriman tepat waktu ke seluruh Indonesia.',
+    description: 'Rangkaian bunga segar pilihan terbaik, dirangkai oleh florist profesional untuk area Malang Raya. Untuk pemesanan di luar kota, hubungi admin untuk informasi lebih lanjut.',
     desktopImage: '/images/showcase/hero-bouquet.webp',
     mobileImage: '/images/showcase/hero-bouquet.webp',
     alt: 'Sekarsari Bouquet – Sekarsari Florist Malang',
     ctaPrimary: {
-      label: 'Pilih Tujuan Pengiriman',
-      scrollTo: 'city-section',
+      label: 'Pesan Sekarang',
+      href: waMainLink.value,
+      external: true,
     },
     ctaSecondary: {
       label: 'Lihat Produk',
@@ -49,7 +50,7 @@ const defaultSlides = computed(() => [
     id: 'sekarsari-bunga-papan',
     badge: 'Karangan Bunga Papan · Sekarsari Florist Malang',
     headline: 'Karangan Bunga Papan Wedding, Ucapan & Duka Cita',
-    description: 'Dirangkai rapi oleh florist berpengalaman untuk pernikahan, grand opening, wisuda, hingga duka cita dengan pengiriman tepat waktu ke seluruh Indonesia.',
+    description: 'Dirangkai rapi oleh florist berpengalaman untuk pernikahan, grand opening, wisuda, hingga duka cita di Malang. Pesan luar kota? Hubungi admin kami.',
     desktopImage: '/images/showcase/hero-boards-wedding.webp',
     mobileImage: '/images/showcase/hero-boards-wedding.webp',
     alt: 'Karangan Bunga Papan – Sekarsari Florist Malang',
@@ -536,8 +537,8 @@ useHead({
               <i class="ri-truck-line text-lg"></i>
             </div>
             <div>
-              <h4 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">Pengiriman Tepat Waktu</h4>
-              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-tight">Melayani pengiriman ke seluruh Indonesia</p>
+              <h4 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">Fokus Area Malang</h4>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-tight">Luar kota? Hubungi admin kami</p>
             </div>
           </div>
       </div>

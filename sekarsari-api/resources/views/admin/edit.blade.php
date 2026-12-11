@@ -729,32 +729,6 @@
                                        id="productAdditionalSpecs">
                             </div>
 
-                            <div class="col-12">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <label class="form-label fw-semibold fs-6 mb-0">Kota Tujuan</label>
-                                    <a href="{{ route('admin.cities') }}" class="small text-decoration-none">
-                                        <i class="fas fa-city me-1"></i>Kelola kota
-                                    </a>
-                                </div>
-                                <div class="city-picker">
-                                    @forelse ($cities as $city)
-                                        <label class="city-option">
-                                            <input
-                                                type="checkbox"
-                                                name="city_ids[]"
-                                                value="{{ $city->id }}"
-                                                {{ $product->cities->contains('id', $city->id) ? 'checked' : '' }}>
-                                            <span>{{ $city->name }}</span>
-                                        </label>
-                                    @empty
-                                        <div class="text-muted">
-                                            Belum ada kota. Tambahkan dulu di menu <a href="{{ route('admin.cities') }}">Kelola Kota</a>.
-                                        </div>
-                                    @endforelse
-                                </div>
-                                <div class="form-text text-muted">Pilih kota tempat produk ini akan muncul di katalog kota.</div>
-                            </div>
-
                             <!-- PENJELASAN 3 HARGA -->
                             <div class="col-12">
                                 <div class="p-3 rounded-3" style="background: #fff8fa; border: 1px solid #f0dbe2; font-size: 0.85rem; color: #5b3b44;">
@@ -1110,16 +1084,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 icon: 'warning',
                 title: 'Pilih kategori dulu',
                 text: 'Kategori membantu AI mengenali apakah produk ini bunga papan, standing flower, buket, atau jenis lain.',
-                confirmButtonColor: '#AA617C'
-            });
-            return false;
-        }
-
-        if (selectedCityNames().length === 0) {
-            Swal.fire({
-                icon: 'warning',
-                title: 'Pilih kota tujuan dulu',
-                text: 'Kota target wajib dipilih sebelum upload gambar agar AI tidak salah menyebut kota.',
                 confirmButtonColor: '#AA617C'
             });
             return false;

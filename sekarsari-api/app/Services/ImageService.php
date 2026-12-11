@@ -9,7 +9,7 @@ use Illuminate\Validation\ValidationException;
 
 class ImageService
 {
-    private const ALLOWED_DIRECTORIES = ['products', 'articles', 'testimonials', 'cities'];
+    private const ALLOWED_DIRECTORIES = ['products', 'articles', 'testimonials', 'cities', 'hero-banners'];
 
     private const ALLOWED_MIME_TYPES = [
         'image/jpeg' => 'jpg',

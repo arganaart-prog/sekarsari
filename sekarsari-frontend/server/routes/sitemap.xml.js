@@ -74,16 +74,14 @@ export default defineEventHandler(async (event) => {
     ['/cara-pemesanan', '0.7'],
     ['/faq', '0.6'],
     ['/kontak', '0.6'],
-    ['/kota', '0.8'],
     ['/tentang-kami', '0.5'],
     ['/testimoni', '0.6'],
     ['/kebijakan-privasi', '0.3'],
     ['/syarat-ketentuan', '0.3']
   ].forEach(([path, priority]) => addUrl(path, now, priority, 'monthly'))
 
-  const [categories, citiesResponse, productsResponse, articlesResponse] = await Promise.allSettled([
+  const [categories, productsResponse, articlesResponse] = await Promise.allSettled([
     $fetch(`${apiBase}/categories`),
-    $fetch(`${apiBase}/cities`),
     $fetch(`${apiBase}/products?limit=10000`),
     $fetch(`${apiBase}/articles`)
   ])
@@ -93,11 +91,6 @@ export default defineEventHandler(async (event) => {
       if (category?.slug) addUrl(`/kategori/${category.slug}`, category.updated_at || now, '0.9', 'weekly')
     })
   }
-
-  const cities = citiesResponse.status === 'fulfilled' ? citiesResponse.value?.cities || [] : []
-  cities.forEach((city) => {
-    if (city?.slug) addUrl(`/kota-${city.slug}`, city.updated_at || now, city.is_popular ? '0.9' : '0.8', 'weekly')
-  })
 
   const products = productsResponse.status === 'fulfilled'
     ? (Array.isArray(productsResponse.value) ? productsResponse.value : productsResponse.value?.data || [])
