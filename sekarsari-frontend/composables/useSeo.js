@@ -180,9 +180,14 @@ export const getBusinessSchema = (config) => {
     openingHoursSpecification: [{
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-      opens: '03:00',
+      opens: '00:00',
       closes: '23:59'
     }],
+    areaServed: [
+      { '@type': 'City', name: 'Kota Malang' },
+      { '@type': 'AdministrativeArea', name: 'Kabupaten Malang' },
+      { '@type': 'City', name: 'Kota Batu' }
+    ],
     sameAs
   }
 }

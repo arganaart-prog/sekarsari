@@ -133,7 +133,11 @@ export default defineNuxtConfig({
       socialInstagram: process.env.NUXT_PUBLIC_SOCIAL_INSTAGRAM || "",
       socialTwitter: process.env.NUXT_PUBLIC_SOCIAL_TWITTER || "",
       socialFacebook: process.env.NUXT_PUBLIC_SOCIAL_FACEBOOK || "",
-      socialThreads: process.env.NUXT_PUBLIC_SOCIAL_THREADS || ""
+      socialThreads: process.env.NUXT_PUBLIC_SOCIAL_THREADS || "",
+      // Analytics & Ads Tracking (opsional via .env)
+      gtmId: process.env.NUXT_PUBLIC_GTM_ID || "",
+      gaId: process.env.NUXT_PUBLIC_GA_ID || "",
+      metaPixelId: process.env.NUXT_PUBLIC_META_PIXEL_ID || ""
     }
   }
 });
