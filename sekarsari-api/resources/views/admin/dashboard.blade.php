@@ -101,14 +101,62 @@
         .sidebar-link {
             display: flex;
             align-items: center;
-            gap: 0.8rem;
-            padding: 0.8rem 0.95rem;
+            gap: 0.7rem;
+            padding: 0.72rem 0.85rem;
             border-radius: 12px;
-            color: rgba(255, 255, 255, 0.7);
+            color: rgba(255, 255, 255, 0.74);
             text-decoration: none;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             font-weight: 600;
             transition: all 0.2s ease;
+        }
+
+        .sidebar-link-label {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .feature-help-btn {
+            width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            border: 1px solid rgba(170, 97, 124, 0.35);
+            background: rgba(170, 97, 124, 0.14);
+            color: var(--primary-dark);
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+            padding: 0;
+        }
+
+        .feature-help-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+            transform: scale(1.08);
+        }
+
+        .sidebar-link .feature-help-btn {
+            border-color: rgba(255, 255, 255, 0.28);
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+
+        .sidebar-link .feature-help-btn:hover {
+            background: #ffffff;
+            color: var(--primary-dark);
+        }
+
+        .feature-btn-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
         }
 
         .sidebar-link:hover {
@@ -685,12 +733,38 @@
 
         @media (max-width: 768px) {
             .main {
-                padding: 1rem;
+                padding: 0.85rem;
             }
 
             .topbar {
+                position: sticky;
+                top: 0;
+                z-index: 1020;
+                background: rgba(250, 247, 248, 0.92);
+                backdrop-filter: blur(10px);
+                margin: -0.85rem -0.85rem 1rem;
+                padding: 0.85rem;
+                border-bottom: 1px solid var(--border);
                 flex-direction: column;
                 align-items: stretch;
+            }
+
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.65rem;
+            }
+
+            .summary-grid .summary-card:last-child {
+                grid-column: span 2;
+            }
+
+            .summary-card {
+                padding: 0.9rem 1rem;
+                border-radius: 16px;
+            }
+
+            .summary-value {
+                font-size: 1.45rem;
             }
 
             .topbar-actions {
@@ -758,34 +832,54 @@
 
     <nav class="sidebar-nav">
         <a href="{{ route('admin.dashboard') }}" class="sidebar-link active">
-            <span class="sidebar-icon">📊</span> Dashboard
+            <span class="sidebar-icon">📊</span>
+            <span class="sidebar-link-label">Dashboard</span>
+            <button type="button" class="feature-help-btn" data-feature-title="Dashboard Produk" data-feature-desc="Halaman utama untuk melihat ringkasan produk, mencari & memfilter produk, mengubah harga, status aktif, best seller, serta mengelola seluruh katalog.">!</button>
         </a>
         <a href="{{ route('admin.heroBanners') }}" class="sidebar-link">
-            <span class="sidebar-icon">🖼️</span> Hero Banner
+            <span class="sidebar-icon">🖼️</span>
+            <span class="sidebar-link-label">Hero Banner</span>
+            <button type="button" class="feature-help-btn" data-feature-title="Hero Banner" data-feature-desc="Mengatur gambar banner utama di halaman depan website (desktop & mobile), termasuk fitur AI Prompt Generator untuk desain banner.">!</button>
         </a>
         <a href="{{ route('admin.testimonials.index') }}" class="sidebar-link">
-            <span class="sidebar-icon">⭐</span> Testimoni
+            <span class="sidebar-icon">⭐</span>
+            <span class="sidebar-link-label">Testimoni</span>
+            <button type="button" class="feature-help-btn" data-feature-title="Kelola Testimoni" data-feature-desc="Menambah, mengedit, dan menampilkan ulasan serta foto bukti kepuasan pelanggan di website.">!</button>
         </a>
         <a href="{{ route('admin.galleries.index') }}" class="sidebar-link">
-            <span class="sidebar-icon">🖼️</span> Kelola Galeri
+            <span class="sidebar-icon">🖼️</span>
+            <span class="sidebar-link-label">Kelola Galeri</span>
+            <button type="button" class="feature-help-btn" data-feature-title="Kelola Galeri" data-feature-desc="Mengunggah foto dokumentasi hasil rangkaian bunga Sekarsari Florist Malang untuk ditampilkan di halaman Galeri.">!</button>
         </a>
         <a href="{{ route('admin.articles.index') }}" class="sidebar-link">
-            <span class="sidebar-icon">📰</span> Artikel
+            <span class="sidebar-icon">📰</span>
+            <span class="sidebar-link-label">Artikel</span>
+            <button type="button" class="feature-help-btn" data-feature-title="Artikel & Blog" data-feature-desc="Membuat artikel tips bunga dan inspirasi hadiah untuk meningkatkan trafik organik Google (SEO).">!</button>
         </a>
         <a href="{{ route('admin.chats.index') }}" class="sidebar-link">
-            <span class="sidebar-icon">💬</span> Live Chat
+            <span class="sidebar-icon">💬</span>
+            <span class="sidebar-link-label">Live Chat</span>
+            <button type="button" class="feature-help-btn" data-feature-title="Live Chat" data-feature-desc="Memantau dan membalas pesan konsultasi dari pengunjung website secara langsung.">!</button>
         </a>
         <a href="{{ route('admin.products.create') }}" class="sidebar-link">
-            <span class="sidebar-icon">➕</span> Tambah Produk
+            <span class="sidebar-icon">➕</span>
+            <span class="sidebar-link-label">Tambah Produk</span>
+            <button type="button" class="feature-help-btn" data-feature-title="Tambah Produk Satuan" data-feature-desc="Menambah 1 produk baru lengkap dengan Crop & Zoom 1:1, AI Generator nama/deskripsi/SEO, harga promo, dan pilihan ukuran.">!</button>
         </a>
         <a href="{{ route('admin.categories') }}" class="sidebar-link">
-            <span class="sidebar-icon">🏷️</span> Kelola Kategori
+            <span class="sidebar-icon">🏷️</span>
+            <span class="sidebar-link-label">Kelola Kategori</span>
+            <button type="button" class="feature-help-btn" data-feature-title="Kelola Kategori & Logo" data-feature-desc="Mengatur kategori, subkategori, upload logo kategori, dan tipe tampilan di HP (Slider atau Grid).">!</button>
         </a>
         <a href="{{ route('admin.sizes') }}" class="sidebar-link">
-            <span class="sidebar-icon">📏</span> Kelola Ukuran
+            <span class="sidebar-icon">📏</span>
+            <span class="sidebar-link-label">Kelola Ukuran</span>
+            <button type="button" class="feature-help-btn" data-feature-title="Kelola Ukuran Produk" data-feature-desc="Menyimpan daftar ukuran standar per kategori (misal P x L bunga papan) agar saat input produk tinggal pilih dari dropdown.">!</button>
         </a>
         <a href="{{ route('admin.products.bulk') }}" class="sidebar-link">
-            <span class="sidebar-icon">📦</span> Tambah Banyak Produk
+            <span class="sidebar-icon">📦</span>
+            <span class="sidebar-link-label">Tambah Banyak Produk</span>
+            <button type="button" class="feature-help-btn" data-feature-title="Tambah Banyak Produk" data-feature-desc="Menambahkan banyak produk sekaligus dalam satu form, lengkap dengan fitur Crop & Zoom 1:1 di setiap foto.">!</button>
         </a>
     </nav>
 </aside>
@@ -800,8 +894,11 @@
             </div>
         </div>
 
-        <div class="topbar-actions d-flex gap-2">
-            <a href="{{ route('admin.products.create') }}" class="btn-primary-lite">+ Produk</a>
+        <div class="topbar-actions d-flex gap-2 align-items-center">
+            <div class="feature-btn-group">
+                <a href="{{ route('admin.products.create') }}" class="btn-primary-lite">+ Produk</a>
+                <button type="button" class="feature-help-btn" data-feature-title="Tambah Produk Baru" data-feature-desc="Buka halaman tambah produk baru dengan fitur Crop & Zoom 1:1 dan Generate Nama/Deskripsi/SEO pakai AI.">!</button>
+            </div>
 
             <form action="{{ route('admin.logout') }}" method="POST">
                 @csrf
@@ -812,22 +909,35 @@
 
     <section class="summary-grid">
         <div class="summary-card">
-            <div class="summary-label">Total Produk</div>
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="summary-label">Total Produk</div>
+                <button type="button" class="feature-help-btn" data-feature-title="Total Produk" data-feature-desc="Menampilkan total seluruh produk yang tersimpan di katalog website (baik yang berstatus aktif maupun nonaktif).">!</button>
+            </div>
             <div class="summary-value">{{ $products->total() }}</div>
         </div>
 
         <div class="summary-card">
-            <div class="summary-label">Halaman Saat Ini</div>
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="summary-label">Halaman Saat Ini</div>
+                <button type="button" class="feature-help-btn" data-feature-title="Produk di Halaman Ini" data-feature-desc="Jumlah item produk yang sedang tampil pada halaman tabel saat ini sesuai filter atau pagination.">!</button>
+            </div>
             <div class="summary-value">{{ $products->count() }}</div>
         </div>
 
         <div class="summary-card">
-            <div class="summary-label">Kategori</div>
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="summary-label">Kategori</div>
+                <button type="button" class="feature-help-btn" data-feature-title="Jumlah Kategori" data-feature-desc="Total kategori utama yang terdaftar untuk mengelompokkan produk di website.">!</button>
+            </div>
             <div class="summary-value">{{ $categories->count() }}</div>
         </div>
     </section>
 
     <section class="panel filter-panel">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-bold text-uppercase" style="color: var(--primary-dark); letter-spacing:0.03em;">Filter &amp; Pencarian</span>
+            <button type="button" class="feature-help-btn" data-feature-title="Filter &amp; Pencarian Produk" data-feature-desc="Gunakan kolom ini untuk mencari produk berdasarkan nama atau kode produk (contoh: MLG-DK-0001), atau menyaring berdasarkan kategori tertentu.">!</button>
+        </div>
         <form method="GET" class="row g-2 align-items-end">
             <div class="col-lg-6">
                 <label class="form-label">Cari Produk</label>
@@ -869,10 +979,22 @@
             </div>
 
             <div class="toolbar">
-                <button type="button" id="regenerateCodesBtn" class="btn-soft">Regenerate Kode</button>
-                <button type="button" id="openGenerateAllModal" class="btn-soft">Generate Harga Coret</button>
-                <button type="button" id="bulkResetDiscount" class="btn-soft">Reset Harga Coret</button>
-                <a href="{{ route('admin.products.bulk') }}" class="btn-primary-lite">Tambah Banyak</a>
+                <div class="feature-btn-group">
+                    <button type="button" id="regenerateCodesBtn" class="btn-soft">Regenerate Kode</button>
+                    <button type="button" class="feature-help-btn" data-feature-title="Regenerate Kode Produk" data-feature-desc="Menyusun ulang kode unik (product_code) seluruh produk secara otomatis berdasarkan kode kota dan subkategori.">!</button>
+                </div>
+                <div class="feature-btn-group">
+                    <button type="button" id="openGenerateAllModal" class="btn-soft">Generate Harga Coret</button>
+                    <button type="button" class="feature-help-btn" data-feature-title="Generate Harga Coret Massal" data-feature-desc="Membuat harga coret (harga sebelum diskon) secara otomatis untuk semua produk agar tampilan katalog lebih menarik seperti sedang promo.">!</button>
+                </div>
+                <div class="feature-btn-group">
+                    <button type="button" id="bulkResetDiscount" class="btn-soft">Reset Harga Coret</button>
+                    <button type="button" class="feature-help-btn" data-feature-title="Reset Harga Coret" data-feature-desc="Menghapus semua harga coret/promo secara massal sehingga seluruh produk kembali hanya menampilkan harga normal.">!</button>
+                </div>
+                <div class="feature-btn-group">
+                    <a href="{{ route('admin.products.bulk') }}" class="btn-primary-lite">Tambah Banyak</a>
+                    <button type="button" class="feature-help-btn" data-feature-title="Tambah Banyak Produk" data-feature-desc="Upload beberapa produk sekaligus dalam satu halaman dengan fitur Crop & Zoom 1:1 untuk setiap gambar.">!</button>
+                </div>
             </div>
         </div>
 
@@ -1519,5 +1641,26 @@
 </script>
 
 @include('admin.partials.notifications')
+<script>
+document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.feature-help-btn');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const title = btn.dataset.featureTitle || 'Info Fitur';
+    const desc = btn.dataset.featureDesc || '';
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            icon: 'info',
+            title: title,
+            text: desc,
+            confirmButtonText: 'Mengerti',
+            confirmButtonColor: '#812940'
+        });
+    } else {
+        alert(title + '\n\n' + desc);
+    }
+});
+</script>
 </body>
 </html>
