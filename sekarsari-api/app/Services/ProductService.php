@@ -525,7 +525,10 @@ class ProductService
             $data['image'] = $this->imageService->upload($imageFile);
         }
 
-        $data['product_code'] = $this->generateProductCode($data['subcategory_id'] ?? null, $cityIds);
+        $data['product_code'] = $this->generateProductCode(
+            (int) $data['category_id'],
+            isset($data['subcategory_id']) ? (int) $data['subcategory_id'] : null
+        );
         $data['best_seller']  = !empty($data['best_seller']) ? 1 : 0;
         $data = $this->prepareSeoFields($data);
 
@@ -597,7 +600,7 @@ class ProductService
         $clone->created_at   = now();
         $clone->updated_at   = now();
         $cloneCityIds = $product->cities()->pluck('cities.id')->all();
-        $clone->product_code = $this->generateProductCode($product->subcategory_id, $cloneCityIds);
+        $clone->product_code = $this->generateProductCode($product->category_id, $product->subcategory_id);
         $clone->best_seller  = false;
         $clone->status       = 'active';
         $clone->image        = $this->imageService->duplicate($product->image);
@@ -692,53 +695,89 @@ class ProductService
      * GENERATE PRODUCT CODE
      * =============================================== */
 
-    /**
-     * Format Opsi C: {KOTA}-{SUBKAT}-{SEQ}
-     * Contoh: SBY-DK-0001, JKT-WD-0012, SBY-0001
-     */
-    public function generateProductCode(?int $subcategoryId, array $cityIds = []): string
+    public function generateProductCode(?int $categoryId, ?int $subcategoryId = null): string
     {
-        $parts = [];
+        $subcategory = $subcategoryId
+            ? Subcategory::with('category')->find($subcategoryId)
+            : null;
+        $category = $categoryId
+            ? Category::find($categoryId)
+            : $subcategory?->category;
 
-        // ── City code (dari kota pertama yang dipilih)
-        if (!empty($cityIds)) {
-            $city = City::find($cityIds[0]);
-            if ($city && $city->code_prefix) {
-                $parts[] = strtoupper($city->code_prefix);
+        if ($subcategory && $category && (int) $subcategory->category_id !== (int) $category->id) {
+            $subcategory = null;
+        }
+
+        $fullPrefix = $this->buildProductCodePrefix($category, $subcategory);
+        $highestSequence = Product::where('product_code', 'LIKE', $fullPrefix . '-%')
+            ->pluck('product_code')
+            ->reduce(function (int $highest, string $code) use ($fullPrefix): int {
+                if (preg_match('/^' . preg_quote($fullPrefix, '/') . '-([0-9]+)$/', $code, $matches)) {
+                    return max($highest, (int) $matches[1]);
+                }
+
+                return $highest;
+            }, 0);
+
+        return $fullPrefix . '-' . str_pad((string) ($highestSequence + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    private function buildProductCodePrefix(?Category $category, ?Subcategory $subcategory): string
+    {
+        if (!$category) {
+            return 'PRD';
+        }
+
+        $categorySlug = Str::slug($category->name);
+        $subcategorySlug = $subcategory ? Str::slug($subcategory->slug ?: $subcategory->name) : '';
+
+        if ($subcategory && str_contains($categorySlug, 'bunga-papan')) {
+            $bungaPapanPrefixes = [
+                'duka' => 'BPC',
+                'duka-cita' => 'BPC',
+                'wedding' => 'BPW',
+                'pernikahan' => 'BPW',
+                'congratulations' => 'BPG',
+                'ulang-tahun' => 'BPU',
+            ];
+
+            if (isset($bungaPapanPrefixes[$subcategorySlug])) {
+                return $bungaPapanPrefixes[$subcategorySlug];
+            }
+
+            $legacyPrefixes = [
+                'PP-DK' => 'BPC',
+                'PP-WD' => 'BPW',
+                'PP-CG' => 'BPG',
+                'PP-UT' => 'BPU',
+            ];
+            $legacyPrefix = strtoupper((string) $subcategory->code_prefix);
+
+            if (isset($legacyPrefixes[$legacyPrefix])) {
+                return $legacyPrefixes[$legacyPrefix];
             }
         }
 
-        // ── Subcategory code (2 huruf terakhir dari code_prefix, misal PP-DK → DK)
-        if ($subcategoryId) {
-            $sub = Subcategory::find($subcategoryId);
-            if ($sub && $sub->code_prefix) {
-                $raw = strtoupper($sub->code_prefix);
-                // Ambil bagian terakhir setelah dash, misal PP-DK → DK
-                $subCode = str_contains($raw, '-') ? Str::afterLast($raw, '-') : $raw;
-                $parts[] = $subCode;
-            }
+        $categoryPrefix = $this->nameCode($category->name, 3);
+        $subcategoryPrefix = $subcategory ? $this->nameCode($subcategory->name, 2) : '';
+        $prefix = $categoryPrefix . $subcategoryPrefix;
+
+        return $prefix !== '' ? $prefix : 'PRD';
+    }
+
+    private function nameCode(string $name, int $maxLength): string
+    {
+        $normalized = trim(preg_replace('/[^A-Za-z0-9 ]/', ' ', Str::ascii($name)) ?? '');
+        $words = preg_split('/\s+/', $normalized, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        if (count($words) === 1) {
+            return strtoupper(substr($words[0], 0, $maxLength));
         }
 
-        // Jika tidak ada kota dan tidak ada subkategori, pakai prefix default
-        if (empty($parts)) {
-            $parts[] = 'PRD';
-        }
-
-        $fullPrefix = implode('-', $parts);
-
-        // ── Sequence: cari nomor terakhir dengan prefix yang sama
-        $lastCode = Product::where('product_code', 'LIKE', $fullPrefix . '-%')
-            ->orderBy('id', 'desc')
-            ->value('product_code');
-
-        if (!$lastCode) {
-            return $fullPrefix . '-0001';
-        }
-
-        $num    = (int) substr($lastCode, strrpos($lastCode, '-') + 1);
-        $newNum = $num + 1;
-
-        return $fullPrefix . '-' . str_pad((string)$newNum, 4, '0', STR_PAD_LEFT);
+        return strtoupper(substr(implode('', array_map(
+            static fn (string $word): string => substr($word, 0, 1),
+            $words
+        )), 0, $maxLength));
     }
 
     /* ===============================================

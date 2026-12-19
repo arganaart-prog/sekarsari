@@ -40,6 +40,7 @@
 
         .admin-layout {
             min-height: 100vh;
+            width: 100%;
             display: flex;
         }
 
@@ -188,7 +189,8 @@
         }
 
         .main {
-            width: 100%;
+            flex: 1 1 0;
+            min-width: 0;
             margin-left: 270px;
             padding: 1.75rem 2rem;
             min-height: 100vh;
@@ -409,6 +411,28 @@
             margin: 0;
         }
 
+        .desktop-table .table {
+            width: 100%;
+            table-layout: fixed;
+        }
+
+        .desktop-table .table th:nth-child(1),
+        .desktop-table .table td:nth-child(1) { width: 5%; }
+        .desktop-table .table th:nth-child(2),
+        .desktop-table .table td:nth-child(2) { width: 10%; }
+        .desktop-table .table th:nth-child(3),
+        .desktop-table .table td:nth-child(3) { width: 11%; }
+        .desktop-table .table th:nth-child(4),
+        .desktop-table .table td:nth-child(4) { width: 25%; }
+        .desktop-table .table th:nth-child(5),
+        .desktop-table .table td:nth-child(5) { width: 16%; }
+        .desktop-table .table th:nth-child(6),
+        .desktop-table .table td:nth-child(6) { width: 14%; }
+        .desktop-table .table th:nth-child(7),
+        .desktop-table .table td:nth-child(7) { width: 11%; }
+        .desktop-table .table th:nth-child(8),
+        .desktop-table .table td:nth-child(8) { width: 8%; }
+
         .table thead th {
             background: #faf8f9;
             color: var(--muted);
@@ -426,6 +450,7 @@
             font-size: 0.94rem;
             padding: 1rem 0.75rem;
             border-bottom: 1px solid var(--border);
+            overflow-wrap: anywhere;
         }
 
         .table-hover tbody tr:hover {
@@ -1006,14 +1031,14 @@
                 <table class="table table-hover align-middle">
                     <thead>
                         <tr>
-                            <th style="width:70px">No</th>
-                            <th style="width:82px">Gambar</th>
-                            <th style="width:130px">Kode</th>
+                            <th>No</th>
+                            <th>Gambar</th>
+                            <th>Kode</th>
                             <th>Produk</th>
-                            <th style="width:170px">Kategori</th>
-                            <th style="width:160px">Harga</th>
-                            <th style="width:110px">Dibuat</th>
-                            <th style="width:90px" class="text-center">Aksi</th>
+                            <th>Kategori</th>
+                            <th>Harga</th>
+                            <th>Dibuat</th>
+                            <th class="text-center">Aksi</th>
                         </tr>
                     </thead>
 
