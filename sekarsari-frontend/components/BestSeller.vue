@@ -79,11 +79,11 @@ function stopAutoSlide() {
         Koleksi Terlaris Kami
       </h2>
       <p class="text-[#8A5A6B] text-center mb-8">
-        Produk pilihan terbaik pelanggan Sekarsari
+        Produk yang paling banyak dipesan di Sekarsari Florist
       </p>
 
       <div v-if="loading" class="text-center text-[#6C3A50] py-10 text-xl">
-        Memuat koleksi terbaik...
+        Memuat produk...
       </div>
 
       <div

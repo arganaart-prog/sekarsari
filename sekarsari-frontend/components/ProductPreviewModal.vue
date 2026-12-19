@@ -127,7 +127,7 @@ const getWhatsAppLink = computed(() => {
                     <div class="spec-body">
                       <h4 class="spec-title">Rangkaian Bunga</h4>
                       <p class="spec-desc">
-                        {{ product.flower_type || 'Kombinasi bunga segar berkualitas tinggi pilihan florist.' }}
+                        {{ product.flower_type || 'Hubungi admin untuk informasi jenis bunga.' }}
                       </p>
                     </div>
                   </div>
@@ -140,7 +140,7 @@ const getWhatsAppLink = computed(() => {
                     <div class="spec-body">
                       <h4 class="spec-title">Ukuran Rangkaian</h4>
                       <p class="spec-desc">
-                        {{ product.size || 'Ukuran standar rangkaian bunga premium Sekarsari.' }}
+                        {{ product.size || 'Hubungi admin untuk informasi ukuran produk.' }}
                       </p>
                     </div>
                   </div>
@@ -153,7 +153,7 @@ const getWhatsAppLink = computed(() => {
                     <div class="spec-body">
                       <h4 class="spec-title">Kemasan & Aksesoris</h4>
                       <p class="spec-desc">
-                        {{ product.additional_specs || 'Kertas wrapping premium, pita satin elegan, gratis kartu ucapan.' }}
+                        {{ product.additional_specs || 'Tanyakan pilihan kemasan dan kartu ucapan kepada admin.' }}
                       </p>
                     </div>
                   </div>

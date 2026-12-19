@@ -94,7 +94,7 @@
               <span>Tags</span>
               <div>
                 <span>{{ article?.category }}</span>
-                <span>Inspirasi</span>
+                <span>Tips Bunga</span>
               </div>
             </div>
 
@@ -139,7 +139,7 @@
               <!-- PROMO CARD -->
               <section class="sidebar-promo">
                 <h3>Konsultasi Rangkaian</h3>
-                <p>Dapatkan rekomendasi bunga yang sesuai momen, budget, dan lokasi pengiriman.</p>
+                <p>Pilih produk sesuai jenis acara, anggaran, dan alamat pengiriman.</p>
                 <NuxtLink to="/produk">
                   Lihat Katalog
                 </NuxtLink>
@@ -238,7 +238,7 @@ const copyArticleLink = async () => {
 
 const articleDescription = computed(() => article.value
   ? trimText(article.value.excerpt || article.value.content || article.value.title, 155)
-  : 'Artikel inspirasi bunga dari Sekarsari Florist Malang.')
+  : 'Tips memilih dan merawat bunga dari Sekarsari Florist Malang.')
 const articleSchema = computed(() => article.value && ({
   '@context': 'https://schema.org',
   '@type': 'Article',

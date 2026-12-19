@@ -15,13 +15,12 @@
             </div>
             <div class="flex-1 min-w-0">
               <h3 class="footer-brand-title text-2xl lg:text-3xl font-bold leading-tight whitespace-nowrap">Sekarsari Florist<br />Malang</h3>
-              <p class="footer-brand-subtitle text-base lg:text-lg text-white/85 mt-1 leading-tight whitespace-nowrap">Fresh Flower Everyday</p>
+              <p class="footer-brand-subtitle text-base lg:text-lg text-white/85 mt-1 leading-tight whitespace-nowrap">Florist Malang 24 Jam</p>
             </div>
           </div>
 
           <p class="text-base text-white/90 leading-relaxed max-w-sm mb-6">
-            Sekarsari Florist Malang menyediakan bucket bunga, bunga papan, dan rangkaian premium
-            dengan pengerjaan cepat & kualitas terbaik.
+            Pesan buket bunga, bunga papan, standing flower, dan bunga meja di Sekarsari Florist Malang. Pengiriman tersedia di Malang Raya.
           </p>
 
           <!-- SOSMED pindah ke bawah brand -->

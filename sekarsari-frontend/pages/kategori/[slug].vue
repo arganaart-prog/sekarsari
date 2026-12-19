@@ -267,21 +267,23 @@ const heroDescription = computed(() => {
   const context = subName || categoryName
   
   if (context.toLowerCase().includes('duka')) {
-    return `Sampaikan rasa belasungkawa terdalam Anda dengan karangan bunga papan duka cita yang elegan dan penuh makna. Melayani pengiriman cepat ke ${cityName.value || 'seluruh Malang Raya'}.`
+    return `Pesan bunga papan duka cita di ${cityName.value || 'Malang Raya'}. Lihat pilihan produk dan hubungi admin untuk mengecek harga serta jadwal pengiriman.`
   }
   if (context.toLowerCase().includes('wedding') || context.toLowerCase().includes('pernikahan')) {
-    return `Rayakan kebahagiaan momen spesial dengan karangan bunga papan pernikahan yang indah dan meriah. Desain eksklusif untuk hari istimewa di ${cityName.value || 'Malang Raya'}.`
+    return `Pesan bunga papan pernikahan di ${cityName.value || 'Malang Raya'}. Hubungi admin untuk informasi desain, harga, dan jadwal pengiriman.`
   }
-  return `Pesan karangan bunga segar pilihan terbaik untuk ${context}. Pengiriman cepat, tepat waktu, dan bergaransi kualitas premium ke ${cityName.value || 'seluruh Malang Raya'}.`
+  return `Pesan ${context} di Sekarsari Florist Malang. Hubungi admin untuk informasi produk, harga, dan pengiriman di ${cityName.value || 'Malang Raya'}.`
 })
 
 const hasLowValueQuery = computed(() => Boolean(search.value || sort.value !== 'latest' || page.value > 1 || city.value))
+const { trimText } = useSeoUtils()
 const categorySeoTitle = computed(() => {
-  const title = heroTitle.value || 'Katalog Bunga'
-  return `${title} | Florist Malang 24 Jam — Sekarsari Florist Malang`
+  const title = heroTitle.value || 'Katalog Bunga Malang'
+  const localTitle = title.toLowerCase().includes('malang') ? title : `${title} Malang`
+  return trimText(`${localTitle} | Sekarsari Florist`, 60).replace(/\.$/, '')
 })
 const categorySeoDescription = computed(() => {
-  return heroDescription.value || 'Jelajahi katalog bunga Sekarsari Florist Malang (Florist Malang 24 Jam) untuk karangan bunga, buket, dan bunga papan dengan pengiriman ke seluruh Malang Raya.'
+  return heroDescription.value || 'Lihat katalog buket bunga, bunga papan, dan standing flower Sekarsari Florist Malang. Pengiriman tersedia di Malang Raya.'
 })
 const config = useRuntimeConfig()
 const schemaSiteUrl = computed(() => {
@@ -489,7 +491,7 @@ useSeo({
             <div class="section-head">
               <span class="section-badge">Rekomendasi</span>
               <h2>Anda Mungkin Suka</h2>
-              <p>Jelajahi koleksi unik lainnya di {{ data.filters.city || 'Malang Raya' }} untuk menyempurnakan hadiah Anda.</p>
+              <p>Lihat produk kategori lain yang tersedia di {{ data.filters.city || 'Malang Raya' }}.</p>
             </div>
             <div class="product-grid">
               <div v-for="(product, index) in data.recommended" :key="product.id" class="product-slot">

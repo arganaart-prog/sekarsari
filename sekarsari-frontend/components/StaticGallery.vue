@@ -3,7 +3,7 @@
     <div class="gallery-container">
       <div class="gallery-head">
         <h2>Galeri Sekarsari</h2>
-        <p>Dokumentasi hasil karya terbaik kami untuk pelanggan setia Sekarsari Florist.</p>
+        <p>Foto buket bunga, bunga papan, dan rangkaian bunga dari Sekarsari Florist Malang.</p>
       </div>
 
       <div

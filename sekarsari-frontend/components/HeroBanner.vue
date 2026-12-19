@@ -31,11 +31,11 @@ const defaultSlides = computed(() => [
   {
     id: 'sekarsari-hero-utama',
     badge: 'Sekarsari Florist Malang',
-    headline: 'Keindahan yang Disampaikan dengan Penuh Ketulusan',
-    description: 'Rangkaian bunga segar pilihan terbaik, dirangkai oleh florist profesional untuk area Malang Raya. Untuk pemesanan di luar kota, hubungi admin untuk informasi lebih lanjut.',
+    headline: 'Florist Malang 24 Jam',
+    description: 'Pesan buket bunga, bunga papan, dan standing flower di Sekarsari Florist Malang. Pengiriman tersedia di Kota Malang, Kabupaten Malang, dan Kota Batu.',
     desktopImage: '/images/showcase/hero-bouquet.webp',
     mobileImage: '/images/showcase/hero-bouquet.webp',
-    alt: 'Sekarsari Bouquet – Sekarsari Florist Malang',
+    alt: 'Rangkaian bunga Sekarsari Florist Malang',
     ctaPrimary: {
       label: 'Pesan Sekarang',
       href: waMainLink.value,
@@ -49,8 +49,8 @@ const defaultSlides = computed(() => [
   {
     id: 'sekarsari-bunga-papan',
     badge: 'Karangan Bunga Papan · Sekarsari Florist Malang',
-    headline: 'Karangan Bunga Papan Wedding, Ucapan & Duka Cita',
-    description: 'Dirangkai rapi oleh florist berpengalaman untuk pernikahan, grand opening, wisuda, hingga duka cita di Malang. Pesan luar kota? Hubungi admin kami.',
+    headline: 'Bunga Papan Malang untuk Berbagai Acara',
+    description: 'Pesan bunga papan duka cita, wedding, grand opening, wisuda, dan ucapan selamat. Pengiriman tersedia di Malang Raya.',
     desktopImage: '/images/showcase/hero-boards-wedding.webp',
     mobileImage: '/images/showcase/hero-boards-wedding.webp',
     alt: 'Karangan Bunga Papan – Sekarsari Florist Malang',
@@ -67,11 +67,11 @@ const defaultSlides = computed(() => [
   {
     id: 'sekarsari-bouquet-premium',
     badge: 'Hand Bouquet & Dekorasi Bunga',
-    headline: 'Sentuhan Elegan untuk Setiap Perayaan',
-    description: 'Temukan rangkaian hand bouquet, bunga meja, dan standing flower berkualitas premium dari Sekarsari Florist Malang.',
+    headline: 'Buket Bunga Malang',
+    description: 'Pilih buket bunga, bunga meja, atau standing flower. Hubungi admin untuk informasi desain, harga, dan jadwal pengiriman di Malang Raya.',
     desktopImage: '/images/showcase/hero-bouquet-premium.webp',
     mobileImage: '/images/showcase/hero-bouquet-premium.webp',
-    alt: 'Hand Bouquet Premium – Sekarsari Florist Malang',
+    alt: 'Buket bunga Malang dari Sekarsari Florist',
     ctaPrimary: {
       label: 'Lihat Produk',
       scrollTo: 'products',
@@ -527,8 +527,8 @@ useHead({
               <i class="ri-flower-line text-lg"></i>
             </div>
             <div>
-              <h4 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">Garansi Kualitas Premium</h4>
-              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-tight">Rangkaian bunga segar pilihan terbaik</p>
+              <h4 class="text-xs sm:text-sm font-bold text-slate-900 leading-tight">Pilihan Rangkaian Bunga</h4>
+              <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-tight">Buket dan bunga papan untuk Malang Raya</p>
             </div>
           </div>
 

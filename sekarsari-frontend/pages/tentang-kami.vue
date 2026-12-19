@@ -21,14 +21,14 @@
                 class="text-4xl sm:text-5xl lg:text-[3.6rem] xl:text-[4.2rem] font-semibold text-[#3f202b] mb-5 leading-[1.1]"
                 style="font-family: 'Playfair Display', serif;"
               >
-                Merangkai Keindahan,<br/>
+                Florist Malang<br/>
                 <span class="text-[#AA617C] italic font-normal">
-                  Menyampaikan Perasaan
+                  Buka 24 Jam
                 </span>
               </h1>
 
               <p class="text-sm sm:text-base text-[#6b585f] leading-relaxed mb-8 max-w-lg mx-auto lg:mx-0">
-                Setiap bunga yang kami rangkai bukan sekadar hadiah, tetapi pesan penuh makna yang dirangkai oleh florist profesional untuk orang-orang terkasih.
+                Pesan buket bunga, bunga papan, standing flower, dan rangkaian bunga di Sekarsari Florist Malang. Pengiriman tersedia di Malang Raya.
               </p>
 
               <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 mb-8">
@@ -36,7 +36,7 @@
                   to="/kategori/bunga-papan"
                   class="w-full sm:w-auto px-7 py-3.5 bg-[#843C52] hover:bg-[#6d2f43] text-white rounded-full transition-all flex items-center justify-center gap-2.5 font-semibold text-sm shadow-md"
                 >
-                  <span>Lihat Koleksi</span>
+                  <span>Lihat Produk</span>
                   <i class="ri-arrow-right-line"></i>
                 </NuxtLink>
 
@@ -62,7 +62,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                   <i class="ri-truck-fill text-[#AA617C] text-base"></i>
-                  <span>Pengiriman Seluruh Malang Raya</span>
+                  <span>Pengiriman Malang Raya</span>
                 </div>
               </div>
             </div>
@@ -91,7 +91,7 @@
           <!-- Editorial Image Side -->
           <div class="lg:col-span-5 relative w-full max-w-[520px] mx-auto lg:max-w-none">
             <div class="relative w-full aspect-[4/5] rounded-t-[7rem] sm:rounded-t-[10rem] lg:rounded-t-[12rem] overflow-hidden shadow-2xl">
-              <img src="/images/about-story.png" alt="Cerita Kami" class="w-full h-full object-cover" />
+              <img src="/images/about-story.png" alt="Buket bunga Sekarsari Florist Malang" class="w-full h-full object-cover" />
               <div class="absolute inset-0 bg-black/10 mix-blend-overlay"></div>
             </div>
             
@@ -102,10 +102,10 @@
                   class="text-xl sm:text-2xl font-bold text-[#843C52] leading-none mb-1"
                   style="font-family: 'Playfair Display', serif;"
                 >
-                  10+
+                  2016
                 </div>
                 <div class="text-[8px] sm:text-[9px] uppercase tracking-widest text-gray-400 font-semibold">
-                  Tahun<br/>Karya
+                  Mulai<br/>Melayani
                 </div>
               </div>
             </div>
@@ -126,7 +126,7 @@
             <div class="flex items-center justify-center lg:justify-start gap-4 mb-5 sm:mb-6 min-[1920px]:mb-10">
               <div class="h-[1px] w-10 sm:w-12 min-[1920px]:w-16 bg-[#B45A72]"></div>
               <span class="text-[11px] sm:text-xs min-[1920px]:text-base font-semibold tracking-[0.24em] sm:tracking-[0.3em] uppercase text-[#B45A72]">
-                Kisah Kami
+                Tentang Sekarsari
               </span>
             </div>
 
@@ -134,9 +134,9 @@
               class="text-[2.15rem] sm:text-5xl md:text-6xl lg:text-[4rem] xl:text-[4.6rem] min-[1920px]:text-[5.5rem] text-gray-900 leading-[1.08] mb-6 sm:mb-8 min-[1920px]:mb-12"
               style="font-family: 'Playfair Display', serif;"
             >
-              Bukan Sekadar Bunga, <br/>
+              Toko Bunga Malang, <br/>
               <span class="italic font-light text-[#B45A72]">
-                Ini Tentang Perasaan.
+                Sekarsari Florist.
               </span>
             </h2>
 
@@ -147,15 +147,15 @@
                   style="font-family: 'Playfair Display', serif;"
                 >
                   S
-                </span>ekarsari Florist lahir dari sebuah keyakinan sederhana: setiap momen berharga layak dirayakan dengan keindahan yang bermakna. Lebih dari sekadar toko bunga, kami adalah penyambung pesan tak terucap.
+                </span>ekarsari Florist adalah toko bunga di Malang yang melayani pesanan buket, bunga papan, standing flower, dan dekorasi bunga. Kami mulai melayani pelanggan pada 2016.
               </p>
 
               <p class="text-left">
-                Baik itu cinta yang mekar, kebahagiaan yang membuncah, atau simpati yang mendalam, rangkaian kami didesain secara eksklusif untuk merepresentasikan emosi paling tulus dari hati Anda.
+                Pelanggan dapat mengirim referensi desain, alamat penerima, dan jadwal yang diinginkan melalui WhatsApp. Admin mengonfirmasi harga dan ketersediaan sebelum pesanan diproses.
               </p>
 
               <p class="text-left">
-                Dengan pemilihan flora berkualitas premium dan sentuhan tangan profesional, kami memastikan setiap kelopak tiba dengan kesegaran sempurna dan elegansi yang memukau.
+                Pengiriman tersedia di Kota Malang, Kabupaten Malang, dan Kota Batu. Untuk alamat di luar Malang Raya, hubungi admin untuk memastikan layanan.
               </p>
             </div>
             
@@ -163,7 +163,7 @@
             <div class="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-5">
               <div class="text-center sm:text-left">
                 <div class="text-sm font-bold text-gray-800">Sekarsari Florist</div>
-                <div class="text-xs text-gray-400">Est. 2016 • Malang, ID</div>
+                <div class="text-xs text-gray-400">Toko Bunga Malang • Sejak 2016</div>
               </div>
 
               <img
@@ -191,11 +191,11 @@
             class="text-3xl sm:text-4xl lg:text-5xl text-[#3f202b] font-bold"
             style="font-family: 'Playfair Display', serif;"
           >
-            Layanan <span class="italic font-normal text-[#AA617C]">Pilihan</span>
+            Layanan Bunga <span class="italic font-normal text-[#AA617C]">Malang</span>
           </h2>
 
           <p class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#6b585f] sm:text-base">
-            Pilihan layanan florist profesional untuk membantu Anda mengirimkan pesan dan perhatian dalam bentuk rangkaian bunga yang berkesan.
+            Pesan buket bunga, bunga papan, standing flower, dan dekorasi bunga. Hubungi admin untuk mengecek harga, ketersediaan, dan jadwal.
           </p>
         </div>
 
@@ -243,46 +243,46 @@
         <div class="flex flex-col lg:flex-row items-center gap-16 min-[1920px]:gap-24">
           <div class="lg:w-1/2">
              <div class="relative rounded-t-full p-2 border border-white/20 shadow-2xl">
-               <img src="/images/why-choose-florist.webp" alt="Elegance" class="w-full aspect-[4/5] object-cover rounded-t-full" />
+               <img src="/images/why-choose-florist.webp" alt="Rangkaian bunga Sekarsari Florist Malang" class="w-full aspect-[4/5] object-cover rounded-t-full" />
              </div>
           </div>
           <div class="lg:w-1/2 space-y-8 min-[1920px]:space-y-12 text-white">
             <h2 class="text-4xl md:text-5xl min-[1920px]:text-6xl leading-tight" style="font-family: 'Playfair Display', serif;">
-              Mengapa <br/>
-              <span class="italic font-light text-pink-200">Sekarsari Florist?</span>
+              Mengapa Pesan di <br/>
+              <span class="italic font-light text-pink-200">Sekarsari Florist Malang?</span>
             </h2>
             <div class="w-12 min-[1920px]:w-16 h-[1px] bg-pink-200/50"></div>
             <p class="text-white/80 text-lg min-[1920px]:text-2xl leading-relaxed font-light">
-              Membangun reputasi melalui dedikasi dan kualitas. Kami memadukan seni merangkai dengan profesionalisme layanan untuk pengalaman yang tak terlupakan.
+              Tersedia berbagai jenis rangkaian bunga dengan pemesanan melalui WhatsApp dan pengiriman di Malang Raya.
             </p>
             
             <ul class="space-y-6 min-[1920px]:space-y-8 pt-4 min-[1920px]:pt-8">
               <li class="flex items-start gap-4 min-[1920px]:gap-6">
                 <span class="mt-1 text-pink-200"><i class="ri-check-line text-xl min-[1920px]:text-3xl"></i></span>
                 <div>
-                  <strong class="block text-lg min-[1920px]:text-2xl font-medium" style="font-family: 'Playfair Display', serif;">Produksi Cepat & Segar</strong>
-                  <span class="text-sm min-[1920px]:text-lg text-white/70 font-light">Bunga segar harian yang dirangkai langsung setelah pesanan masuk.</span>
+                  <strong class="block text-lg min-[1920px]:text-2xl font-medium" style="font-family: 'Playfair Display', serif;">Buket dan Bunga Papan</strong>
+                  <span class="text-sm min-[1920px]:text-lg text-white/70 font-light">Pilih jenis rangkaian dan sampaikan detail pesanan melalui WhatsApp.</span>
                 </div>
               </li>
               <li class="flex items-start gap-4 min-[1920px]:gap-6">
                 <span class="mt-1 text-pink-200"><i class="ri-check-line text-xl min-[1920px]:text-3xl"></i></span>
                 <div>
-                  <strong class="block text-lg min-[1920px]:text-2xl font-medium" style="font-family: 'Playfair Display', serif;">Varian Eksklusif</strong>
-                  <span class="text-sm min-[1920px]:text-lg text-white/70 font-light">Ratusan desain premium untuk setiap kategori perayaan Anda.</span>
+                  <strong class="block text-lg min-[1920px]:text-2xl font-medium" style="font-family: 'Playfair Display', serif;">Desain Sesuai Pesanan</strong>
+                  <span class="text-sm min-[1920px]:text-lg text-white/70 font-light">Kirim referensi desain dan konfirmasi pilihan dengan admin.</span>
                 </div>
               </li>
               <li class="flex items-start gap-4 min-[1920px]:gap-6">
                 <span class="mt-1 text-pink-200"><i class="ri-check-line text-xl min-[1920px]:text-3xl"></i></span>
                 <div>
-                  <strong class="block text-lg min-[1920px]:text-2xl font-medium" style="font-family: 'Playfair Display', serif;">Jangkauan Pengiriman Luas</strong>
-                  <span class="text-sm min-[1920px]:text-lg text-white/70 font-light">Layanan pengantaran aman dan tepat waktu ke seluruh area Malang.</span>
+                  <strong class="block text-lg min-[1920px]:text-2xl font-medium" style="font-family: 'Playfair Display', serif;">Pengiriman Malang Raya</strong>
+                  <span class="text-sm min-[1920px]:text-lg text-white/70 font-light">Tanyakan jadwal dan ongkos kirim berdasarkan alamat tujuan.</span>
                 </div>
               </li>
             </ul>
             
             <div class="pt-8 min-[1920px]:pt-12">
               <a :href="waMainLink" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 min-[1920px]:gap-4 px-8 py-4 min-[1920px]:px-10 min-[1920px]:py-5 bg-white text-[#843C52] rounded-none hover:bg-pink-50 transition-colors uppercase tracking-wider text-xs min-[1920px]:text-base font-bold shadow-xl hover:-translate-y-1">
-                Hubungi Konsultan Kami <span class="min-[1920px]:text-xl">→</span>
+                Hubungi Admin via WhatsApp <span class="min-[1920px]:text-xl">→</span>
               </a>
             </div>
           </div>
@@ -300,10 +300,10 @@
           <div class="lg:col-span-4">
             <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#AA617C] block mb-2">Komitmen Kualitas</span>
             <h2 class="text-3xl lg:text-4xl text-[#3f202b] font-bold leading-tight mb-4" style="font-family: 'Playfair Display', serif;">
-              <span class="italic font-normal text-[#AA617C]">Standar</span> Ekselensi Kami
+              Standar Layanan Sekarsari Florist
             </h2>
             <p class="text-[#6b585f] text-sm sm:text-base leading-relaxed">
-              Kualitas tanpa kompromi dalam setiap aspek pelayanan, mulai dari pemilihan bunga hingga pengiriman ke tangan penerima.
+              Lihat jenis produk dan cara pemesanan bunga di Sekarsari Florist Malang.
             </p>
           </div>
           <div class="lg:col-span-8">
@@ -312,29 +312,29 @@
                 <div class="w-10 h-10 rounded-xl bg-[#fff1f5] text-[#AA617C] flex items-center justify-center mb-4">
                   <i class="ri-flower-line text-xl"></i>
                 </div>
-                <h4 class="font-bold text-[#3f202b] text-lg mb-2" style="font-family: 'Playfair Display', serif;">Flora Premium</h4>
-                <p class="text-[#6b585f] text-sm leading-relaxed">Seleksi ketat untuk memastikan hanya bunga segar dengan kualitas terbaik yang sampai ke tangan Anda.</p>
+                <h4 class="font-bold text-[#3f202b] text-lg mb-2" style="font-family: 'Playfair Display', serif;">Pilihan Jenis Bunga</h4>
+                <p class="text-[#6b585f] text-sm leading-relaxed">Tersedia buket bunga, bunga papan, standing flower, dan bunga meja.</p>
               </div>
               <div class="p-6 rounded-2xl bg-white border border-pink-100/80 shadow-sm">
                 <div class="w-10 h-10 rounded-xl bg-[#fff1f5] text-[#AA617C] flex items-center justify-center mb-4">
                   <i class="ri-palette-line text-xl"></i>
                 </div>
-                <h4 class="font-bold text-[#3f202b] text-lg mb-2" style="font-family: 'Playfair Display', serif;">Seni Merangkai</h4>
-                <p class="text-[#6b585f] text-sm leading-relaxed">Desain artistik dan elegan yang disesuaikan secara personal untuk setiap momen spesial Anda.</p>
+                <h4 class="font-bold text-[#3f202b] text-lg mb-2" style="font-family: 'Playfair Display', serif;">Desain Bunga</h4>
+                <p class="text-[#6b585f] text-sm leading-relaxed">Kirim referensi desain dan sampaikan kebutuhan rangkaian saat memesan.</p>
               </div>
               <div class="p-6 rounded-2xl bg-white border border-pink-100/80 shadow-sm">
                 <div class="w-10 h-10 rounded-xl bg-[#fff1f5] text-[#AA617C] flex items-center justify-center mb-4">
                   <i class="ri-customer-service-2-line text-xl"></i>
                 </div>
-                <h4 class="font-bold text-[#3f202b] text-lg mb-2" style="font-family: 'Playfair Display', serif;">Pelayanan Personal</h4>
-                <p class="text-[#6b585f] text-sm leading-relaxed">Komunikasi yang hangat dan responsif, menjadikan proses pemesanan senyaman mungkin.</p>
+                <h4 class="font-bold text-[#3f202b] text-lg mb-2" style="font-family: 'Playfair Display', serif;">Pemesanan WhatsApp</h4>
+                <p class="text-[#6b585f] text-sm leading-relaxed">Hubungi admin untuk mengecek harga dan ketersediaan produk.</p>
               </div>
               <div class="p-6 rounded-2xl bg-white border border-pink-100/80 shadow-sm">
                 <div class="w-10 h-10 rounded-xl bg-[#fff1f5] text-[#AA617C] flex items-center justify-center mb-4">
                   <i class="ri-time-line text-xl"></i>
                 </div>
-                <h4 class="font-bold text-[#3f202b] text-lg mb-2" style="font-family: 'Playfair Display', serif;">Ketepatan Waktu</h4>
-                <p class="text-[#6b585f] text-sm leading-relaxed">Integritas dalam pengiriman. Momen Anda terlalu berharga untuk sebuah keterlambatan.</p>
+                <h4 class="font-bold text-[#3f202b] text-lg mb-2" style="font-family: 'Playfair Display', serif;">Jadwal Pengiriman</h4>
+                <p class="text-[#6b585f] text-sm leading-relaxed">Jadwal dan ongkos kirim dikonfirmasi berdasarkan alamat tujuan.</p>
               </div>
             </div>
           </div>
@@ -387,8 +387,8 @@ const aboutSchema = computed(() => {
         '@type': 'AboutPage',
         '@id': `${siteUrl}/tentang-kami#webpage`,
         url: `${siteUrl}/tentang-kami`,
-        name: 'Tentang Sekarsari Florist Malang | Toko Bunga Premium',
-        description: 'Kenali Sekarsari Florist Malang, toko bunga premium untuk buket, karangan bunga, bunga papan, dekorasi acara, dan pengiriman bunga berkualitas.',
+        name: 'Tentang Sekarsari Florist Malang | Toko Bunga Malang',
+        description: 'Informasi Sekarsari Florist, toko bunga Malang sejak 2016 untuk buket, bunga papan, standing flower, dan pengiriman di Malang Raya.',
         mainEntity: {
           '@id': `${siteUrl}/#florist`
         }
@@ -398,31 +398,31 @@ const aboutSchema = computed(() => {
 })
 
 useSeo({
-  title: 'Tentang Kami | Florist Malang 24 Jam — Sekarsari Florist Malang',
-  description: 'Kenali Sekarsari Florist Malang, florist Malang 24 jam untuk buket, karangan bunga, bunga papan, dekorasi acara, dan pengiriman bunga segar ke seluruh Malang Raya.',
+  title: 'Tentang Sekarsari Florist Malang | Toko Bunga',
+  description: 'Sekarsari Florist adalah toko bunga Malang sejak 2016. Pesan buket, bunga papan, dan standing flower dengan pengiriman di Malang Raya.',
   path: '/tentang-kami',
   image: '/images/about-hero.webp',
   schema: aboutSchema
 })
 
 const values = [
-  { icon: 'ri-star-line', title: 'Kualitas Premium', desc: 'Kami selalu memilih bunga segar terbaik dengan standar premium.' },
-  { icon: 'ri-heart-line', title: 'Kepercayaan Pelanggan', desc: 'Kami membangun kepercayaan pelanggan melalui pelayanan terbaik.' },
-  { icon: 'ri-palette-line', title: 'Desain Elegan', desc: 'Setiap rangkaian didesain dengan sentuhan artistik dan elegan.' },
-  { icon: 'ri-emotion-happy-line', title: 'Kepuasan Maksimal', desc: 'Kami berkomitmen menghadirkan kepuasan di setiap pesanan.' },
+  { icon: 'ri-star-line', title: 'Bunga Segar', desc: 'Tanyakan ketersediaan jenis bunga kepada admin sebelum memesan.' },
+  { icon: 'ri-heart-line', title: 'Pemesanan WhatsApp', desc: 'Konfirmasi produk, harga, dan alamat melalui WhatsApp.' },
+  { icon: 'ri-palette-line', title: 'Desain Custom', desc: 'Kirim referensi desain untuk dibahas saat pemesanan.' },
+  { icon: 'ri-emotion-happy-line', title: 'Pengiriman Malang Raya', desc: 'Cek jadwal pengiriman untuk Kota Malang, Kabupaten Malang, dan Kota Batu.' },
 ]
 
 const services = [
-  { image: '/images/layanan-unggulan/cards/card-delivery.webp', title: 'Pengiriman Cepat & Tepat Waktu', desc: 'Pesanan Anda dikirim dengan cepat dan aman untuk setiap jadwal.' },
-  { image: '/images/layanan-unggulan/cards/card-professional.webp', title: 'Custom Design Sesuai Keinginan', desc: 'Kami menerima request desain sesuai referensi atau budget Anda.' },
-  { image: '/images/layanan-unggulan/cards/card-fast.webp', title: 'Respon Cepat & Profesional', desc: 'Tim kami siap merespon dengan cepat melalui WhatsApp.' },
-  { image: '/images/layanan-unggulan/cards/card-fresh.webp', title: 'Bunga Segar Berkualitas', desc: 'Kami hanya menggunakan bunga segar pilihan dengan standar terbaik.' },
+  { image: '/images/layanan-unggulan/cards/card-delivery.webp', title: 'Pengiriman Malang Raya', desc: 'Hubungi admin untuk mengecek jadwal dan biaya berdasarkan alamat.' },
+  { image: '/images/layanan-unggulan/cards/card-professional.webp', title: 'Desain Custom', desc: 'Kirim referensi desain atau sampaikan kebutuhan dan anggaran Anda.' },
+  { image: '/images/layanan-unggulan/cards/card-fast.webp', title: 'Pemesanan via WhatsApp', desc: 'Hubungi admin untuk informasi produk dan pemesanan.' },
+  { image: '/images/layanan-unggulan/cards/card-fresh.webp', title: 'Pilihan Rangkaian Bunga', desc: 'Pilih buket, bunga papan, standing flower, atau bunga meja.' },
 ]
 
 const stats = [
   { value: '1000+', label: 'Pesanan Selesai' },
   { value: '500+', label: 'Pelanggan Puas' },
-  { value: '5+', label: 'Tahun Pengalaman' },
+  { value: '2016', label: 'Mulai Melayani' },
   { value: '100%', label: 'Bunga Segar' },
 ]
 </script>

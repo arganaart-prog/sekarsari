@@ -8,7 +8,7 @@ const props = defineProps({
 
 const { waMainLink } = useSiteConfig()
 const consultantWaLink = computed(() => {
-  const text = "Halo Sekarsari, saya butuh bantuan memilih rangkaian bunga yang elegan."
+  const text = "Halo Sekarsari Florist Malang, saya ingin tanya tentang buket bunga dan bunga papan."
   return `${waMainLink.value}?text=${encodeURIComponent(text)}`
 })
 </script>
@@ -21,14 +21,12 @@ const consultantWaLink = computed(() => {
       </div>
       <div class="consultant-content">
         <div class="brand-tag">Sekarsari Gift Service</div>
-        <h3>Bingung Memilih Rangkaian Bunga yang Sesuai?</h3>
+        <h3>Butuh Bantuan Memilih Bunga?</h3>
         <p class="hidden md:block">
-          Jadikan setiap perayaan lebih bermakna dengan sentuhan elegan. 
-          Gift Consultant Sekarsari siap membantu Anda menemukan karangan bunga terbaik 
-          yang mampu mewakili pesan hati Anda untuk pengiriman ke {{ cityName }}.
+          Tanya tim Sekarsari Florist tentang buket, bunga papan, dan standing flower. Kami membantu mengecek desain, harga, serta jadwal pengiriman ke {{ cityName }}.
         </p>
         <p class="block md:hidden">
-          Konsultasikan rangkaian bunga terbaik untuk pengiriman ke {{ cityName }}.
+          Tanya harga dan jadwal pengiriman bunga ke {{ cityName }}.
         </p>
         <a 
           :href="consultantWaLink" 
@@ -37,7 +35,7 @@ const consultantWaLink = computed(() => {
           class="wa-button"
         >
           <i class="ri-whatsapp-line"></i>
-          Konsultasi Momen Berkesan
+          Tanya via WhatsApp
         </a>
       </div>
     </div>

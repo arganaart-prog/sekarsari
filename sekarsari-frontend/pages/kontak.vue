@@ -15,10 +15,10 @@
       
       <div class="container mx-auto px-6 relative z-10 text-center">
         <h1 class="text-5xl md:text-6xl min-[1920px]:text-7xl font-medium text-[#2d2d2d] mb-4 min-[1920px]:mb-6" style="font-family: 'Playfair Display', serif;">
-          Hubungi <span class="italic text-[#c16682] font-light">Kami</span>
+          Kontak Florist <span class="italic text-[#c16682] font-light">Malang</span>
         </h1>
         <p class="text-lg min-[1920px]:text-2xl text-gray-500 max-w-2xl min-[1920px]:max-w-4xl mx-auto font-light">
-          Kami siap membantu mewujudkan setiap pesan dan perasaan Anda melalui rangkaian bunga yang indah.
+          Hubungi Sekarsari Florist Malang untuk informasi buket, bunga papan, harga, dan jadwal pengiriman di Malang Raya.
         </p>
       </div>
     </section>
@@ -40,7 +40,7 @@
                   Informasi<br/><span class="italic text-pink-200">Kontak</span>
                 </h2>
                 <p class="text-white/80 mb-6 min-[1920px]:mb-10 text-sm min-[1920px]:text-lg font-light leading-relaxed">
-                  Kunjungi toko kami atau hubungi tim florist ahli kami untuk pesanan khusus dan konsultasi.
+                  Hubungi admin atau kunjungi toko kami di Kabupaten Malang untuk memesan bunga dan mengecek area pengiriman.
                 </p>
                 
                 <div class="space-y-5 min-[1920px]:space-y-8">
@@ -164,7 +164,7 @@
                 Toko Utama
               </div>
               <h3 class="text-3xl lg:text-5xl min-[1920px]:text-7xl font-bold mb-3 min-[1920px]:mb-5 leading-tight" style="font-family: 'Playfair Display', serif;">Sekarsari <span class="italic font-light text-pink-200">Florist</span></h3>
-              <p class="text-white/80 text-sm min-[1920px]:text-lg font-light leading-relaxed max-w-sm min-[1920px]:max-w-xl hidden md:block">Kunjungi langsung toko kami untuk melihat koleksi bunga segar premium dan berkonsultasi dengan tim ahli kami.</p>
+              <p class="text-white/80 text-sm min-[1920px]:text-lg font-light leading-relaxed max-w-sm min-[1920px]:max-w-xl hidden md:block">Kunjungi toko Sekarsari Florist di Kabupaten Malang atau hubungi admin untuk memesan bunga dan mengecek pengiriman.</p>
             </div>
           </div>
         </div>
@@ -217,8 +217,8 @@
     <!-- DEDICATED SOCIAL MEDIA SECTION -->
     <section class="py-16 min-[1920px]:py-24 bg-white relative overflow-hidden border-t border-pink-50">
       <div class="container mx-auto px-6 relative z-10 text-center max-w-4xl min-[1920px]:max-w-6xl">
-        <h3 class="text-3xl min-[1920px]:text-5xl font-bold text-gray-800 mb-3 min-[1920px]:mb-5" style="font-family: 'Playfair Display', serif;">Mari Terhubung Bersama <span class="italic text-[#B45A72]">Kami</span></h3>
-        <p class="text-gray-500 text-sm md:text-base min-[1920px]:text-xl mb-10 min-[1920px]:mb-16 font-light max-w-2xl min-[1920px]:max-w-4xl mx-auto">Ikuti sosial media kami untuk update katalog terbaru, promo eksklusif, dan inspirasi rangkaian bunga setiap harinya.</p>
+        <h3 class="text-3xl min-[1920px]:text-5xl font-bold text-gray-800 mb-3 min-[1920px]:mb-5" style="font-family: 'Playfair Display', serif;">Media Sosial <span class="italic text-[#B45A72]">Sekarsari Florist</span></h3>
+        <p class="text-gray-500 text-sm md:text-base min-[1920px]:text-xl mb-10 min-[1920px]:mb-16 font-light max-w-2xl min-[1920px]:max-w-4xl mx-auto">Ikuti media sosial kami untuk melihat produk, katalog, dan informasi promo terbaru.</p>
         
         <div class="flex flex-wrap justify-center items-center gap-4 sm:gap-6 lg:gap-8 min-[1920px]:gap-12">
           <a
@@ -266,7 +266,7 @@ const contactSchema = computed(() => {
         '@id': `${siteUrl}/kontak#webpage`,
         url: `${siteUrl}/kontak`,
         name: 'Hubungi Kami | Sekarsari Florist Malang',
-        description: 'Hubungi Sekarsari Florist Malang untuk pesan buket bunga, karangan bunga, bunga papan, dekorasi pernikahan, dan konsultasi florist via WhatsApp.',
+        description: 'Kontak Sekarsari Florist Malang untuk memesan buket bunga, bunga papan, standing flower, dan mengecek pengiriman di Malang Raya.',
         mainEntity: {
           '@id': `${siteUrl}/#florist`
         }
@@ -276,8 +276,8 @@ const contactSchema = computed(() => {
 })
 
 useSeo({
-  title: 'Hubungi Kami | Sekarsari Florist Malang',
-  description: 'Hubungi Sekarsari Florist Malang untuk pesan buket bunga, karangan bunga, bunga papan, dekorasi pernikahan, dan konsultasi florist via WhatsApp.',
+  title: 'Kontak Florist Malang 24 Jam | Sekarsari Florist',
+  description: 'Hubungi Sekarsari Florist Malang untuk memesan buket bunga, bunga papan, standing flower, dan mengecek harga serta pengiriman di Malang Raya.',
   path: '/kontak',
   schema: contactSchema
 })

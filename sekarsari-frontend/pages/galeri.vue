@@ -15,10 +15,10 @@
             <span class="text-xs font-extrabold tracking-[0.2em] uppercase">Galeri Portofolio</span>
           </div>
           <h1 class="text-5xl md:text-6xl font-medium text-[#2d2d2d] mb-6" style="font-family: 'Playfair Display', serif;">
-            Karya Indah <span class="italic text-[#c16682] font-light">Sekarsari</span>
+            Galeri Bunga <span class="italic text-[#c16682] font-light">Malang</span>
           </h1>
           <p class="text-lg text-gray-500 max-w-2xl mx-auto font-light leading-relaxed">
-            Setiap kelopak dirangkai dengan dedikasi tinggi untuk melahirkan seni yang hidup. Jelajahi katalog lengkap hasil karya premium florist kami.
+            Lihat foto buket bunga, bunga papan, bunga meja, dan standing flower dari Sekarsari Florist Malang.
           </p>
         </div>
       </section>
@@ -97,9 +97,9 @@
                   <i class="ri-instagram-line"></i>
                 </div>
                 <div>
-                  <h3 class="text-3xl font-bold text-gray-800 mb-3" style="font-family: 'Playfair Display', serif;">Penasaran Dengan Kisah Lainnya?</h3>
+                  <h3 class="text-3xl font-bold text-gray-800 mb-3" style="font-family: 'Playfair Display', serif;">Lihat Produk Sekarsari Florist</h3>
                   <p class="text-gray-600 font-light text-lg mb-6 leading-relaxed">
-                    Masih ada ratusan testimoni manis, inspirasi buket terbaru, dan cerita di balik layar yang kami bagikan setiap harinya. Jangan sampai terlewat!
+                    Lihat katalog buket bunga, bunga papan, dan standing flower Sekarsari Florist Malang.
                   </p>
                   <a href="https://instagram.com/sekarsariflorist" target="_blank" class="inline-flex items-center justify-center gap-2 px-8 py-3 bg-gradient-to-r from-[#dc2743] to-[#bc1888] hover:from-[#c81b35] hover:to-[#a01372] text-white rounded-full font-bold shadow-md transition-all hover:-translate-y-1">
                     <i class="ri-instagram-fill text-xl"></i> Follow @sekarsariflorist
@@ -172,8 +172,8 @@ const closeLightbox = () => {
 const initialGalleryImages = Array.from({ length: 24 }, (_, index) => ({
   id: index + 1,
   image_url: `/images/gallery/gallery-${index + 1}.webp`,
-  category: "Karya Florist",
-  title: `Rangkaian Bunga Sekarsari ${index + 1}`,
+  category: "Produk Bunga",
+  title: `Rangkaian Bunga Malang ${index + 1}`,
 }))
 
 // --- DATA FETCHING FROM CMS ---
@@ -186,8 +186,8 @@ const galleryImages = computed(() => {
     return cmsItems.map((item, index) => ({
       id: item.id,
       image_url: useNormalizeAssetUrl(item.image_url || item.image),
-      category: item.category || "Buket Premium",
-      title: item.title || `Karya Sekarsari - Series ${index + 1}`
+      category: item.category || "Produk Bunga",
+      title: item.title || `Bunga Malang Sekarsari ${index + 1}`
     }))
   }
 
@@ -211,8 +211,8 @@ const loadMore = () => {
 }
 
 useSeo({
-  title: 'Galeri Karya Terbaik | Sekarsari Florist Malang',
-  description: 'Lihat dokumentasi buket bunga, bunga papan, karangan bunga meja, standing flower, dan hasil karya florist Sekarsari Malang.',
+  title: 'Galeri Bunga Malang | Sekarsari Florist',
+  description: 'Lihat galeri buket bunga, bunga papan, bunga meja, dan standing flower dari Sekarsari Florist Malang. Pesan bunga dengan pengiriman di Malang Raya.',
   path: '/galeri'
 })
 </script>

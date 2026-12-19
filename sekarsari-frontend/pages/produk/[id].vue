@@ -21,7 +21,7 @@ const productDescription = computed(() => {
   if (!product.value) return 'Detail produk bunga Sekarsari Florist Malang untuk pemesanan online dan pengiriman bunga.'
   return product.value.seo_description || product.value.short_description || product.value.description
     ? trimText(product.value.seo_description || product.value.short_description || product.value.description, 155)
-    : `Pesan ${product.value.name} di Sekarsari Florist Malang. Rangkaian bunga premium dengan pengiriman cepat dan layanan pemesanan via WhatsApp.`
+    : `Pesan ${product.value.name} di Sekarsari Florist Malang. Hubungi admin untuk informasi harga, ketersediaan, dan pengiriman di Malang Raya.`
 })
 const productAlt = computed(() => product.value?.image_alt || product.value?.name || 'Produk bunga Sekarsari Florist Malang')
 const productImage = computed(() => useImageUrl(product.value?.image || product.value?.image_url) || '/images/logo-sekarsari.png')
@@ -124,15 +124,15 @@ const shareTo = (platform) => {
         <div class="trust-badges-top">
           <div class="badge-item">
             <i class="ri-truck-fill"></i>
-            <span>Gratis Ongkir</span>
+            <span>Pengiriman Malang Raya</span>
           </div>
           <div class="badge-item">
             <i class="ri-shield-check-fill"></i>
-            <span>Pembayaran Aman</span>
+            <span>Pemesanan via WhatsApp</span>
           </div>
           <div class="badge-item">
             <i class="ri-verified-badge-fill"></i>
-            <span>Garansi Pasti Sampai</span>
+            <span>Jadwal Dikonfirmasi</span>
           </div>
         </div>
       </div>
@@ -171,7 +171,7 @@ const shareTo = (platform) => {
           
           <div class="price-row">
             <span class="price">Rp {{ Number(product.promo_price || product.price).toLocaleString("id-ID") }}</span>
-            <span class="free-delivery-badge">🚚 Free Delivery</span>
+            <span class="delivery-area-badge">Pengiriman Malang Raya</span>
           </div>
 
           <!-- Description Section (from screenshot) -->
@@ -180,9 +180,9 @@ const shareTo = (platform) => {
             <div class="description-content">
               <p v-if="product.description" style="white-space: pre-line;">{{ product.description }}</p>
               <div v-else class="placeholder-desc">
-                <p>Rangkaian {{ product.category?.name || 'bunga' }} premium khusus untuk momen spesial Anda.</p>
-                <p>Dengan rangkaian yang dirangkai oleh florist profesional, Anda dapat menunjukkan rasa perhatian dan apresiasi kepada orang tercinta.</p>
-                <p>Produk ini menggunakan material berkualitas tinggi dan bunga segar untuk memastikan tampilan terbaik dan ketahanan maksimal.</p>
+                <p>{{ product.category?.name || 'Produk bunga' }} dari Sekarsari Florist Malang.</p>
+                <p>Hubungi admin untuk informasi harga, ketersediaan, dan pilihan desain.</p>
+                <p>Pengiriman tersedia di Malang Raya. Jadwal dan ongkos kirim dikonfirmasi berdasarkan alamat tujuan.</p>
               </div>
             </div>
 
@@ -212,7 +212,7 @@ const shareTo = (platform) => {
                   <div class="spec-body">
                     <h4 class="spec-title">Ukuran Rangkaian</h4>
                     <p class="spec-desc">
-                      {{ product.size || 'Ukuran standar rangkaian bunga premium Sekarsari.' }}
+                      {{ product.size || 'Hubungi admin untuk informasi ukuran produk.' }}
                     </p>
                   </div>
                 </div>
@@ -225,7 +225,7 @@ const shareTo = (platform) => {
                   <div class="spec-body">
                     <h4 class="spec-title">Kemasan & Aksesoris</h4>
                     <p class="spec-desc">
-                      {{ product.additional_specs || 'Kertas wrapping premium, pita satin elegan, gratis kartu ucapan.' }}
+                      {{ product.additional_specs || 'Tanyakan pilihan kemasan dan kartu ucapan kepada admin.' }}
                     </p>
                   </div>
                 </div>
@@ -489,7 +489,7 @@ const shareTo = (platform) => {
   color: #333;
 }
 
-.free-delivery-badge {
+.delivery-area-badge {
   font-size: 13px;
   color: #2d6a4f;
   font-weight: 600;

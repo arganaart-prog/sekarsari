@@ -19,7 +19,7 @@
           Syarat & <span class="italic text-[#c16682] font-light">Ketentuan</span>
         </h1>
         <p class="text-lg text-gray-500 max-w-2xl mx-auto font-light leading-relaxed min-[1920px]:text-2xl min-[1920px]:max-w-4xl">
-          Mohon luangkan waktu Anda untuk membaca pedoman layanan kami. Ketentuan ini dibuat untuk memastikan Anda mendapatkan pengalaman dan karya bunga terbaik dari Sekarsari Florist.
+          Baca syarat pemesanan dan layanan Sekarsari Florist sebelum melakukan pemesanan.
         </p>
       </div>
     </section>

@@ -38,7 +38,7 @@
 
             <h2 class="text-3xl min-[1920px]:text-5xl font-bold text-[#2d2d2d] mt-12 min-[1920px]:mt-20 mb-6 min-[1920px]:mb-8" style="font-family: 'Playfair Display', serif;">1. Pengantar Sistem Pemesanan</h2>
             <p class="mb-8 min-[1920px]:mb-12">
-              Saat ini, situs web Sekarsari Florist berfungsi sebagai katalog profil digital eksklusif. <strong>Kami tidak memiliki sistem akun pengguna terdaftar (user accounts) dan tidak memproses pembayaran atau transaksi secara langsung di dalam website.</strong> Seluruh proses pemesanan, konsultasi, dan transaksi akan langsung diarahkan dan ditangani secara personal melalui layanan pelanggan kami di <strong>WhatsApp</strong>.
+              Saat ini, situs Sekarsari Florist berfungsi sebagai katalog digital. <strong>Kami tidak memiliki sistem akun pengguna terdaftar (user accounts) dan tidak memproses pembayaran atau transaksi secara langsung di dalam website.</strong> Pemesanan dan konsultasi dilakukan melalui <strong>WhatsApp</strong>.
             </p>
 
             <h2 class="text-3xl min-[1920px]:text-5xl font-bold text-[#2d2d2d] mt-12 min-[1920px]:mt-20 mb-6 min-[1920px]:mb-8" style="font-family: 'Playfair Display', serif;">2. Pengumpulan Informasi</h2>
@@ -58,7 +58,7 @@
 
             <h2 class="text-3xl min-[1920px]:text-5xl font-bold text-[#2d2d2d] mt-12 min-[1920px]:mt-20 mb-6 min-[1920px]:mb-8" style="font-family: 'Playfair Display', serif;">4. Pengembangan Sistem di Masa Depan</h2>
             <p class="mb-8 min-[1920px]:mb-12">
-              Sekarsari Florist akan terus berkembang untuk memberikan layanan terbaik. Di masa depan, <strong>terdapat kemungkinan kami akan meluncurkan fitur akun pelanggan (User Roles) dan sistem pemesanan langsung di dalam website.</strong> Jika pengembangan ini terjadi, kebijakan privasi ini akan diperbarui untuk mencakup pengumpulan data tambahan seperti email pendaftaran, kata sandi terenkripsi, dan riwayat pesanan digital Anda.
+              Jika Sekarsari Florist menambahkan fitur akun pelanggan atau pemesanan langsung di website, kebijakan privasi ini akan diperbarui untuk menjelaskan data tambahan yang dikumpulkan, seperti email, kata sandi terenkripsi, dan riwayat pesanan.
             </p>
 
             <h2 class="text-3xl min-[1920px]:text-5xl font-bold text-[#2d2d2d] mt-12 min-[1920px]:mt-20 mb-6 min-[1920px]:mb-8" style="font-family: 'Playfair Display', serif;">5. Perlindungan Data Pihak Ketiga</h2>

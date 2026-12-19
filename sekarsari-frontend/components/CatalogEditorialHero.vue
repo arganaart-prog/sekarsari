@@ -6,7 +6,7 @@ const props = defineProps({
   },
   eyebrow: {
     type: String,
-    default: 'Koleksi Eksklusif'
+    default: 'Katalog Bunga Malang'
   },
   description: {
     type: String,
@@ -50,7 +50,7 @@ const waOrderLink = computed(() => {
         <h1 class="catalog-hero__title">{{ props.title }}</h1>
 
         <p class="catalog-hero__desc">
-          {{ props.description || 'Pesan karangan bunga segar pilihan terbaik. Pengiriman cepat, tepat waktu, dan bergaransi kualitas premium untuk setiap momen istimewa Anda.' }}
+          {{ props.description || 'Pesan buket bunga, bunga papan, dan standing flower di Malang. Hubungi admin untuk informasi harga, ketersediaan, dan jadwal pengiriman.' }}
         </p>
 
         <div class="catalog-hero__meta">
@@ -63,11 +63,11 @@ const waOrderLink = computed(() => {
           <div class="catalog-hero__badges">
             <div class="catalog-hero__badge">
               <i class="ri-shield-check-fill"></i>
-              <span>Garansi Kualitas</span>
+              <span>Pesanan via WhatsApp</span>
             </div>
             <div class="catalog-hero__badge">
               <i class="ri-truck-fill"></i>
-              <span>Pengiriman Cepat</span>
+              <span>Area Malang Raya</span>
             </div>
           </div>
         </div>

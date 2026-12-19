@@ -40,7 +40,7 @@
             <!-- Content -->
             <h3 class="text-xl min-[1920px]:text-3xl font-bold text-gray-800 mb-3 min-[1920px]:mb-5 relative z-10" style="font-family: 'Playfair Display', serif;">Pilih Desain</h3>
             <p class="text-gray-500 text-sm min-[1920px]:text-lg font-light leading-relaxed relative z-10">
-              Jelajahi katalog eksklusif kami dan temukan rangkaian bunga yang paling mewakili perasaan Anda.
+              Pilih buket atau bunga papan dari katalog, lalu hubungi admin untuk konfirmasi harga dan detail pesanan.
             </p>
           </div>
 
@@ -76,7 +76,7 @@
             </div>
             <h3 class="text-xl min-[1920px]:text-3xl font-bold text-gray-800 mb-3 min-[1920px]:mb-5 relative z-10" style="font-family: 'Playfair Display', serif;">Bunga Dikirim</h3>
             <p class="text-gray-500 text-sm min-[1920px]:text-lg font-light leading-relaxed relative z-10">
-              Duduk manis. Pesanan Anda dirangkai sempurna dan diantarkan tepat waktu ke tangan penerima.
+              Admin mengonfirmasi desain, harga, alamat, dan jadwal sebelum pesanan diproses.
             </p>
           </div>
 
@@ -114,7 +114,7 @@
                      </div>
                      <div>
                         <h4 class="font-bold text-gray-800 text-base min-[1920px]:text-2xl mb-0.5 min-[1920px]:mb-2">100% Kualitas Terjamin</h4>
-                        <p class="text-gray-500 text-xs min-[1920px]:text-lg font-light">Melalui Mitra Florist Premium Kami</p>
+                        <p class="text-gray-500 text-xs min-[1920px]:text-lg font-light">Melalui Mitra Florist Kota Tujuan</p>
                      </div>
                   </div>
                </div>
@@ -128,11 +128,11 @@
                </div>
                
                <h2 class="text-4xl lg:text-5xl min-[1920px]:text-7xl font-bold mb-6 min-[1920px]:mb-10 text-gray-800 leading-tight" style="font-family: 'Playfair Display', serif;">
-                 Kirim Kebahagiaan <br/><span class="italic text-[#B45A72] font-light">Tanpa Batas Kota</span>
+                  Pengiriman Bunga <br/><span class="italic text-[#B45A72] font-light">ke Luar Malang Raya</span>
                </h2>
                
                <p class="text-gray-500 text-lg min-[1920px]:text-2xl font-light leading-relaxed mb-8 min-[1920px]:mb-12">
-                 Ingin memberi kejutan untuk orang tersayang di luar kota? Jarak bukan lagi halangan. Kami siap menjembatani pesan cinta Anda ke berbagai penjuru Nusantara.
+                 Untuk alamat di luar Malang Raya, hubungi admin untuk mengecek ketersediaan florist mitra, biaya, dan jadwal pengiriman.
                </p>
 
                <div class="bg-gray-50 p-6 lg:p-8 min-[1920px]:p-12 rounded-[2rem] min-[1920px]:rounded-[3rem] border border-gray-100 flex gap-5 min-[1920px]:gap-8 items-start hover:shadow-lg transition-shadow duration-300">
@@ -140,9 +140,9 @@
                    <i class="ri-hand-heart-fill text-2xl min-[1920px]:text-4xl"></i>
                  </div>
                  <div>
-                    <h4 class="font-bold text-gray-800 text-lg min-[1920px]:text-3xl mb-2 min-[1920px]:mb-4">Mitra Florist Terpercaya</h4>
+                    <h4 class="font-bold text-gray-800 text-lg min-[1920px]:text-3xl mb-2 min-[1920px]:mb-4">Mitra Florist di Kota Tujuan</h4>
                     <p class="text-gray-500 text-sm min-[1920px]:text-xl font-light leading-relaxed">
-                      Pesanan di luar jangkauan Kota Malang akan diteruskan kepada mitra florist lokal pilihan kami di kota tujuan. Sistem satu pintu ini memastikan bunga tiba tepat waktu dalam keadaan mekar dan segar!
+                      Admin akan mengonfirmasi ketersediaan layanan, harga, dan jadwal sebelum pesanan diteruskan ke mitra florist di kota tujuan.
                     </p>
                  </div>
                </div>
@@ -158,8 +158,8 @@
 import Header from '~/components/Header.vue'
 
 useSeo({
-  title: 'Cara Pesan Bunga Online | Sekarsari Florist Malang',
-  description: 'Panduan cara memesan bunga online di Sekarsari Florist Malang melalui WhatsApp, mulai dari pilih desain, konsultasi CS, pembayaran, hingga pengiriman.',
+  title: 'Cara Pesan Bunga di Malang | Sekarsari Florist',
+  description: 'Cara memesan buket dan bunga papan di Sekarsari Florist Malang melalui WhatsApp. Konfirmasi produk, harga, pembayaran, alamat, dan jadwal pengiriman.',
   path: '/cara-pemesanan',
   schema: {
     '@context': 'https://schema.org',

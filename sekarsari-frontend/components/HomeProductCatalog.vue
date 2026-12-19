@@ -160,15 +160,14 @@ const toggleSectionExpansion = (sectionId) => {
   <main id="products" class="product-catalog">
     <!-- Intro — clean centered editorial header -->
     <div class="product-catalog__intro animate-on-scroll">
-      <span class="product-catalog__eyebrow">Koleksi Sekarsari</span>
-      <h2 class="product-catalog__heading">Rangkaian Bunga Pilihan</h2>
+      <span class="product-catalog__eyebrow">Florist Malang 24 Jam</span>
+      <h2 class="product-catalog__heading">Katalog Bunga Malang</h2>
       <div class="product-catalog__accent-line"><span></span></div>
       <p class="product-catalog__desc">
-        Temukan koleksi bunga segar untuk ucapan, perayaan, dan momen penting
-        — pilih rangkaian yang sempurna untuk setiap kesempatan.
+        Cari buket bunga, bunga papan, standing flower, dan bunga meja. Lihat harga serta detail produk sebelum memesan.
       </p>
       <NuxtLink :to="firstCatalogPath" class="product-catalog__main-link">
-        Jelajahi Katalog
+        Lihat Katalog Bunga Malang
         <i class="ri-arrow-right-line"></i>
       </NuxtLink>
     </div>

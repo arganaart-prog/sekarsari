@@ -1,66 +1,66 @@
 <script setup>
 const serviceCards = [
   {
-    title: "Bunga Fresh dari Petani Kami",
-    description: "Menggunakan bunga segar berkualitas tinggi langsung dari petani setiap hari.",
+    title: "Bunga Segar",
+    description: "Tanyakan ketersediaan jenis bunga kepada admin sebelum memesan.",
     icon: "https://api.iconify.design/mdi/flower-outline.svg?color=%23ffffff",
     image: "/images/layanan-unggulan/cards/card-fresh.webp",
-    tag: "Fresh Daily"
+    tag: "Bunga Segar"
   },
   {
-    title: "Pengerjaan Cepat 1-2 Jam",
-    description: "Pesanan dikerjakan cepat tanpa mengurangi kualitas rangkaian bunga.",
+    title: "Pengerjaan 1-2 Jam",
+    description: "Estimasi pengerjaan dikonfirmasi admin berdasarkan jenis dan detail pesanan.",
     icon: "https://api.iconify.design/mdi/clock-time-eight-outline.svg?color=%23ffffff",
     image: "/images/layanan-unggulan/cards/card-fast.webp",
-    tag: "Fast Order"
+    tag: "Estimasi 1-2 Jam"
   },
   {
     title: "Mesin Printing Sendiri",
-    description: "Printing papan ucapan lebih cepat, rapi, dan bebas antrian.",
+    description: "Tulisan pada bunga papan dicetak langsung di toko.",
     icon: "https://api.iconify.design/mdi/printer-outline.svg?color=%23ffffff",
     image: "/images/layanan-unggulan/cards/card-print.webp",
-    tag: "In House"
+    tag: "Cetak di Toko"
   },
   {
-    title: "Perangkai Profesional",
-    description: "Ditangani florist berpengalaman dengan standar kualitas tinggi.",
+    title: "Florist Sekarsari",
+    description: "Pesanan bunga dirangkai oleh tim Sekarsari Florist.",
     icon: "https://api.iconify.design/mdi/account-tie-outline.svg?color=%23ffffff",
     image: "/images/layanan-unggulan/cards/card-professional.webp",
-    tag: "Expert"
+    tag: "Florist Sekarsari"
   },
   {
-    title: "Gratis Ongkir Dalam Kota",
-    description: "Nikmati free ongkir khusus wilayah dalam kota Malang.",
+    title: "Gratis Ongkir Area Tertentu",
+    description: "Gratis ongkir berlaku di area tertentu di pusat Kota Malang. Tanyakan ke admin.",
     icon: "https://api.iconify.design/mdi/truck-fast-outline.svg?color=%23ffffff",
     image: "/images/layanan-unggulan/cards/card-delivery.webp",
-    tag: "Free Delivery"
+    tag: "Area Tertentu"
   }
 ];
 
 const serviceHighlights = [
   {
-    textTop: "Bunga Fresh",
+    textTop: "Bunga Segar",
     textBottom: "Setiap Hari",
     icon: "https://api.iconify.design/mdi/flower-tulip-outline.svg?color=%23a85a74"
   },
   {
-    textTop: "Kualitas Terbaik",
-    textBottom: "& Terjamin",
+    textTop: "Pilihan Produk",
+    textBottom: "Buket & Bunga Papan",
     icon: "https://api.iconify.design/mdi/shield-check-outline.svg?color=%23a85a74"
   },
   {
-    textTop: "Layanan Eksklusif",
-    textBottom: "& Profesional",
+    textTop: "Pemesanan",
+    textBottom: "Via WhatsApp",
     icon: "https://api.iconify.design/mdi/account-heart-outline.svg?color=%23a85a74"
   },
   {
-    textTop: "Transaksi Aman",
-    textBottom: "& Terpercaya",
+    textTop: "Pengiriman",
+    textBottom: "Malang Raya",
     icon: "https://api.iconify.design/mdi/lock-check-outline.svg?color=%23a85a74"
   },
   {
-    textTop: "Kepuasan Anda",
-    textBottom: "Prioritas Kami",
+    textTop: "Area Layanan",
+    textBottom: "Kota Malang dan Sekitarnya",
     icon: "https://api.iconify.design/mdi/thumb-up-outline.svg?color=%23a85a74"
   }
 ];
@@ -91,8 +91,8 @@ const serviceHighlights = [
         </div>
 
         <h2 class="service-title font-playfair text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#35212b] leading-tight">
-          Layanan Unggulan
-          <span class="text-[#a85a74] italic">Sekarsari</span>
+          Layanan Florist
+          <span class="text-[#a85a74] italic">Malang</span>
         </h2>
 
         <div class="divider-ornament flex items-center justify-center gap-2 mt-4 mb-4">
@@ -107,8 +107,7 @@ const serviceHighlights = [
         </div>
 
         <p class="service-subtitle text-[#5a4b52] leading-relaxed text-sm sm:text-base">
-          Kami berkomitmen memberikan pelayanan terbaik dengan kualitas bunga premium,
-          proses cepat, hasil rapi, dan pengalaman pemesanan yang nyaman.
+          Pesan buket, bunga papan, dan standing flower di Sekarsari Florist Malang. Hubungi admin untuk informasi harga, ketersediaan, dan pengiriman.
         </p>
       </div>
 

@@ -13,13 +13,13 @@
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 min-[1920px]:w-8 min-[1920px]:h-8">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
           </svg>
-          <span class="text-xs min-[1920px]:text-base font-extrabold tracking-[0.2em] min-[1920px]:tracking-[0.3em] uppercase">Pusat Bantuan</span>
+          <span class="text-xs min-[1920px]:text-base font-extrabold tracking-[0.2em] min-[1920px]:tracking-[0.3em] uppercase">FAQ Toko Bunga Malang</span>
         </div>
         <h1 class="text-5xl md:text-6xl min-[1920px]:text-7xl font-medium text-[#2d2d2d] mb-6 min-[1920px]:mb-10" style="font-family: 'Playfair Display', serif;">
-          Frequently Asked <span class="italic text-[#c16682] font-light">Questions</span>
+          FAQ <span class="italic text-[#c16682] font-light">Sekarsari Florist</span>
         </h1>
         <p class="text-lg min-[1920px]:text-2xl text-gray-500 max-w-2xl min-[1920px]:max-w-4xl mx-auto font-light leading-relaxed">
-          Temukan jawaban untuk pertanyaan yang paling sering ditanyakan seputar pemesanan, pengiriman, dan layanan Sekarsari Florist.
+          Informasi pemesanan bunga, pengiriman Malang Raya, desain custom, pembayaran, dan kebijakan pesanan Sekarsari Florist Malang.
         </p>
       </div>
     </section>
@@ -86,49 +86,49 @@ const toggleFaq = (index) => {
 const faqs = [
   {
     question: "Bagaimana cara memesan bunga atau buket di Sekarsari Florist?",
-    answer: "Proses pemesanan di toko kami sangatlah mudah. Anda dapat memilih desain dari katalog kami, lalu memesannya secara langsung melalui WhatsApp. Layanan pelanggan kami akan memandu Anda dalam mengisi detail pengiriman, pesan kartu ucapan, hingga proses pembayaran secara personal."
+    answer: "Pilih produk dari katalog, lalu hubungi admin melalui WhatsApp. Konfirmasikan desain, alamat penerima, jadwal pengiriman, dan pembayaran sebelum pesanan diproses."
   },
   {
     question: "Apakah hasil rangkaian bunga akan sama persis dengan foto di katalog?",
-    answer: "Setiap rangkaian bunga yang kami hasilkan adalah karya seni buatan tangan (handmade). Mengingat bunga adalah produk alam, kami tidak dapat menjamin kemiripan 100% karena faktor musim dan ketersediaan. Namun, seniman bunga kami selalu memastikan tema warna, gaya rangkaian, dan estetika premiumnya akan tetap setara atau bahkan lebih indah dari contoh."
+    answer: "Rangkaian dibuat secara manual sehingga hasilnya dapat berbeda dari foto. Jenis bunga juga dapat berubah sesuai musim dan ketersediaan. Admin akan mengonfirmasi perubahan sebelum pesanan diproses."
   },
   {
     question: "Daerah mana saja yang masuk dalam cakupan pengiriman Sekarsari Florist?",
-    answer: "Saat ini kami berfokus memberikan layanan pengiriman premium untuk seluruh wilayah Kota Malang dan sekitarnya. Untuk pengiriman ke luar area tersebut atau antar kota, silakan berkonsultasi terlebih dahulu dengan tim layanan pelanggan kami."
+    answer: "Pengiriman tersedia di Kota Malang, Kabupaten Malang, dan Kota Batu. Untuk alamat di luar Malang Raya, hubungi admin untuk mengecek ketersediaan layanan."
   },
   {
     question: "Apakah tersedia layanan pengiriman di hari yang sama (Same-day Delivery)?",
-    answer: "Tentu. Kami dapat mengirimkan pesanan Anda di hari yang sama tanpa biaya tambahan. Agar dapat diproses tepat waktu, kami menyarankan Anda untuk menyelesaikan konfirmasi pembayaran sebelum pukul 14:00 WIB. Proses perangkaian hingga pengiriman biasanya memakan waktu sekitar 3 hingga 5 jam."
+    answer: "Pengiriman di hari yang sama dapat tersedia berdasarkan jadwal. Konfirmasikan pembayaran sebelum pukul 14:00 WIB. Proses perangkaian hingga pengiriman biasanya memerlukan 3–5 jam; tanyakan ketersediaan kepada admin."
   },
   {
     question: "Bagaimana dengan kebijakan biaya pengiriman (ongkos kirim)?",
-    answer: "Kami memberikan fasilitas bebas biaya kirim (Gratis Ongkir) untuk area pengiriman tertentu di pusat Kota Malang tanpa minimum pembelanjaan. Untuk area yang lebih jauh, biaya pengiriman akan disesuaikan dengan jarak tempuh dan akan diinformasikan secara transparan oleh admin kami sebelum Anda membayar."
+    answer: "Gratis ongkir berlaku untuk area tertentu di pusat Kota Malang tanpa minimum pembelanjaan. Biaya untuk area lain dihitung berdasarkan jarak dan dikonfirmasi admin sebelum pembayaran."
   },
   {
     question: "Bisakah saya mengajukan desain custom atau menambahkan logo perusahaan?",
-    answer: "Sangat bisa! Kami melayani pembuatan buket custom maupun karangan bunga papan (standing flower) untuk kebutuhan korporat. Anda dapat menyertakan referensi desain, warna tema, maupun mengirimkan file logo perusahaan Anda kepada tim kami saat melakukan pemesanan."
+    answer: "Bisa. Sertakan referensi desain, warna, atau file logo perusahaan saat menghubungi admin untuk memesan buket atau bunga papan custom."
   },
   {
     question: "Bagaimana jika saya perlu membatalkan pesanan yang sudah dibayar?",
-    answer: "Pembatalan dapat dilakukan selama pesanan belum masuk tahap produksi (bunga belum dipotong/dirangkai), dan akan dikenakan potongan biaya administrasi sebesar Rp 50.000. Namun, jika proses perangkaian sudah berjalan, pesanan tidak dapat dibatalkan atau dikembalikan danannya. Sebagai solusi, Anda bisa meminta penyesuaian jadwal atau lokasi pengiriman."
+    answer: "Pesanan dapat dibatalkan sebelum masuk tahap produksi dengan biaya administrasi Rp 50.000. Setelah perangkaian dimulai, pesanan tidak dapat dibatalkan atau dikembalikan dananya. Hubungi admin untuk meminta perubahan jadwal atau alamat."
   },
   {
     question: "Berapa lama proses pengembalian dana (refund) dilakukan?",
-    answer: "Jika terjadi pembatalan yang memenuhi syarat atau kondisi lain yang mengharuskan refund, proses pengembalian dana ke rekening Anda akan kami selesaikan dengan cepat dalam estimasi waktu maksimal 2 x 24 jam hari kerja."
+    answer: "Untuk pembatalan yang memenuhi syarat, pengembalian dana diproses maksimal 2 x 24 jam hari kerja."
   },
   {
     question: "Apakah saya akan mendapatkan bukti foto sebelum dan sesudah dikirim?",
-    answer: "Pasti. Sebagai bentuk transparansi layanan premium kami, Anda akan selalu menerima dokumentasi foto. Kami akan mengirimkan foto hasil akhir rangkaian bunga sebelum dikirim, serta bukti foto saat bunga telah dipasang atau tiba di lokasi penerima melalui WhatsApp."
+    answer: "Admin mengirim foto rangkaian sebelum pengiriman dan foto setelah pesanan tiba atau terpasang melalui WhatsApp."
   },
   {
     question: "Apakah saya bisa meminta invoice atau faktur tagihan fisik?",
-    answer: "Secara standar, kami akan mengirimkan dokumen tagihan digital (e-invoice) melalui email atau WhatsApp. Namun, jika instansi/perusahaan Anda membutuhkan dokumen fisik (kuitansi asli/faktur pajak), kami dapat mengirimkannya ke alamat kantor Anda menggunakan layanan ekspedisi reguler (estimasi 2-5 hari kerja) dengan biaya ongkir dokumen ditanggung oleh pemesan."
+    answer: "Invoice digital dikirim melalui email atau WhatsApp. Untuk dokumen fisik, hubungi admin untuk mengecek ketersediaan pengiriman, estimasi 2–5 hari kerja, dan ongkos kirim dokumen."
   }
 ]
 
 useSeo({
-  title: 'FAQ Toko Bunga Online | Sekarsari Florist Malang',
-  description: 'Jawaban pertanyaan umum tentang pemesanan bunga, pengiriman sameday, bukti foto, desain custom, refund, dan layanan Sekarsari Florist Malang.',
+  title: 'FAQ Toko Bunga Malang | Sekarsari Florist',
+  description: 'Jawaban tentang pemesanan buket dan bunga papan, pengiriman Malang Raya, desain custom, pembayaran, serta kebijakan pesanan Sekarsari Florist.',
   path: '/faq',
   schema: {
     '@context': 'https://schema.org',

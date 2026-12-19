@@ -16,10 +16,10 @@
           <span class="text-xs font-extrabold tracking-[0.2em] uppercase min-[1920px]:text-lg">Ulasan Pelanggan</span>
         </div>
         <h1 class="text-5xl md:text-6xl font-medium text-[#2d2d2d] mb-6 min-[1920px]:text-8xl min-[1920px]:mb-10" style="font-family: 'Playfair Display', serif;">
-          Kisah <span class="italic text-[#c16682] font-light">Manis</span> Mereka
+          Ulasan Pelanggan <span class="italic text-[#c16682] font-light">Malang</span>
         </h1>
         <p class="text-lg text-gray-500 max-w-2xl mx-auto font-light leading-relaxed min-[1920px]:text-2xl min-[1920px]:max-w-4xl">
-          Kebahagiaan terbesar kami adalah saat melihat senyum merekah di wajah penerima. Berikut adalah pengalaman mereka yang telah mempercayakan momen spesialnya kepada Sekarsari Florist.
+          Baca ulasan pelanggan tentang buket bunga, bunga papan, dan layanan Sekarsari Florist Malang.
         </p>
       </div>
     </section>
@@ -116,9 +116,9 @@
                   <i class="ri-instagram-line"></i>
                 </div>
                 <div>
-                  <h3 class="text-3xl font-bold text-gray-800 mb-3 min-[1920px]:text-5xl min-[1920px]:mb-6" style="font-family: 'Playfair Display', serif;">Penasaran Dengan Kisah Lainnya?</h3>
+                  <h3 class="text-3xl font-bold text-gray-800 mb-3 min-[1920px]:text-5xl min-[1920px]:mb-6" style="font-family: 'Playfair Display', serif;">Lihat Produk Sekarsari Florist</h3>
                   <p class="text-gray-600 font-light text-lg mb-6 leading-relaxed min-[1920px]:text-2xl min-[1920px]:mb-10 min-[1920px]:leading-loose">
-                    Masih ada ratusan testimoni manis, inspirasi buket terbaru, dan cerita di balik layar yang kami bagikan setiap harinya. Jangan sampai terlewat!
+                    Lihat katalog buket bunga, bunga papan, dan standing flower Sekarsari Florist Malang.
                   </p>
                   <a href="https://instagram.com/sekarsariflorist" target="_blank" class="inline-flex items-center justify-center gap-2 min-[1920px]:px-12 min-[1920px]:py-5 min-[1920px]:text-2xl min-[1920px]:gap-3 px-8 py-3 bg-gradient-to-r from-[#dc2743] to-[#bc1888] hover:from-[#c81b35] hover:to-[#a01372] text-white rounded-full font-bold shadow-md transition-all hover:-translate-y-1">
                     <i class="ri-instagram-fill text-xl"></i> Follow @sekarsariflorist
@@ -170,8 +170,8 @@ const closeLightbox = () => {
 }
 
 useSeo({
-  title: 'Testimoni Pelanggan | Sekarsari Florist Malang',
-  description: 'Baca ulasan pelanggan Sekarsari Florist Malang yang mempercayakan buket bunga, karangan bunga, dan rangkaian bunga untuk momen spesial.',
+  title: 'Ulasan Pelanggan Florist Malang | Sekarsari Florist',
+  description: 'Baca ulasan pelanggan Sekarsari Florist Malang tentang buket bunga, bunga papan, pemesanan WhatsApp, dan pengiriman di Malang Raya.',
   path: '/testimoni',
   schema: {
     '@context': 'https://schema.org',

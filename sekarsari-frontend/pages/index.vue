@@ -49,7 +49,7 @@ const homeSchema = computed(() => {
 
 useSeo({
   title: 'Florist Malang 24 Jam | Sekarsari Florist Malang',
-  description: 'Florist Malang 24 Jam terpercaya — Sekarsari Florist Malang. Tersedia karangan bunga, hand bouquet, bunga papan, wedding flower, dan pengiriman ke seluruh Malang Raya.',
+  description: 'Sekarsari Florist adalah florist Malang 24 jam untuk buket bunga, bunga papan, standing flower, dan karangan bunga. Pengiriman tersedia di Malang Raya.',
   path: '/',
   image: '/images/logo-sekarsari.png',
   schema: homeSchema

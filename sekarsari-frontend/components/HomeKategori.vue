@@ -4,7 +4,7 @@ import { computed } from 'vue'
 const props = defineProps({
   cityName: {
     type: String,
-    default: ''
+    default: 'Malang'
   },
   citySlug: {
     type: String,
@@ -94,13 +94,13 @@ function getLink(base) {
 
     <div class="kategori-section__container container mx-auto px-4">
       <div class="kategori-section__header">
-        <span class="kategori-section__subtitle">PILIHAN TERBAIK</span>
+        <span class="kategori-section__subtitle">KATEGORI BUNGA MALANG</span>
         <h2 class="kategori-section__title">Kategori Produk {{ cityName }}</h2>
         <div class="kategori-section__divider">
           <span></span><i class="ri-flower-line"></i><span></span>
         </div>
         <p class="kategori-section__desc">
-          Temukan berbagai jenis rangkaian bunga segar yang dirangkai khusus untuk menyempurnakan setiap momen berharga Anda.
+          Pesan bunga papan, buket, standing flower, bunga meja, dan paper flower di Malang. Pilih kategori untuk melihat produk dan detail pemesanan.
         </p>
       </div>
 

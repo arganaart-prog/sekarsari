@@ -12,10 +12,10 @@ const orderWaLink = computed(() => {
     <div class="florist-intro__container">
       <!-- Header -->
       <div class="florist-intro__header">
-        <span class="florist-intro__kicker">Florist Profesional dan Terbaik</span>
-        <h2 class="florist-intro__title">11 Tahun Pengalaman Merangkai Bunga untuk Setiap Momen</h2>
+        <span class="florist-intro__kicker">Florist Malang 24 Jam</span>
+        <h2 class="florist-intro__title">Toko Bunga Malang untuk Buket dan Bunga Papan</h2>
         <p class="florist-intro__subtitle">
-          Tim florist senior kami melayani pesanan bunga papan, buket, dan rangkaian bunga dengan perhatian pada kualitas serta ketepatan waktu.
+          Sekarsari Florist melayani pemesanan buket bunga, bunga papan, standing flower, dan bunga meja di Malang Raya.
         </p>
       </div>
 
@@ -24,52 +24,52 @@ const orderWaLink = computed(() => {
         <article class="florist-intro__card">
           <div class="florist-intro__card-head">
             <span class="florist-intro__icon"><i class="ri-award-line"></i></span>
-            <h3>Bunga Papan Profesional</h3>
+            <h3>Bunga Papan Malang</h3>
           </div>
           <p>
-            Bunga papan telah menjadi pilihan utama bagi perusahaan maupun personal untuk menyampaikan ucapan selamat maupun duka cita. Di Sekarsari Florist Malang, setiap bunga papan dirangkai dari bunga segar pilihan dengan pengerjaan rata-rata 1–3 jam — cocok untuk pesanan mendadak sekalipun.
+            Pesan bunga papan untuk ucapan pernikahan, duka cita, grand opening, wisuda, dan kenaikan jabatan. Pengerjaan rata-rata 1–3 jam setelah detail pesanan dikonfirmasi.
           </p>
           <p>
-            Kami melayani berbagai jenis bunga papan: ucapan nikah &amp; wedding, duka cita, grand opening, kenaikan jabatan, wisuda, anniversary, dan lainnya. Tersedia ukuran standar (2×1,25 m), medium (2×1,5 m), premium (2×3 m), hingga custom jumbo.
+            Tersedia ukuran standar (2×1,25 m), medium (2×1,5 m), besar (2×3 m), dan ukuran custom.
           </p>
         </article>
 
         <article class="florist-intro__card">
           <div class="florist-intro__card-head">
             <span class="florist-intro__icon"><i class="ri-flower-line"></i></span>
-            <h3>Rangkaian Bunga &amp; Hand Bouquet</h3>
+            <h3>Buket Bunga Malang</h3>
           </div>
           <p>
-            Rangkaian bunga terbaik kami tersusun dari bunga segar pilihan — mawar, lily, tulip, gerbera, anyelir — ditata rapi dalam balutan wrapping elegan. Sangat cocok untuk wisuda, ulang tahun, anniversary pernikahan, maupun momen spesial lainnya.
+            Pesan buket bunga mawar, lily, tulip, gerbera, dan anyelir untuk wisuda, ulang tahun, atau pernikahan. Pilih warna dan wrapping saat melakukan pemesanan.
           </p>
           <p>
-            Tersedia pilihan rangkaian bunga segar maupun bunga artificial untuk dekorasi kantor yang tahan lama. Setiap pesanan difoto setelah selesai dan dikirim ke WhatsApp Anda sebelum diantar.
+            Tersedia bunga segar dan bunga artificial untuk buket serta dekorasi. Foto pesanan dikirim melalui WhatsApp sebelum pengantaran.
           </p>
         </article>
 
         <article class="florist-intro__card">
           <div class="florist-intro__card-head">
             <span class="florist-intro__icon"><i class="ri-map-pin-2-line"></i></span>
-            <h3>Jangkauan Pengiriman</h3>
+            <h3>Pengiriman Malang Raya</h3>
           </div>
           <p>
-            Sekarsari Florist Malang melayani pengiriman ke seluruh Malang Raya serta pemesanan untuk berbagai kota melalui jaringan florist pilihan. Ketersediaan produk, jadwal, dan biaya pengiriman dikonfirmasi sesuai alamat tujuan.
+            Pengiriman tersedia ke Kota Malang, Kabupaten Malang, dan Kota Batu. Jadwal dan biaya pengiriman dikonfirmasi berdasarkan alamat tujuan.
           </p>
           <p>
-            Hubungi tim kami melalui WhatsApp untuk mengecek jangkauan dan estimasi pengiriman.
+            Hubungi admin melalui WhatsApp untuk mengecek area layanan dan jadwal pengiriman.
           </p>
         </article>
 
         <article class="florist-intro__card">
           <div class="florist-intro__card-head">
             <span class="florist-intro__icon"><i class="ri-shield-check-line"></i></span>
-            <h3>Mengapa Memilih Sekarsari Florist?</h3>
+            <h3>Sekarsari Florist sejak 2016</h3>
           </div>
           <p>
-            Tim kami terdiri dari florist senior berpengalaman lebih dari 11 tahun. Kami memahami pentingnya kecepatan, kerapian, dan ketepatan waktu — terutama untuk ucapan duka cita yang membutuhkan penanganan segera.
+            Sekarsari Florist melayani pesanan bunga di Malang sejak 2016. Produk yang tersedia meliputi buket, bunga papan, standing flower, dan bunga meja.
           </p>
           <p>
-            Kepuasan pelanggan adalah prioritas utama kami. Setiap pesanan diproses dengan serius dan dikerjakan dengan standar terbaik dari florist profesional.
+            Kirim referensi desain, alamat penerima, dan jadwal yang diinginkan melalui WhatsApp untuk mendapatkan informasi harga dan ketersediaan.
           </p>
         </article>
       </div>
@@ -90,7 +90,7 @@ const orderWaLink = computed(() => {
           to="/tentang-kami"
           class="florist-intro__btn florist-intro__btn--secondary"
         >
-          <span>Selengkapnya tentang Sekarsari Florist</span>
+          <span>Tentang Sekarsari Florist Malang</span>
           <i class="ri-arrow-right-line"></i>
         </NuxtLink>
       </div>

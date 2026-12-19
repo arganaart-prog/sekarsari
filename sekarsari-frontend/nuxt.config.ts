@@ -37,7 +37,7 @@ export default defineNuxtConfig({
       },
       title: 'Florist Malang 24 Jam | Sekarsari Florist Malang',
       meta: [
-        { name: 'description', content: 'Florist Malang 24 Jam terpercaya — Sekarsari Florist Malang melayani pemesanan bunga online, karangan bunga, hand bouquet, bunga papan, dan dekorasi bunga dengan pengiriman ke seluruh Malang Raya.' },
+        { name: 'description', content: 'Florist Malang 24 Jam untuk buket bunga, bunga papan, standing flower, dan karangan bunga. Pemesanan online dan pengiriman di Malang Raya.' },
         { name: 'google-site-verification', content: 'vghlH5xlv1ib3SGmKlKlPKr5kqkvv_wmGY5jO6tEqSE' },
         { name: 'keywords', content: 'florist malang 24 jam, toko bunga malang 24 jam, bunga papan malang, hand bouquet malang, karangan bunga malang raya, sekarsari florist malang' },
         { name: 'robots', content: 'index, follow' },
@@ -45,10 +45,10 @@ export default defineNuxtConfig({
         { property: 'og:locale', content: 'id_ID' },
         { property: 'og:site_name', content: 'Sekarsari Florist Malang' },
         { property: 'og:title', content: 'Florist Malang 24 Jam | Sekarsari Florist Malang' },
-        { property: 'og:description', content: 'Florist Malang 24 Jam untuk berbagai momen. Sekarsari Florist Malang melayani karangan bunga, buket, bunga papan, dan pengiriman ke seluruh Malang Raya.' },
+        { property: 'og:description', content: 'Pesan buket bunga, bunga papan, standing flower, dan karangan bunga dari Sekarsari Florist Malang. Pengiriman tersedia di Malang Raya.' },
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:title', content: 'Florist Malang 24 Jam | Sekarsari Florist Malang' },
-        { name: 'twitter:description', content: 'Florist Malang 24 Jam — pesan bunga online untuk berbagai momen dengan pengiriman ke seluruh Malang Raya.' }
+        { name: 'twitter:description', content: 'Pesan bunga online di Sekarsari Florist Malang. Tersedia buket, bunga papan, dan standing flower dengan pengiriman di Malang Raya.' }
       ],
       link: [
         { rel: 'icon', type: 'image/png', href: '/images/logo-sekarsari.png' },
@@ -120,7 +120,7 @@ export default defineNuxtConfig({
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || "http://localhost:3000",
       siteName: process.env.NUXT_PUBLIC_SITE_NAME || "Sekarsari Florist Malang",
       defaultTitle: process.env.NUXT_PUBLIC_DEFAULT_TITLE || "Florist Malang 24 Jam | Sekarsari Florist Malang",
-      defaultDescription: process.env.NUXT_PUBLIC_DEFAULT_DESCRIPTION || "Florist Malang 24 Jam terpercaya — Sekarsari Florist Malang melayani pemesanan bunga online, karangan bunga, hand bouquet, bunga papan, dan dekorasi bunga dengan pengiriman ke seluruh Malang Raya.",
+      defaultDescription: process.env.NUXT_PUBLIC_DEFAULT_DESCRIPTION || "Florist Malang 24 Jam untuk buket bunga, bunga papan, standing flower, dan karangan bunga. Pemesanan online dan pengiriman di Malang Raya.",
       defaultOgImage: process.env.NUXT_PUBLIC_DEFAULT_OG_IMAGE || "/images/logo-sekarsari.png",
       // WhatsApp - dinamis dari .env
       waMain: process.env.NUXT_PUBLIC_WA_MAIN || "6282244792209",

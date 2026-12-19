@@ -11,13 +11,13 @@
       <div class="container mx-auto px-6 relative z-10 text-center min-[1920px]:px-12">
         <div class="inline-flex items-center gap-2 mb-6 text-[#B45A72] min-[1920px]:gap-3 min-[1920px]:mb-8">
           <i class="ri-article-line text-lg min-[1920px]:text-3xl"></i>
-          <span class="text-xs font-extrabold tracking-[0.2em] uppercase min-[1920px]:text-lg">Jurnal & Inspirasi</span>
+          <span class="text-xs font-extrabold tracking-[0.2em] uppercase min-[1920px]:text-lg">Tips Bunga Malang</span>
         </div>
         <h1 class="text-5xl md:text-6xl font-medium text-[#2d2d2d] mb-6 min-[1920px]:text-8xl min-[1920px]:mb-10" style="font-family: 'Playfair Display', serif;">
-          Sekarsari <span class="italic text-[#c16682] font-light">Blog</span>
+          Blog <span class="italic text-[#c16682] font-light">Bunga Malang</span>
         </h1>
         <p class="text-lg text-gray-500 max-w-2xl mx-auto font-light leading-relaxed min-[1920px]:text-2xl min-[1920px]:max-w-4xl">
-          Tingkatkan pengetahuan Anda tentang dunia *floristry*. Temukan berbagai inspirasi merangkai bunga, tips perawatan, hingga tren hadiah terbaru.
+          Baca tips memilih buket, merawat bunga, dan memesan bunga papan di Malang. Artikel disusun untuk membantu pelanggan memilih produk dan memahami proses pemesanan.
         </p>
       </div>
     </section>
@@ -92,14 +92,14 @@
 import Header from '~/components/Header.vue'
 
 useSeo({
-  title: 'Blog Florist & Inspirasi Bunga | Sekarsari Florist Malang',
-  description: 'Temukan tips merawat bunga, inspirasi hadiah, panduan memilih karangan bunga, dan tren florist terbaru dari Sekarsari Florist Malang.',
+  title: 'Blog Toko Bunga Malang | Tips dan Panduan',
+  description: 'Baca tips memilih buket, merawat bunga, dan memesan bunga papan dari Sekarsari Florist Malang. Panduan produk dan pemesanan bunga di Malang.',
   path: '/blog',
   schema: {
     '@context': 'https://schema.org',
     '@type': 'Blog',
     name: 'Blog Sekarsari Florist Malang',
-    description: 'Inspirasi dan panduan seputar bunga, florist, hadiah, dan pemesanan karangan bunga.'
+    description: 'Tips merawat bunga, memilih buket, dan memesan bunga papan di Sekarsari Florist Malang.'
   }
 })
 

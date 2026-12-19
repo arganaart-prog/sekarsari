@@ -21,7 +21,7 @@
           <!-- Brand Text -->
           <div class="flex flex-col justify-center text-white select-none transform -translate-y-1">
             <span class="font-playfair text-2xl sm:text-3xl md:text-4xl font-bold tracking-wide leading-none drop-shadow-sm">Sekarsari Florist Malang</span>
-            <span class="text-[11px] sm:text-xs md:text-sm text-white/85 font-medium mt-2 tracking-wide leading-none">Sentuhan Elegan untuk Setiap Perayaan</span>
+            <span class="text-[11px] sm:text-xs md:text-sm text-white/85 font-medium mt-2 tracking-wide leading-none">Florist Malang 24 Jam</span>
           </div>
         </div>
 
@@ -211,11 +211,11 @@
               </div>
               <div class="mt-2 border-t border-pink-100 pt-2">
                 <NuxtLink
-                  :to="`/kategori/${categories[0]?.slug || 'bunga-papan'}`"
+                  to="/katalog"
                   class="block rounded-md px-3 py-2 text-center text-[0.72rem] font-bold uppercase tracking-[0.16em] text-[#AA617C] transition-colors hover:bg-[#C18098]/10"
                   @click="closeDropdowns"
                 >
-                  Lihat Semua Kategori
+                  Lihat Semua Katalog
                 </NuxtLink>
               </div>
             </div>
@@ -287,7 +287,7 @@
             </div>
 
             <div class="text-white flex flex-col justify-center select-none">
-              <span class="text-[8px] font-semibold uppercase tracking-[0.18em] text-white/75">Florist Malang</span>
+              <span class="text-[8px] font-semibold uppercase tracking-[0.18em] text-white/75">Florist Malang 24 Jam</span>
               <span class="font-playfair text-[16px] font-bold tracking-wide leading-tight">Sekarsari Florist</span>
               <span class="text-[9px] text-white/80 leading-tight">Buka 24 Jam</span>
             </div>
@@ -426,7 +426,7 @@
               :class="route.path.startsWith('/blog') ? 'border-[#C18098]/40 bg-[#F7E5EC] text-[#8F4A63] shadow-sm' : 'border-transparent text-[#5D434D] hover:border-pink-100 hover:bg-[#C18098]/5 hover:text-[#8F4A63]'"
             >
               <span class="block font-playfair text-[1.2rem] font-bold leading-tight tracking-wide">Blog</span>
-              <span class="mt-1 block text-[0.66rem] font-bold uppercase tracking-[0.2em] opacity-60">Artikel & inspirasi</span>
+              <span class="mt-1 block text-[0.66rem] font-bold uppercase tracking-[0.2em] opacity-60">Artikel & panduan bunga</span>
             </NuxtLink>
 
             <NuxtLink

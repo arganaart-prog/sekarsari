@@ -4,8 +4,8 @@
     <div class="aw-header">
       <div class="aw-header-top">
         <div class="aw-header-left">
-          <span class="aw-eyebrow">Artikel Florist</span>
-          <h3 class="aw-heading">Tips &amp; Wawasan</h3>
+          <span class="aw-eyebrow">Artikel Bunga Malang</span>
+          <h3 class="aw-heading">Tips &amp; Panduan</h3>
         </div>
         <div class="aw-nav">
           <div role="tablist" aria-label="Pilih topik artikel" class="aw-tabs-wrap">
@@ -27,7 +27,7 @@
               :class="{ 'is-active': activeTab === 'inspirasi' }"
               @click="switchTab('inspirasi')"
             >
-              Inspirasi
+              Produk &amp; Ucapan
             </button>
           </div>
           <NuxtLink to="/blog" class="aw-all-link" aria-label="Semua artikel">
