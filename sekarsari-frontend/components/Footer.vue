@@ -11,7 +11,7 @@
         <div class="md:ml-[10px]">
           <div class="flex items-center gap-4 mb-4">
             <div class="footer-logo-container w-20 h-20 rounded-xl bg-white shadow flex items-center justify-center flex-shrink-0">
-              <img src="/images/logo-sekarsari.png" class="footer-logo-img w-16 h-16 object-contain" alt="Sekarsari Florist Malang Logo" />
+              <img src="/images/Logo%20Bunga%20Mauve%20Minimalis.svg" class="footer-logo-img w-16 h-16 object-contain" alt="Sekarsari Florist Malang Logo" />
             </div>
             <div class="flex-1 min-w-0">
               <h3 class="footer-brand-title text-2xl lg:text-3xl font-bold leading-tight whitespace-nowrap">Sekarsari Florist<br />Malang</h3>

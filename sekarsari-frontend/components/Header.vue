@@ -12,9 +12,9 @@
         <div class="flex items-center gap-4">
           <NuxtLink to="/" class="logo-box shadow-lg block transition-transform duration-300 hover:scale-105" aria-label="Sekarsari Florist Beranda">
             <img
-              src="/images/logo-sekarsari 1.png"
-              alt="Logo Sekarsari"
-              class="w-20 h-20 object-contain"
+              src="/images/Logo%20Bunga%20Mauve%20Minimalis.svg"
+              alt="Logo Sekarsari Florist Malang"
+              class="h-full w-full object-contain"
             />
           </NuxtLink>
 
@@ -278,11 +278,11 @@
 
           <!-- Brand & Logo Container -->
           <NuxtLink to="/" class="flex items-center gap-2.5 z-[60]" @click="closeDropdowns" aria-label="Sekarsari Florist Beranda">
-            <div class="bg-white rounded-xl p-1.5 shadow-sm flex items-center justify-center w-[40px] h-[40px] flex-shrink-0">
+            <div class="logo-box-mobile shadow-sm flex items-center justify-center flex-shrink-0">
               <img
-                src="/images/logo-sekarsari 1.png"
-                alt="Logo Sekarsari"
-                class="h-7 w-7 object-contain"
+                src="/images/Logo%20Bunga%20Mauve%20Minimalis.svg"
+                alt="Logo Sekarsari Florist Malang"
+                class="h-full w-full object-contain"
               />
             </div>
 
@@ -683,10 +683,22 @@ const categories = computed(() => categoriesData.value || []);
 }
 
 .logo-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 128px;
+  height: 112px;
   background: white;
   border-radius: 0 0 50% 50%;
-  padding: 12px 18px;
+  padding: 7px 12px 10px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.logo-box-mobile {
+  width: 56px;
+  height: 72px;
+  background: white;
+  border-radius: 0 0 50% 50%;
 }
 
 .header-primary-bg {

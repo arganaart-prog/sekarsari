@@ -167,7 +167,7 @@
               </div>
 
               <img
-                src="/images/logo-sekarsari.png"
+                src="/images/Logo%20Bunga%20Mauve%20Minimalis.svg"
                 alt="Signature"
                 class="h-9 sm:h-10 opacity-40 grayscale"
               />

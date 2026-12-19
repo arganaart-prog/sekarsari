@@ -2,7 +2,7 @@
   <div class="error-page">
     <div class="error-card">
       <div class="error-brand">
-        <img src="/images/logo-sekarsari 1.png" alt="Sekarsari Florist Malang" class="error-logo" />
+        <img src="/images/Logo%20Bunga%20Mauve%20Minimalis.svg" alt="Sekarsari Florist Malang" class="error-logo" />
       </div>
 
       <p class="error-code">{{ statusCode }}</p>

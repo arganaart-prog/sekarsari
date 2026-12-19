@@ -158,7 +158,7 @@ export const getBusinessSchema = (config) => {
     url: siteUrl,
     logo: {
       '@type': 'ImageObject',
-      url: `${siteUrl}/images/logo-sekarsari.png`
+      url: `${siteUrl}/images/Logo%20Bunga%20Mauve%20Minimalis.svg`
     },
     image: `${siteUrl}/images/why-choose-florist.webp`,
     description: config?.public?.defaultDescription,
