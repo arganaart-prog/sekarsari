@@ -72,33 +72,15 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 
-const galleryImages = [
-  { id: 1, image_url: "/images/gallery/gallery-1.jpeg" },
-  { id: 2, image_url: "/images/gallery/gallery-2.jpeg" },
-  { id: 3, image_url: "/images/gallery/gallery-3.jpeg" },
-  { id: 4, image_url: "/images/gallery/gallery-4.jpeg" },
-  { id: 5, image_url: "/images/gallery/gallery-5.jpeg" },
-  { id: 6, image_url: "/images/gallery/gallery-6.jpeg" },
-  { id: 7, image_url: "/images/gallery/gallery-7.jpeg" },
-  { id: 8, image_url: "/images/gallery/gallery-8.jpeg" },
-  { id: 9, image_url: "/images/gallery/gallery-9.jpeg" },
-  { id: 10, image_url: "/images/gallery/gallery-10.jpeg" },
-  { id: 11, image_url: "/images/gallery/gallery-11.jpeg" },
-  { id: 12, image_url: "/images/gallery/gallery-12.jpeg" },
-  { id: 13, image_url: "/images/gallery/gallery-13.jpeg" },
-  { id: 14, image_url: "/images/gallery/gallery-14.jpeg" },
-  { id: 15, image_url: "/images/gallery/gallery-15.jpeg" },
-  { id: 16, image_url: "/images/gallery/gallery-16.jpeg" },
-  { id: 17, image_url: "/images/gallery/gallery-17.jpeg" },
-  { id: 18, image_url: "/images/gallery/gallery-18.jpeg" },
-  { id: 19, image_url: "/images/gallery/gallery-19.jpeg" },
-  { id: 20, image_url: "/images/gallery/gallery-20.jpeg" },
-]
+const galleryImages = Array.from({ length: 24 }, (_, index) => ({
+  id: index + 1,
+  image_url: `/images/gallery/gallery-${index + 1}.webp`,
+}))
 
-const desktopTopLoop = ref([...galleryImages.slice(0, 10), ...galleryImages.slice(0, 10)])
-const desktopBottomLoop = ref([...galleryImages.slice(10, 20), ...galleryImages.slice(10, 20)])
-const mobileTopLoop = ref([...galleryImages.slice(0, 10), ...galleryImages.slice(0, 10)])
-const mobileBottomLoop = ref([...galleryImages.slice(10, 20), ...galleryImages.slice(10, 20)])
+const desktopTopLoop = ref([...galleryImages.slice(0, 12), ...galleryImages.slice(0, 12)])
+const desktopBottomLoop = ref([...galleryImages.slice(12), ...galleryImages.slice(12)])
+const mobileTopLoop = ref([...galleryImages.slice(0, 12), ...galleryImages.slice(0, 12)])
+const mobileBottomLoop = ref([...galleryImages.slice(12), ...galleryImages.slice(12)])
 
 const topRowDesktop = ref(null)
 const bottomRowDesktop = ref(null)

@@ -710,17 +710,25 @@ useHead({
 .hb-card-media {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10;
-  min-height: 210px;
+  aspect-ratio: 1080 / 776;
+  min-height: clamp(220px, 60vw, 340px);
   background: #fdf2f6;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 @media (min-width: 1024px) {
   .hb-card-media {
     height: 100%;
+    min-height: 0;
     aspect-ratio: 1080 / 540;
   }
+}
+
+.hb-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .hb-img {

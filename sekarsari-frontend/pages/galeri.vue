@@ -169,28 +169,12 @@ const closeLightbox = () => {
 }
 
 // --- BASE GALLERY IMAGES DATA ---
-const initialGalleryImages = [
-  { id: 1, image_url: "/images/gallery/gallery-1.jpeg", category: "Buket Premium", title: "Rangkaian Mawar Merah Klasik" },
-  { id: 2, image_url: "/images/gallery/gallery-2.jpeg", category: "Bunga Papan", title: "Selamat & Sukses Grand Opening" },
-  { id: 3, image_url: "/images/gallery/gallery-3.jpeg", category: "Bunga Meja", title: "Rangkaian Tulip & Lily Elegan" },
-  { id: 4, image_url: "/images/gallery/gallery-4.jpeg", category: "Buket Premium", title: "White Rose & Baby Breath Bouquet" },
-  { id: 5, image_url: "/images/gallery/gallery-5.jpeg", category: "Duka Cita", title: "Kondolensi Lily Putih Agung" },
-  { id: 6, image_url: "/images/gallery/gallery-6.jpeg", category: "Buket Premium", title: "Rustic Dried Flower Arrangement" },
-  { id: 7, image_url: "/images/gallery/gallery-7.jpeg", category: "Bunga Meja", title: "Elegant Orchids & Hydrangeas" },
-  { id: 8, image_url: "/images/gallery/gallery-8.jpeg", category: "Bunga Papan", title: "Selamat Pernikahan Mewah" },
-  { id: 9, image_url: "/images/gallery/gallery-9.jpeg", category: "Buket Premium", title: "Sweet Pink Peony Bouquet" },
-  { id: 10, image_url: "/images/gallery/gallery-10.jpeg", category: "Duka Cita", title: "Kondolensi Simpati Tulus" },
-  { id: 11, image_url: "/images/gallery/gallery-11.jpeg", category: "Bunga Meja", title: "Modern Bloom Box Arrangement" },
-  { id: 12, image_url: "/images/gallery/gallery-12.jpeg", category: "Buket Premium", title: "Sunflowers & Gerberas Cheer" },
-  { id: 13, image_url: "/images/gallery/gallery-13.jpeg", category: "Bunga Papan", title: "Dirgahayu & Sukses Perusahaan" },
-  { id: 14, image_url: "/images/gallery/gallery-14.jpeg", category: "Duka Cita", title: "Ungkapan Bela Sungkawa Premium" },
-  { id: 15, image_url: "/images/gallery/gallery-15.jpeg", category: "Buket Premium", title: "Classic Red Rose & Eucalyptus" },
-  { id: 16, image_url: "/images/gallery/gallery-16.jpeg", category: "Bunga Meja", title: "Preserved Bloom Box Collection" },
-  { id: 17, image_url: "/images/gallery/gallery-17.jpeg", category: "Buket Premium", title: "Warm Pastels Mixed Bouquet" },
-  { id: 18, image_url: "/images/gallery/gallery-18.jpeg", category: "Bunga Papan", title: "Happy Wedding Rose Cascade" },
-  { id: 19, image_url: "/images/gallery/gallery-19.jpeg", category: "Bunga Meja", title: "Spring Vibrant Table Decor" },
-  { id: 20, image_url: "/images/gallery/gallery-20.jpeg", category: "Duka Cita", title: "Standing Flower White & Gold" }
-]
+const initialGalleryImages = Array.from({ length: 24 }, (_, index) => ({
+  id: index + 1,
+  image_url: `/images/gallery/gallery-${index + 1}.webp`,
+  category: "Karya Florist",
+  title: `Rangkaian Bunga Sekarsari ${index + 1}`,
+}))
 
 // --- DATA FETCHING FROM CMS ---
 const { data: apiGalleries } = await useFetch(() => `${useApiBase()}/galleries`)
@@ -207,18 +191,7 @@ const galleryImages = computed(() => {
     }))
   }
 
-  // Fallback to static 50 items if CMS is empty
-  const list = []
-  for (let i = 0; i < 50; i++) {
-    const originalItem = initialGalleryImages[i % initialGalleryImages.length]
-    list.push({
-      id: i + 1,
-      image_url: originalItem.image_url,
-      category: originalItem.category,
-      title: `${originalItem.title} - Series ${Math.floor(i / 20) + 1}`
-    })
-  }
-  return list
+  return initialGalleryImages
 })
 
 // --- PAGINATION / LOAD MORE LOGIC ---
@@ -239,7 +212,7 @@ const loadMore = () => {
 
 useSeo({
   title: 'Galeri Karya Terbaik | Sekarsari Florist Malang',
-  description: 'Lihat katalog 50+ foto dokumentasi buket bunga, bunga papan, karangan bunga meja, standing flower, dan hasil karya terbaik lainnya dari Sekarsari Florist Malang.',
+  description: 'Lihat dokumentasi buket bunga, bunga papan, karangan bunga meja, standing flower, dan hasil karya florist Sekarsari Malang.',
   path: '/galeri'
 })
 </script>

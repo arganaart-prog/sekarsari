@@ -23,16 +23,10 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 
-const galleryImages = [
-  { id: 1, image_url: "/images/gallery/gallery-1.jpeg" },
-  { id: 2, image_url: "/images/gallery/gallery-2.jpeg" },
-  { id: 3, image_url: "/images/gallery/gallery-3.jpeg" },
-  { id: 4, image_url: "/images/gallery/gallery-4.jpeg" },
-  { id: 5, image_url: "/images/gallery/gallery-5.jpeg" },
-  { id: 6, image_url: "/images/gallery/gallery-6.jpeg" },
-  { id: 7, image_url: "/images/gallery/gallery-7.jpeg" },
-  { id: 8, image_url: "/images/gallery/gallery-8.jpeg" },
-]
+const galleryImages = Array.from({ length: 24 }, (_, index) => ({
+  id: index + 1,
+  image_url: `/images/gallery/gallery-${index + 1}.webp`,
+}))
 
 const gallerySlider = ref(null)
 let autoSlideInterval = null

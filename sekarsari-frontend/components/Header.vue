@@ -274,11 +274,11 @@
     <!-- ============================================= -->
     <div class="fixed inset-x-0 top-0 z-[60] md:hidden header-primary-bg header-mobile-bar shadow-md" :class="{ 'is-near-footer': isNearFooter }">
       <div class="px-4">
-        <div class="flex items-center justify-between h-20">
+        <div class="flex items-center justify-between h-[72px]">
 
           <!-- Brand & Logo Container -->
-          <NuxtLink to="/" class="flex items-center gap-3 z-[60]" @click="closeDropdowns" aria-label="Sekarsari Florist Beranda">
-            <div class="bg-white rounded-full p-1.5 shadow-sm flex items-center justify-center w-[40px] h-[40px] flex-shrink-0">
+          <NuxtLink to="/" class="flex items-center gap-2.5 z-[60]" @click="closeDropdowns" aria-label="Sekarsari Florist Beranda">
+            <div class="bg-white rounded-xl p-1.5 shadow-sm flex items-center justify-center w-[40px] h-[40px] flex-shrink-0">
               <img
                 src="/images/logo-sekarsari 1.png"
                 alt="Logo Sekarsari"
@@ -287,8 +287,9 @@
             </div>
 
             <div class="text-white flex flex-col justify-center select-none">
-              <span class="font-playfair text-lg font-bold tracking-wide leading-none">Sekarsari Florist</span>
-              <span class="text-[9px] sm:text-[10px] text-white/85 mt-1 leading-tight">Sentuhan Elegan untuk Setiap Perayaan</span>
+              <span class="text-[8px] font-semibold uppercase tracking-[0.18em] text-white/75">Florist Malang</span>
+              <span class="font-playfair text-[16px] font-bold tracking-wide leading-tight">Sekarsari Florist</span>
+              <span class="text-[9px] text-white/80 leading-tight">Buka 24 Jam</span>
             </div>
           </NuxtLink>
 
@@ -299,7 +300,7 @@
               :href="waMainLink"
               target="_blank"
               rel="noopener noreferrer"
-              class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full bg-white text-[#AA617C] hover:bg-[#FFF5F8] transition-colors shadow-sm"
+              class="min-h-[42px] min-w-[42px] inline-flex items-center justify-center rounded-xl border border-white/25 bg-white text-[#843C52] hover:bg-[#FFF5F8] transition-colors shadow-md"
               aria-label="Pesan via WhatsApp"
             >
               <svg width="16" height="16" class="h-4 w-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -311,7 +312,7 @@
             <button
               type="button"
               @click="toggleMobileMenu"
-              class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-md text-white/85 hover:text-white focus:outline-none"
+              class="min-h-[42px] min-w-[42px] inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white/90 hover:bg-white/20 hover:text-white focus:outline-none transition-colors"
               :aria-expanded="isMobileMenuOpen ? 'true' : 'false'"
               aria-controls="mobile-menu"
               aria-label="Buka menu"
@@ -699,6 +700,9 @@ const categories = computed(() => categoriesData.value || []);
   right: 0;
   z-index: 60;
   isolation: isolate;
+  background: linear-gradient(125deg, #713346 0%, #934861 52%, #B66F87 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 24px rgba(89, 39, 57, 0.2);
 }
 
 .header-nav-bg {
