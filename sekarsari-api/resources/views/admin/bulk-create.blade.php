@@ -497,7 +497,7 @@ const maxForms = 10;
 ============================ */
 function addProductForm() {
     if (index >= maxForms) {
-        showNotification("Maksimal 10 produk!", "warning");
+        showNotification("Maksimal 10 produk.", "warning");
         return;
     }
 
@@ -1003,5 +1003,6 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 </script>
 @endif
+@include('admin.partials.ai-assistant')
 </body>
 </html>

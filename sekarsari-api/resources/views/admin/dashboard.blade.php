@@ -834,52 +834,52 @@
         <a href="{{ route('admin.dashboard') }}" class="sidebar-link active">
             <span class="sidebar-icon">📊</span>
             <span class="sidebar-link-label">Dashboard</span>
-            <button type="button" class="feature-help-btn" data-feature-title="Dashboard Produk" data-feature-desc="Halaman utama untuk melihat ringkasan produk, mencari & memfilter produk, mengubah harga, status aktif, best seller, serta mengelola seluruh katalog.">!</button>
+            <button type="button" class="feature-help-btn" data-feature-title="Dashboard Produk" data-feature-desc="Halaman utama untuk melihat ringkasan produk, mencari & memfilter produk, mengubah harga, status aktif, best seller, serta mengelola seluruh katalog."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
         </a>
         <a href="{{ route('admin.heroBanners') }}" class="sidebar-link">
             <span class="sidebar-icon">🖼️</span>
             <span class="sidebar-link-label">Hero Banner</span>
-            <button type="button" class="feature-help-btn" data-feature-title="Hero Banner" data-feature-desc="Mengatur gambar banner utama di halaman depan website (desktop & mobile), termasuk fitur AI Prompt Generator untuk desain banner.">!</button>
+            <button type="button" class="feature-help-btn" data-feature-title="Hero Banner" data-feature-desc="Mengatur gambar banner utama di halaman depan website (desktop & mobile), termasuk fitur AI Prompt Generator untuk desain banner."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
         </a>
         <a href="{{ route('admin.testimonials.index') }}" class="sidebar-link">
             <span class="sidebar-icon">⭐</span>
             <span class="sidebar-link-label">Testimoni</span>
-            <button type="button" class="feature-help-btn" data-feature-title="Kelola Testimoni" data-feature-desc="Menambah, mengedit, dan menampilkan ulasan serta foto bukti kepuasan pelanggan di website.">!</button>
+            <button type="button" class="feature-help-btn" data-feature-title="Kelola Testimoni" data-feature-desc="Menambah, mengedit, dan menampilkan ulasan serta foto bukti kepuasan pelanggan di website."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
         </a>
         <a href="{{ route('admin.galleries.index') }}" class="sidebar-link">
             <span class="sidebar-icon">🖼️</span>
             <span class="sidebar-link-label">Kelola Galeri</span>
-            <button type="button" class="feature-help-btn" data-feature-title="Kelola Galeri" data-feature-desc="Mengunggah foto dokumentasi hasil rangkaian bunga Sekarsari Florist Malang untuk ditampilkan di halaman Galeri.">!</button>
+            <button type="button" class="feature-help-btn" data-feature-title="Kelola Galeri" data-feature-desc="Mengunggah foto dokumentasi hasil rangkaian bunga Sekarsari Florist Malang untuk ditampilkan di halaman Galeri."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
         </a>
         <a href="{{ route('admin.articles.index') }}" class="sidebar-link">
             <span class="sidebar-icon">📰</span>
             <span class="sidebar-link-label">Artikel</span>
-            <button type="button" class="feature-help-btn" data-feature-title="Artikel & Blog" data-feature-desc="Membuat artikel tips bunga dan inspirasi hadiah untuk meningkatkan trafik organik Google (SEO).">!</button>
+            <button type="button" class="feature-help-btn" data-feature-title="Artikel & Blog" data-feature-desc="Membuat artikel tips bunga dan inspirasi hadiah untuk meningkatkan trafik organik Google (SEO)."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
         </a>
         <a href="{{ route('admin.chats.index') }}" class="sidebar-link">
             <span class="sidebar-icon">💬</span>
             <span class="sidebar-link-label">Live Chat</span>
-            <button type="button" class="feature-help-btn" data-feature-title="Live Chat" data-feature-desc="Memantau dan membalas pesan konsultasi dari pengunjung website secara langsung.">!</button>
+            <button type="button" class="feature-help-btn" data-feature-title="Live Chat" data-feature-desc="Memantau dan membalas pesan konsultasi dari pengunjung website secara langsung."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
         </a>
         <a href="{{ route('admin.products.create') }}" class="sidebar-link">
             <span class="sidebar-icon">➕</span>
             <span class="sidebar-link-label">Tambah Produk</span>
-            <button type="button" class="feature-help-btn" data-feature-title="Tambah Produk Satuan" data-feature-desc="Menambah 1 produk baru lengkap dengan Crop & Zoom 1:1, AI Generator nama/deskripsi/SEO, harga promo, dan pilihan ukuran.">!</button>
+            <button type="button" class="feature-help-btn" data-feature-title="Tambah Produk Satuan" data-feature-desc="Menambah 1 produk baru lengkap dengan Crop & Zoom 1:1, AI Generator nama/deskripsi/SEO, harga promo, dan pilihan ukuran."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
         </a>
         <a href="{{ route('admin.categories') }}" class="sidebar-link">
             <span class="sidebar-icon">🏷️</span>
             <span class="sidebar-link-label">Kelola Kategori</span>
-            <button type="button" class="feature-help-btn" data-feature-title="Kelola Kategori & Logo" data-feature-desc="Mengatur kategori, subkategori, upload logo kategori, dan tipe tampilan di HP (Slider atau Grid).">!</button>
+            <button type="button" class="feature-help-btn" data-feature-title="Kelola Kategori & Logo" data-feature-desc="Mengatur kategori, subkategori, upload logo kategori, dan tipe tampilan di HP (Slider atau Grid)."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
         </a>
         <a href="{{ route('admin.sizes') }}" class="sidebar-link">
             <span class="sidebar-icon">📏</span>
             <span class="sidebar-link-label">Kelola Ukuran</span>
-            <button type="button" class="feature-help-btn" data-feature-title="Kelola Ukuran Produk" data-feature-desc="Menyimpan daftar ukuran standar per kategori (misal P x L bunga papan) agar saat input produk tinggal pilih dari dropdown.">!</button>
+            <button type="button" class="feature-help-btn" data-feature-title="Kelola Ukuran Produk" data-feature-desc="Menyimpan daftar ukuran standar per kategori (misal P x L bunga papan) agar saat input produk tinggal pilih dari dropdown."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
         </a>
         <a href="{{ route('admin.products.bulk') }}" class="sidebar-link">
             <span class="sidebar-icon">📦</span>
             <span class="sidebar-link-label">Tambah Banyak Produk</span>
-            <button type="button" class="feature-help-btn" data-feature-title="Tambah Banyak Produk" data-feature-desc="Menambahkan banyak produk sekaligus dalam satu form, lengkap dengan fitur Crop & Zoom 1:1 di setiap foto.">!</button>
+            <button type="button" class="feature-help-btn" data-feature-title="Tambah Banyak Produk" data-feature-desc="Menambahkan banyak produk sekaligus dalam satu form, lengkap dengan fitur Crop & Zoom 1:1 di setiap foto."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
         </a>
     </nav>
 </aside>
@@ -890,14 +890,14 @@
             <button type="button" class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
             <div>
                 <h2 class="page-title">Dashboard Produk</h2>
-                <p class="page-desc">Kelola produk, harga, kategori, dan kota dengan tampilan yang lebih ringan.</p>
+                <p class="page-desc">Kelola produk, harga, dan kategori dengan tampilan yang lebih ringan.</p>
             </div>
         </div>
 
         <div class="topbar-actions d-flex gap-2 align-items-center">
             <div class="feature-btn-group">
                 <a href="{{ route('admin.products.create') }}" class="btn-primary-lite">+ Produk</a>
-                <button type="button" class="feature-help-btn" data-feature-title="Tambah Produk Baru" data-feature-desc="Buka halaman tambah produk baru dengan fitur Crop & Zoom 1:1 dan Generate Nama/Deskripsi/SEO pakai AI.">!</button>
+                <button type="button" class="feature-help-btn" data-feature-title="Tambah Produk Baru" data-feature-desc="Buka halaman tambah produk baru dengan fitur Crop & Zoom 1:1 dan Generate Nama/Deskripsi/SEO pakai AI."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
             </div>
 
             <form action="{{ route('admin.logout') }}" method="POST">
@@ -911,7 +911,7 @@
         <div class="summary-card">
             <div class="d-flex justify-content-between align-items-center">
                 <div class="summary-label">Total Produk</div>
-                <button type="button" class="feature-help-btn" data-feature-title="Total Produk" data-feature-desc="Menampilkan total seluruh produk yang tersimpan di katalog website (baik yang berstatus aktif maupun nonaktif).">!</button>
+                <button type="button" class="feature-help-btn" data-feature-title="Total Produk" data-feature-desc="Menampilkan total seluruh produk yang tersimpan di katalog website (baik yang berstatus aktif maupun nonaktif)."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
             </div>
             <div class="summary-value">{{ $products->total() }}</div>
         </div>
@@ -919,7 +919,7 @@
         <div class="summary-card">
             <div class="d-flex justify-content-between align-items-center">
                 <div class="summary-label">Halaman Saat Ini</div>
-                <button type="button" class="feature-help-btn" data-feature-title="Produk di Halaman Ini" data-feature-desc="Jumlah item produk yang sedang tampil pada halaman tabel saat ini sesuai filter atau pagination.">!</button>
+                <button type="button" class="feature-help-btn" data-feature-title="Produk di Halaman Ini" data-feature-desc="Jumlah item produk yang sedang tampil pada halaman tabel saat ini sesuai filter atau pagination."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
             </div>
             <div class="summary-value">{{ $products->count() }}</div>
         </div>
@@ -927,7 +927,7 @@
         <div class="summary-card">
             <div class="d-flex justify-content-between align-items-center">
                 <div class="summary-label">Kategori</div>
-                <button type="button" class="feature-help-btn" data-feature-title="Jumlah Kategori" data-feature-desc="Total kategori utama yang terdaftar untuk mengelompokkan produk di website.">!</button>
+                <button type="button" class="feature-help-btn" data-feature-title="Jumlah Kategori" data-feature-desc="Total kategori utama yang terdaftar untuk mengelompokkan produk di website."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
             </div>
             <div class="summary-value">{{ $categories->count() }}</div>
         </div>
@@ -936,7 +936,7 @@
     <section class="panel filter-panel">
         <div class="d-flex justify-content-between align-items-center mb-2">
             <span class="small fw-bold text-uppercase" style="color: var(--primary-dark); letter-spacing:0.03em;">Filter &amp; Pencarian</span>
-            <button type="button" class="feature-help-btn" data-feature-title="Filter &amp; Pencarian Produk" data-feature-desc="Gunakan kolom ini untuk mencari produk berdasarkan nama atau kode produk (contoh: MLG-DK-0001), atau menyaring berdasarkan kategori tertentu.">!</button>
+            <button type="button" class="feature-help-btn" data-feature-title="Filter &amp; Pencarian Produk" data-feature-desc="Gunakan kolom ini untuk mencari produk berdasarkan nama atau kode produk (contoh: MLG-DK-0001), atau menyaring berdasarkan kategori tertentu."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
         </div>
         <form method="GET" class="row g-2 align-items-end">
             <div class="col-lg-6">
@@ -980,20 +980,16 @@
 
             <div class="toolbar">
                 <div class="feature-btn-group">
-                    <button type="button" id="regenerateCodesBtn" class="btn-soft">Regenerate Kode</button>
-                    <button type="button" class="feature-help-btn" data-feature-title="Regenerate Kode Produk" data-feature-desc="Menyusun ulang kode unik (product_code) seluruh produk secara otomatis berdasarkan kode kota dan subkategori.">!</button>
-                </div>
-                <div class="feature-btn-group">
                     <button type="button" id="openGenerateAllModal" class="btn-soft">Generate Harga Coret</button>
-                    <button type="button" class="feature-help-btn" data-feature-title="Generate Harga Coret Massal" data-feature-desc="Membuat harga coret (harga sebelum diskon) secara otomatis untuk semua produk agar tampilan katalog lebih menarik seperti sedang promo.">!</button>
+                    <button type="button" class="feature-help-btn" data-feature-title="Generate Harga Coret Massal" data-feature-desc="Membuat harga coret (harga sebelum diskon) secara otomatis untuk semua produk agar tampilan katalog lebih menarik seperti sedang promo."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
                 </div>
                 <div class="feature-btn-group">
                     <button type="button" id="bulkResetDiscount" class="btn-soft">Reset Harga Coret</button>
-                    <button type="button" class="feature-help-btn" data-feature-title="Reset Harga Coret" data-feature-desc="Menghapus semua harga coret/promo secara massal sehingga seluruh produk kembali hanya menampilkan harga normal.">!</button>
+                    <button type="button" class="feature-help-btn" data-feature-title="Reset Harga Coret" data-feature-desc="Menghapus semua harga coret/promo secara massal sehingga seluruh produk kembali hanya menampilkan harga normal."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
                 </div>
                 <div class="feature-btn-group">
                     <a href="{{ route('admin.products.bulk') }}" class="btn-primary-lite">Tambah Banyak</a>
-                    <button type="button" class="feature-help-btn" data-feature-title="Tambah Banyak Produk" data-feature-desc="Upload beberapa produk sekaligus dalam satu halaman dengan fitur Crop & Zoom 1:1 untuk setiap gambar.">!</button>
+                    <button type="button" class="feature-help-btn" data-feature-title="Tambah Banyak Produk" data-feature-desc="Upload beberapa produk sekaligus dalam satu halaman dengan fitur Crop & Zoom 1:1 untuk setiap gambar."><i class="fas fa-info-circle" aria-hidden="true"></i></button>
                 </div>
             </div>
         </div>
@@ -1016,7 +1012,6 @@
                             <th>Produk</th>
                             <th style="width:170px">Kategori</th>
                             <th style="width:160px">Harga</th>
-                            <th style="width:180px">Kota</th>
                             <th style="width:110px">Dibuat</th>
                             <th style="width:90px" class="text-center">Aksi</th>
                         </tr>
@@ -1078,22 +1073,6 @@
                                                 Rp {{ number_format($p->original_price,0,',','.') }}
                                             </div>
                                         @endif
-                                    @endif
-                                </td>
-
-                                <td>
-                                    @if($p->cities->isNotEmpty())
-                                        <div class="d-flex flex-wrap gap-1">
-                                            @foreach($p->cities->take(2) as $city)
-                                                <span class="badge-soft">{{ $city->name }}</span>
-                                            @endforeach
-
-                                            @if($p->cities->count() > 2)
-                                                <span class="badge-soft">+{{ $p->cities->count() - 2 }}</span>
-                                            @endif
-                                        </div>
-                                    @else
-                                        <span class="text-muted small">Semua kota / belum dipilih</span>
                                     @endif
                                 </td>
 
@@ -1570,23 +1549,6 @@
             const json = await postJson('/admin/products/reset-all-discount');
             showToast(json.message || 'Harga coret berhasil direset.');
             setTimeout(() => location.reload(), 900);
-        } catch (error) {
-            showToast(error.message);
-            resetLoading(this);
-        }
-    });
-
-    document.getElementById('regenerateCodesBtn')?.addEventListener('click', async function () {
-        const confirmed = confirm('Regenerate semua kode produk? Kode produk lama akan berubah.');
-
-        if (!confirmed) return;
-
-        setLoading(this, 'Proses');
-
-        try {
-            const json = await postJson('/admin/products/regenerate-codes');
-            showToast(json.message || 'Kode produk berhasil diperbarui.');
-            setTimeout(() => location.reload(), 1000);
         } catch (error) {
             showToast(error.message);
             resetLoading(this);

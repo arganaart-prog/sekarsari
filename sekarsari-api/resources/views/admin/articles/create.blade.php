@@ -644,7 +644,7 @@
         console.log('Generate AI clicked');
         const title = document.getElementById('article_title').value;
         if (!title) {
-            Swal.fire('Oops!', 'Tulis judul artikel terlebih dahulu!', 'warning');
+            Swal.fire('Perlu diperhatikan', 'Tulis judul artikel terlebih dahulu.', 'warning');
             return;
         }
 
@@ -677,13 +677,13 @@
             
             if (data.content) {
                 window.editor.setData(data.content);
-                Swal.fire('Berhasil!', 'Konten artikel berhasil dibuat oleh AI.', 'success');
+                Swal.fire('Berhasil', 'Konten artikel berhasil dibuat oleh AI.', 'success');
             } else {
-                Swal.fire('Gagal!', data.error || 'Terjadi kesalahan saat generate konten.', 'error');
+                Swal.fire('Gagal', data.error || 'Terjadi kesalahan saat generate konten.', 'error');
             }
         } catch (error) {
             console.error('Fetch error:', error);
-            Swal.fire('Error!', error.message, 'error');
+            Swal.fire('Terjadi kesalahan', error.message, 'error');
         } finally {
             btn.disabled = false;
             btn.innerHTML = originalText;
@@ -696,7 +696,7 @@
         const currentContent = window.editor.getData();
 
         if (!instruction && !currentContent) {
-            Swal.fire('Oops!', 'Tulis instruksi atau isi konten terlebih dahulu!', 'warning');
+            Swal.fire('Perlu diperhatikan', 'Tulis instruksi atau isi konten terlebih dahulu.', 'warning');
             return;
         }
 
@@ -737,7 +737,7 @@
 
                 document.getElementById('ai_instruction').value = ''; // clear input
                 Swal.fire({
-                    title: 'Selesai!', 
+                    title: 'Selesai',
                     text: data.explanation || 'Konten berhasil dimodifikasi oleh AI Agent.', 
                     icon: 'success',
                     toast: true,
@@ -746,17 +746,18 @@
                     timer: 3000
                 });
             } else {
-                Swal.fire('Gagal!', data.error || 'Terjadi kesalahan saat AI memproses.', 'error');
+                Swal.fire('Gagal', data.error || 'Terjadi kesalahan saat AI memproses.', 'error');
             }
         } catch (error) {
             console.error('Fetch error:', error);
-            Swal.fire('Error!', error.message, 'error');
+            Swal.fire('Terjadi kesalahan', error.message, 'error');
         } finally {
             btn.disabled = false;
             btn.innerHTML = originalText;
         }
     });
 </script>
+@include('admin.partials.ai-assistant')
 </body>
 </html>
 </body>

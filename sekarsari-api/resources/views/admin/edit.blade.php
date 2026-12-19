@@ -214,44 +214,6 @@
             background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
         }
 
-        /* City Picker */
-        .city-picker {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.55rem;
-            max-height: 220px;
-            overflow-y: auto;
-            padding: 0.85rem;
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            background: #fafafa;
-        }
-
-        .city-option {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            margin: 0;
-            padding: 0.48rem 0.75rem;
-            border: 1px solid var(--border);
-            border-radius: 999px;
-            background: #ffffff;
-            color: var(--text);
-            font-size: 0.86rem;
-            font-weight: 650;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .city-option:hover {
-            border-color: var(--primary);
-            background: var(--primary-soft);
-        }
-
-        .city-option input {
-            accent-color: var(--primary);
-        }
-
         /* Current Image Styling */
         .current-image-container {
             text-align: center;
@@ -1687,18 +1649,10 @@ document.addEventListener('DOMContentLoaded', function() {
         return select.options[select.selectedIndex]?.textContent.trim() || '';
     }
 
-    function selectedCityNames() {
-        return Array.from(document.querySelectorAll('input[name="city_ids[]"]:checked'))
-            .map(input => input.closest('label')?.querySelector('span')?.textContent.trim())
-            .filter(Boolean);
-    }
-
     function getAiProductContext() {
-        const cities = selectedCityNames();
         return {
             category: selectedOptionText(categorySelect),
             occasion: selectedOptionText(subSelect),
-            city: cities.length ? cities[0] : 'Malang',
             product_code: "{{ $product->product_code }}",
             price: document.getElementById('productPrice')?.value || ''
         };
@@ -1890,7 +1844,7 @@ document.addEventListener('DOMContentLoaded', function() {
             modal.hide();
             Swal.fire({
                 icon: 'success',
-                title: 'Berhasil!',
+                title: 'Berhasil',
                 text: 'Nama dan deskripsi telah diterapkan.',
                 confirmButtonColor: '#AA617C'
             });
@@ -2003,7 +1957,7 @@ function confirmDelete() {
         html: `<div class="text-center">
                  <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
                  <p class="fs-5">Anda akan menghapus produk: <strong>"${productName}"</strong></p>
-                 <p class="text-muted">Data produk akan dihapus permanen dan tidak dapat dikembalikan!</p>
+                 <p class="text-muted">Data produk akan dihapus permanen dan tidak dapat dikembalikan.</p>
                  <div class="alert alert-warning mt-3">
                      <i class="fas fa-warning me-2"></i>
                      <strong>Peringatan:</strong> Tindakan ini tidak dapat dibatalkan!

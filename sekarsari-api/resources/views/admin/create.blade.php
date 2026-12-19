@@ -307,43 +307,6 @@
         background: var(--primary-soft);
     }
 
-    .city-picker {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.55rem;
-        max-height: 180px;
-        overflow-y: auto;
-        padding: 0.85rem;
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        background: #fafafa;
-    }
-
-    .city-option {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        margin: 0;
-        padding: 0.48rem 0.75rem;
-        border: 1px solid var(--border);
-        border-radius: 999px;
-        background: #ffffff;
-        color: var(--text);
-        font-size: 0.86rem;
-        font-weight: 650;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-
-    .city-option:hover {
-        border-color: var(--primary);
-        background: var(--primary-soft);
-    }
-
-    .city-option input {
-        accent-color: var(--primary);
-    }
-
     .image-upload-container {
         position: relative;
         min-height: 280px;
@@ -585,15 +548,6 @@
 
         .section-header {
             flex-direction: column;
-        }
-
-        .city-picker {
-            max-height: 230px;
-        }
-
-        .city-option {
-            width: 100%;
-            justify-content: flex-start;
         }
 
         .submit-bar {
@@ -908,7 +862,7 @@
                 <ul class="guide-list">
                     <li class="guide-item">
                         <span class="guide-badge">1</span>
-                        <span>Pilih kategori dan kota terlebih dahulu sebelum upload gambar.</span>
+                        <span>Pilih kategori dan subkategori terlebih dahulu sebelum upload gambar.</span>
                     </li>
 
                     <li class="guide-item">
@@ -1605,18 +1559,10 @@ document.addEventListener('DOMContentLoaded', function() {
         return select.options[select.selectedIndex]?.textContent.trim() || '';
     }
 
-    function selectedCityNames() {
-        return Array.from(document.querySelectorAll('input[name="city_ids[]"]:checked'))
-            .map(input => input.closest('label')?.querySelector('span')?.textContent.trim())
-            .filter(Boolean);
-    }
-
     function getAiProductContext() {
-        const cities = selectedCityNames();
         return {
             category: selectedOptionText(categorySelect),
             occasion: selectedOptionText(subSelect),
-            city: cities.length ? cities[0] : 'Malang',
             product_code: '',
             price: document.getElementById('priceInput')?.value || ''
         };
@@ -1772,7 +1718,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const modalEl = document.getElementById('aiOptionsModal');
         const modal = bootstrap.Modal.getInstance(modalEl);
         modal.hide();
-        Swal.fire('Berhasil!', 'Nama dan deskripsi telah diterapkan.', 'success');
+        Swal.fire('Berhasil', 'Nama dan deskripsi telah diterapkan.', 'success');
     });
 
     // Form submission
@@ -1867,5 +1813,6 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 @endif
 
+@include('admin.partials.ai-assistant')
 </body>
 </html>

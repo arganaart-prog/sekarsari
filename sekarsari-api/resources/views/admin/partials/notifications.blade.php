@@ -263,3 +263,7 @@
         });
     })();
 </script>
+
+@if (auth()->check())
+    @include('admin.partials.ai-assistant')
+@endif

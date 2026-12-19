@@ -623,11 +623,15 @@
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label">Logo Kategori (Opsional)</label>
+                            <label class="form-label" for="addCategoryLogoInput">Logo Kategori (Opsional)</label>
                             <div class="d-flex align-items-center gap-2">
-                                <input type="file" name="icon" id="addCategoryLogoInput" class="form-control" accept="image/*">
-                                <img id="addCategoryLogoPreview" src="" alt="Preview" style="display:none; width:44px; height:44px; object-fit:cover; border-radius:10px; border:1px solid var(--border); flex-shrink:0;">
+                                <input type="file" name="icon" id="addCategoryLogoInput" class="form-control" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" aria-describedby="addCategoryLogoHelp">
+                                <img id="addCategoryLogoPreview" src="" alt="Pratinjau logo kategori" style="display:none; width:44px; height:44px; object-fit:cover; border-radius:10px; border:1px solid var(--border); flex-shrink:0;">
                             </div>
+                            <small id="addCategoryLogoHelp" class="form-text text-muted d-block mt-1">JPG, PNG, atau WebP. Maksimal 4 MB.</small>
+                            @error('icon')
+                                <div id="addCategoryLogoError" class="text-danger small mt-1" role="alert">{{ $message }}</div>
+                            @enderror
                         </div>
                         <div class="col-md-2">
                             <button type="submit" class="btn btn-primary-custom w-100 py-2 h-100">
@@ -881,7 +885,7 @@
                 e.preventDefault();
                 Swal.fire({
                     title: 'Yakin ingin menghapus?',
-                    text: 'Data akan dihapus permanen!',
+                    text: 'Data akan dihapus permanen.',
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonText: 'Ya, Hapus',

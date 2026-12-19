@@ -789,12 +789,12 @@
         btn.addEventListener('click', function() {
             Swal.fire({
                 title: 'Hapus Testimoni?',
-                text: "Data yang dihapus tidak dapat dikembalikan!",
+                text: "Data yang dihapus tidak dapat dikembalikan.",
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#c62828',
                 cancelButtonColor: '#8c7a7e',
-                confirmButtonText: 'Ya, Hapus!',
+                confirmButtonText: 'Ya, Hapus',
                 cancelButtonText: 'Batal',
                 customClass: {
                     popup: 'swal-outfit-popup'

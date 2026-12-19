@@ -733,5 +733,6 @@
 
     fetchSessions();
 </script>
+@include('admin.partials.ai-assistant')
 </body>
 </html>

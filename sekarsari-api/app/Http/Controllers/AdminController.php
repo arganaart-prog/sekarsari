@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
-use App\Models\City;
 use App\Models\HeroBanner;
 use App\Models\Size;
 use App\Models\Subcategory;
@@ -12,15 +11,13 @@ use App\Services\ProductService;
 use App\Services\CategoryService;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
     public function __construct(
         private ProductService $productService,
         private CategoryService $categoryService,
-        private ImageService $imageService,
-        private \App\Services\CacheService $cacheService,
+        private ImageService $imageService
     ) {}
 
     /**
@@ -67,7 +64,7 @@ class AdminController extends Controller
             'category' => ['nullable', 'integer', 'exists:categories,id'],
         ]);
 
-        $query = Product::with(['category', 'subcategory', 'cities'])->orderBy('sort_order');
+        $query = Product::with(['category', 'subcategory'])->orderBy('sort_order');
 
         if (!empty($filters['search'])) {
             $search = str_replace(['%', '_'], ['\\%', '\\_'], $filters['search']);
@@ -93,9 +90,8 @@ class AdminController extends Controller
     public function create()
     {
         $categories = Category::with('subcategories')->orderBy('sort_order')->orderBy('name')->get();
-        $cities = City::where('is_active', true)->orderByDesc('clicks_count')->orderBy('name')->get();
         $sizes = Size::with('category')->orderBy('sort_order')->orderBy('name')->get();
-        return view('admin.create', compact('categories', 'cities', 'sizes'));
+        return view('admin.create', compact('categories', 'sizes'));
     }
 
     public function store(Request $request)
@@ -118,15 +114,12 @@ class AdminController extends Controller
             'status'         => 'nullable|in:active,inactive',
             'image'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:8192',
             'best_seller'    => 'nullable',
-            'city_ids'       => 'nullable|array',
-            'city_ids.*'     => 'exists:cities,id',
             'size'             => 'nullable|string|max:255',
             'flower_type'      => 'nullable|string|max:1000',
             'additional_specs' => 'nullable|string|max:1000',
             'card_style'       => 'nullable|string|in:standard,arch',
         ]);
 
-        $validated['city_ids'] = $request->input('city_ids', []);
         $this->productService->createProduct($validated, $request->file('image'));
 
         return redirect()->route('admin.dashboard')->with('success', 'Produk berhasil ditambahkan');
@@ -138,9 +131,8 @@ class AdminController extends Controller
     public function edit(Product $product)
     {
         $categories = Category::with('subcategories')->orderBy('sort_order')->orderBy('name')->get();
-        $cities = City::where('is_active', true)->orderByDesc('clicks_count')->orderBy('name')->get();
         $sizes = Size::with('category')->orderBy('sort_order')->orderBy('name')->get();
-        return view('admin.edit', compact('product', 'categories', 'cities', 'sizes'));
+        return view('admin.edit', compact('product', 'categories', 'sizes'));
     }
 
     public function update(Request $request, Product $product)
@@ -163,15 +155,12 @@ class AdminController extends Controller
             'status'         => 'nullable|in:active,inactive',
             'image'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:8192',
             'best_seller'    => 'nullable',
-            'city_ids'       => 'nullable|array',
-            'city_ids.*'     => 'exists:cities,id',
             'size'             => 'nullable|string|max:255',
             'flower_type'      => 'nullable|string|max:1000',
             'additional_specs' => 'nullable|string|max:1000',
             'card_style'       => 'nullable|string|in:standard,arch',
         ]);
 
-        $validated['city_ids'] = $request->input('city_ids', []);
         $this->productService->updateProduct($product, $validated, $request->file('image'));
 
         return redirect()->route('admin.dashboard')->with('success', 'Produk berhasil diperbarui');
@@ -310,8 +299,7 @@ class AdminController extends Controller
     public function bulkCreate()
     {
         $categories = Category::with('subcategories')->orderBy('sort_order')->orderBy('name')->get();
-        $cities = City::where('is_active', true)->orderByDesc('clicks_count')->orderBy('name')->get();
-        return view('admin.bulk-create', compact('categories', 'cities'));
+        return view('admin.bulk-create', compact('categories'));
     }
 
     public function bulkStore(Request $request)
@@ -333,8 +321,6 @@ class AdminController extends Controller
             'products.*.status' => ['nullable', 'in:active,inactive'],
             'products.*.image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'products.*.best_seller' => ['nullable'],
-            'products.*.city_ids' => ['nullable', 'array'],
-            'products.*.city_ids.*' => ['exists:cities,id'],
         ]);
 
         $count = 0;
@@ -410,114 +396,6 @@ class AdminController extends Controller
         }
         $this->categoryService->deleteCategory($category);
         return redirect()->route('admin.categories')->with('success', 'Kategori berhasil dihapus');
-    }
-
-    /* =============================================
-     * CITY CRUD
-     * ============================================= */
-
-    public function citiesPage()
-    {
-        $cities = City::withCount('products')
-            ->orderByDesc('clicks_count')
-            ->orderBy('name')
-            ->get();
-
-        return view('admin.cities', compact('cities'));
-    }
-
-    public function storeCity(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:255|unique:cities,name',
-            'code_prefix' => 'nullable|string|max:5',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'sort_order' => 'nullable|integer|min:0',
-            'province_id' => 'nullable|string|max:10',
-            'province_name' => 'nullable|string|max:255',
-        ]);
-
-        $baseSlug = Str::slug($request->name);
-        $slug = $baseSlug;
-        $suffix = 1;
-
-        while (City::where('slug', $slug)->exists()) {
-            $slug = $baseSlug . '-' . $suffix;
-            $suffix++;
-        }
-
-        // Auto-generate code_prefix dari nama kota (hapus awalan Kota/Kabupaten) jika tidak diisi
-        $codePrefix = $request->input('code_prefix');
-        if (empty($codePrefix)) {
-            $cleanCity = preg_replace('/^(kota|kabupaten|kab\.?)\s+/i', '', trim($request->name));
-            $letters = strtoupper(preg_replace('/[^a-zA-Z]/', '', $cleanCity));
-            $basePrefix = Str::substr($letters ?: 'KOT', 0, 3);
-            $codePrefix = $basePrefix;
-            $idx = 1;
-            while (City::where('code_prefix', $codePrefix)->exists()) {
-                $codePrefix = Str::substr($basePrefix, 0, 2) . $idx;
-                $idx++;
-            }
-        } else {
-            $codePrefix = strtoupper($codePrefix);
-        }
-
-        $imagePath = $request->hasFile('image')
-            ? $this->imageService->upload($request->file('image'), 'cities')
-            : null;
-
-        City::create([
-            'name' => $request->name,
-            'slug' => $slug,
-            'code_prefix' => $codePrefix,
-            'province_id' => $request->input('province_id'),
-            'province_name' => $request->input('province_name'),
-            'image' => $imagePath,
-            'sort_order' => $request->integer('sort_order', 0),
-            'is_active' => true,
-            'is_popular' => $request->boolean('is_popular'),
-        ]);
-
-        $this->cacheService->clearCityCaches();
-
-        return redirect()->route('admin.cities')->with('success', 'Kota berhasil ditambahkan');
-    }
-
-    public function updateCity(Request $request, City $city)
-    {
-        $request->validate([
-            'sort_order' => 'nullable|integer|min:0',
-            'code_prefix' => 'nullable|string|max:5',
-            'province_id' => 'nullable|string|max:10',
-            'province_name' => 'nullable|string|max:255',
-        ]);
-
-        $updateData = [
-            'province_id' => $request->input('province_id'),
-            'province_name' => $request->input('province_name'),
-            'sort_order' => $request->integer('sort_order', 0),
-            'is_active' => $request->boolean('is_active'),
-            'is_popular' => $request->boolean('is_popular'),
-        ];
-
-        if ($request->has('code_prefix')) {
-            $updateData['code_prefix'] = strtoupper($request->input('code_prefix'));
-        }
-
-        $city->update($updateData);
-
-        $this->cacheService->clearCityCaches();
-
-        return redirect()->route('admin.cities')->with('success', "Kota {$city->name} berhasil diperbarui");
-    }
-
-    public function destroyCity(City $city)
-    {
-        $this->imageService->delete($city->image);
-        $city->delete();
-        $this->cacheService->clearCityCaches();
-
-        return redirect()->route('admin.cities')->with('success', 'Kota berhasil dihapus');
     }
 
     /* =============================================
@@ -677,14 +555,12 @@ class AdminController extends Controller
     public function heroBannersPage()
     {
         $banners = HeroBanner::orderBy('sort_order')->orderBy('id')->get();
-        $cities = City::where('is_active', true)->orderBy('name')->get();
-        return view('admin.hero-banners', compact('banners', 'cities'));
+        return view('admin.hero-banners', compact('banners'));
     }
 
     public function storeHeroBanner(Request $request)
     {
         $validated = $request->validate([
-            'city_slug'             => 'nullable|string|max:100',
             'badge'                 => 'nullable|string|max:120',
             'headline'              => 'required|string|max:255',
             'description'           => 'nullable|string|max:1000',
@@ -706,7 +582,6 @@ class AdminController extends Controller
             : $desktopPath;
 
         HeroBanner::create([
-            'city_slug'              => $validated['city_slug'] ?: null,
             'badge'                  => $validated['badge'] ?: null,
             'headline'               => $validated['headline'],
             'description'            => $validated['description'] ?: null,
@@ -729,7 +604,6 @@ class AdminController extends Controller
     public function updateHeroBanner(Request $request, HeroBanner $heroBanner)
     {
         $validated = $request->validate([
-            'city_slug'             => 'nullable|string|max:100',
             'badge'                 => 'nullable|string|max:120',
             'headline'              => 'required|string|max:255',
             'description'           => 'nullable|string|max:1000',
@@ -744,7 +618,6 @@ class AdminController extends Controller
         ]);
 
         $data = [
-            'city_slug'              => $validated['city_slug'] ?: null,
             'badge'                  => $validated['badge'] ?: null,
             'headline'               => $validated['headline'],
             'description'            => $validated['description'] ?: null,
@@ -784,17 +657,4 @@ class AdminController extends Controller
         return redirect()->route('admin.heroBanners')->with('success', 'Hero Banner berhasil dihapus');
     }
 
-    /* =============================================
-     * REGENERATE ALL PRODUCT CODES
-     * ============================================= */
-
-    public function regenerateCodes()
-    {
-        $count = $this->productService->regenerateAllCodes();
-
-        return response()->json([
-            'status'  => 'ok',
-            'message' => "Berhasil regenerate kode untuk {$count} produk!",
-        ]);
-    }
 }

@@ -411,5 +411,6 @@
     mobileMenuBtn?.addEventListener('click', openSidebar);
     sidebarOverlay?.addEventListener('click', closeSidebar);
 </script>
+@include('admin.partials.ai-assistant')
 </body>
 </html>

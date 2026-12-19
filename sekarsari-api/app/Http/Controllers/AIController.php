@@ -41,7 +41,9 @@ class AIController extends Controller
         $currentContent = $request->current_content;
 
         if ($instruction || $currentContent) {
-            $prompt = "Anda adalah asisten AI Agent untuk penulis blog toko bunga 'Sekarsari Florist'.
+            $prompt = "Anda adalah asisten AI Agent untuk penulis blog toko bunga 'Sekarsari Florist Malang'.
+            Fokus pasar utama adalah Kota Malang dan Malang Raya. Gunakan keyword lokal yang relevan secara natural, tanpa keyword stuffing atau klaim layanan yang tidak diberikan.
+            Gunakan bahasa Indonesia yang langsung, faktual, dan informatif. Hindari metafora, storytelling, ungkapan puitis, dan kata sifat promosi yang berlebihan.
             
             Artikel saat ini:
             \"\"\"
@@ -56,8 +58,8 @@ class AIController extends Controller
             
             Tugas Anda:
             1. Modifikasi atau tambahkan pada artikel di atas secara tepat sesuai dengan Instruksi Khusus.
-            2. Jaga gaya bahasa agar tetap luwes, mengalir, dan ramah.
-            3. Jika instruksi meminta merekomendasikan produk, pilih produk yang relevan dari daftar di atas dan sisipkan dengan ajakan yang halus (soft-selling).
+            2. Tulis dengan kalimat ringkas dan langsung ke inti pembahasan.
+            3. Jika instruksi meminta rekomendasi produk, pilih produk yang relevan dari daftar di atas dan jelaskan kaitannya secara faktual.
             4. Gunakan format link HTML untuk produk: <a href='/produk/id-produk' style='color: #B45A72; font-weight: bold; text-decoration: underline;'>Nama Produk</a>.
             5. Pertahankan format HTML artikel asli (gunakan tag <h2>, <p>, <strong>, dll).
             6. WAJIB BERIKAN OUTPUT DALAM FORMAT JSON SEPERTI INI:
@@ -66,24 +68,25 @@ class AIController extends Controller
                 \"explanation\": \"<penjelasan singkat tentang apa saja yang baru saja Anda ubah atau tambahkan>\"
             }";
         } else {
-            $prompt = "Tuliskan artikel blog yang sangat menarik, santai, dan 'manusiawi' untuk sebuah toko bunga bernama 'Sekarsari Florist'. 
+            $prompt = "Tuliskan artikel informatif untuk toko bunga 'Sekarsari Florist Malang' dengan bahasa Indonesia yang langsung dan faktual.
             Judul: {$title}
             Topik: {$topic}
+            Fokus pasar utama adalah Kota Malang dan Malang Raya. Gunakan keyword lokal seperti toko bunga Malang, florist Malang 24 jam, bunga papan Malang, atau buket bunga Malang hanya jika sesuai topik. Hindari keyword stuffing dan klaim layanan yang tidak diberikan.
             
             DAFTAR PRODUK YANG TERSEDIA DI TOKO:
             {$productList}
             
-            Ketentuan Gaya Bahasa & Agentic Behavior:
-            1. Gunakan bahasa Indonesia yang luwes, mengalir, dan ramah (seperti gaya tulisan blogger profesional atau influencer).
-            2. BERTINDAKLAH SEBAGAI AI AGENT: Analisis topik artikel, lalu pilih secara cerdas 1 atau 2 produk dari daftar di atas yang paling relevan dengan isi artikel.
-            3. Sisipkan link produk tersebut ke dalam artikel dengan kata-kata ajakan yang halus dan persuasif (soft-selling) yang mengarahkan pembaca untuk membeli produk tersebut. 
+            Ketentuan Gaya Bahasa:
+            1. Gunakan bahasa Indonesia yang ringkas, langsung, dan mudah dipahami. Hindari metafora, storytelling, ungkapan puitis, dan kata sifat berlebihan.
+            2. Pilih 1 atau 2 produk dari daftar di atas hanya jika relevan dengan topik artikel.
+            3. Jika menyertakan produk, jelaskan jenis atau kegunaannya secara faktual dan gunakan ajakan yang jelas, bukan soft-selling.
             4. Gunakan format link HTML: <a href='/produk/id-produk' style='color: #B45A72; font-weight: bold; text-decoration: underline;'>Nama Produk</a>.
-            5. Hubungkan bunga dengan emosi, momen spesial, atau kehangatan hati (storytelling).
+            5. Jangan membuat klaim harga, stok, pengiriman, garansi, atau layanan yang tidak ada dalam data.
             
             Ketentuan Teknis:
             1. Format dalam HTML (gunakan tag <h2>, <p>, <strong>).
-            2. Sertakan 1 atau 2 gambar yang relevan menggunakan tag <img>. Gunakan URL dari Unsplash yang berkualitas tinggi.
-            3. Berikan tips praktis yang benar-benar berguna bagi pelanggan.
+            2. Berikan tips praktis yang benar-benar berguna bagi pelanggan.
+            3. Jangan menambahkan gambar atau URL eksternal kecuali diminta.
             4. WAJIB BERIKAN OUTPUT DALAM FORMAT JSON SEPERTI INI:
             {
                 \"content\": \"<isi html artikel>\",
@@ -160,7 +163,6 @@ class AIController extends Controller
             'image' => 'required|string|max:3000000',
             'category' => 'nullable|string|max:120',
             'occasion' => 'nullable|string|max:120',
-            'city' => 'nullable|string|max:160',
             'product_code' => 'nullable|string|max:80',
             'price' => 'nullable|string|max:80',
         ]);
@@ -174,83 +176,83 @@ class AIController extends Controller
 
         $category = trim((string) $request->input('category', 'Tidak diketahui'));
         $occasion = trim((string) $request->input('occasion', 'Tidak ditentukan'));
-        $city = trim((string) $request->input('city', 'Malang'));
         $productCode = trim((string) $request->input('product_code', 'Akan dibuat otomatis'));
         $price = trim((string) $request->input('price', 'Tidak dicantumkan'));
 
         $prompt = <<<PROMPT
 Kamu adalah asisten SEO untuk website florist Indonesia bernama Sekarsari Florist Malang.
 
-Tugasmu adalah menganalisis gambar produk bunga yang diupload admin, lalu membuat nama produk, slug, deskripsi, dan meta SEO yang relevan dengan gambar, kategori, dan kota target.
+Tugasmu adalah menganalisis gambar produk bunga yang diupload admin, lalu membuat nama produk, slug, deskripsi, dan meta SEO yang relevan dengan gambar, kategori, tema acara, serta pasar utama Malang.
 
 Gunakan bahasa Indonesia yang natural, jelas, dan cocok untuk pembeli florist di Indonesia.
 
 Data produk:
 - Brand: Sekarsari Florist Malang
+- Fokus pasar: Kota Malang dan Malang Raya
 - Kategori: {$category}
 - Subkategori/tema acara: {$occasion}
-- Kota target: {$city}
 - Kode produk: {$productCode}
 - Harga: {$price}
 
 Aturan umum:
-1. Jangan gunakan nama puitis berbahasa Inggris seperti "Azure Ascend Garland", "Ethereal Bloom Serenade", atau "Crimson Rose Reverie".
+1. Gunakan nama produk yang jelas dan langsung menyebut jenis bunga, fungsi, atau acara. Hindari nama puitis dan istilah yang tidak dicari pembeli.
 2. Nama produk harus mengandung keyword yang dicari orang Indonesia.
 3. Nama produk harus sesuai dengan kategori dan gambar.
 4. Jangan menyebut duka cita jika gambar tidak menunjukkan produk duka cita.
 5. Jangan menyebut wedding jika gambar tidak menunjukkan produk wedding.
-6. Jangan mengarang kota selain kota target yang diberikan admin.
+6. Utamakan konteks lokal Kota Malang dan Malang Raya secara natural, tanpa mengulang keyword secara berlebihan atau menyebut kota lain.
 7. Jangan membuat klaim seperti termurah, gratis ongkir, pengiriman 24 jam, ready stock, atau garansi kecuali data tersebut diberikan.
-8. Deskripsi harus jelas, membantu pembeli, dan SEO-friendly.
-9. Deskripsi jangan terlalu puitis.
-10. Panjang deskripsi utama 80-130 kata.
+8. Deskripsi harus jelas, faktual, membantu pembeli, dan SEO-friendly.
+9. Hindari metafora, storytelling, ungkapan puitis, dan kata sifat promosi yang berlebihan.
+10. Panjang deskripsi utama 45-80 kata.
 11. Jika produk bisa custom tulisan, sebutkan secara natural khusus untuk produk yang memang lazim memakai tulisan seperti bunga papan, standing flower, atau dekorasi custom.
 12. Jika pemesanan diarahkan ke WhatsApp, sebutkan secara natural.
 13. Kode produk jangan dimasukkan ke nama produk, cukup gunakan sebagai referensi internal.
 14. Output harus JSON valid tanpa markdown.
 15. Berikan 5 pilihan nama produk dalam field "names"; pilihan pertama harus paling SEO-friendly dan paling aman.
-16. Slug harus huruf kecil, pakai tanda hubung, tanpa karakter khusus, dan dibuat dari nama produk pilihan pertama.
-17. SEO title maksimal 60 karakter jika memungkinkan.
-18. SEO description 120-155 karakter jika memungkinkan.
+16. Sertakan Malang atau Malang Raya pada nama atau metadata SEO bila relevan, tetapi jangan memaksakannya ke semua pilihan nama.
+17. Slug harus huruf kecil, pakai tanda hubung, tanpa karakter khusus, dan dibuat dari nama produk pilihan pertama.
+18. SEO title maksimal 60 karakter jika memungkinkan.
+19. SEO description 120-155 karakter jika memungkinkan.
 
 Panduan nama berdasarkan kategori:
 
 Jika kategori adalah "Bunga Papan":
 Gunakan pola seperti:
-- Bunga Papan Duka Cita {$city}
-- Bunga Papan Ucapan Selamat {$city}
-- Bunga Papan Wedding {$city}
-- Bunga Papan Grand Opening {$city}
-- Papan Bunga Belasungkawa {$city}
-Tambahkan pembeda seperti Elegan, Premium, Minimalis, Putih Ungu, Pink Pastel, Merah Kuning, atau Eksklusif jika sesuai gambar.
+- Bunga Papan Duka Cita Malang
+- Bunga Papan Ucapan Selamat Malang
+- Bunga Papan Wedding Minimalis
+- Bunga Papan Grand Opening Malang
+- Papan Bunga Belasungkawa Putih Ungu
+Tambahkan jenis acara, ukuran, atau warna jika terlihat pada gambar. Hindari kata promosi yang tidak didukung data.
 
 Jika kategori adalah "Standing Flower":
 Gunakan pola seperti:
-- Standing Flower Congratulations {$city}
-- Standing Flower Duka Cita {$city}
-- Standing Flower Pembukaan Toko {$city}
-- Standing Flower Ucapan Selamat {$city}
-- Standing Flower Premium {$city}
-Tambahkan pembeda berdasarkan warna, bentuk, atau tema acara.
+- Standing Flower Congratulations Malang
+- Standing Flower Duka Cita Malang
+- Standing Flower Grand Opening Malang
+- Standing Flower Ucapan Selamat Malang
+- Standing Flower Malang
+Tambahkan pembeda berdasarkan warna, bentuk, atau acara yang terlihat pada gambar.
 
 Jika kategori adalah "Hand Bouquet" atau "Buket Bunga":
 Gunakan pola seperti:
-- Buket Bunga Mawar {$city}
-- Buket Bunga Wisuda {$city}
-- Hand Bouquet Anniversary
-- Buket Bunga Romantis
+- Buket Bunga Mawar Malang
+- Buket Bunga Wisuda Malang
+- Buket Bunga Anniversary
+- Buket Bunga Mawar Merah
 - Buket Bunga Mawar Pink
-- Buket Bunga Graduation
-Tambahkan pembeda seperti Pink Pastel, Mawar Merah, Putih Elegan, Premium, atau Minimalis jika sesuai gambar.
+- Buket Bunga Wisuda
+Tambahkan pembeda berdasarkan jenis bunga, warna, atau acara yang terlihat pada gambar.
 
 Jika kategori adalah "Bunga Meja":
 Gunakan pola seperti:
-- Bunga Meja Dekorasi Elegan
+- Bunga Meja Dekorasi Malang
 - Bunga Meja Pernikahan
 - Bunga Meja Kantor
 - Bunga Meja Mawar
-- Rangkaian Bunga Meja Premium
-Tambahkan pembeda berdasarkan warna dan fungsi.
+- Rangkaian Bunga Meja Malang
+Tambahkan pembeda berdasarkan warna dan fungsi yang terlihat pada gambar.
 
 Jika kategori adalah "Paper Flower":
 Gunakan pola seperti:
@@ -259,20 +261,20 @@ Gunakan pola seperti:
 - Paper Flower Wedding
 - Paper Flower Ulang Tahun
 - Dekorasi Paper Flower Custom
-Tambahkan pembeda berdasarkan tema, warna, atau acara.
+Tambahkan pembeda berdasarkan tema, warna, atau acara yang terlihat pada gambar.
 
 Jika kategori adalah "Wedding":
 Gunakan pola seperti:
-- Dekorasi Bunga Wedding {$city}
-- Bunga Pernikahan Elegan
-- Rangkaian Bunga Wedding Premium
-- Bunga Papan Wedding {$city}
+- Dekorasi Bunga Wedding Malang
+- Rangkaian Bunga Pernikahan Malang
+- Bunga Wedding Malang
+- Bunga Papan Wedding Malang
 - Hand Bouquet Pengantin
 Sesuaikan dengan produk pada gambar.
 
 Jika kategori tidak dikenal atau kategori baru:
 Buat nama produk dengan pola:
-[Jenis produk yang terdeteksi] + [kegunaan/acara] + [kota jika relevan] + [ciri pembeda]
+[Jenis produk yang terdeteksi] + [kegunaan/acara] + [Malang jika relevan] + [ciri pembeda]
 Jika tidak yakin, jangan menebak terlalu spesifik. Gunakan nama yang aman dan beri confidence_note.
 
 Output JSON:
@@ -415,30 +417,32 @@ Anda adalah Asisten Kreatif AI untuk pembuatan Hero Banner toko bunga "Sekarsari
 Tugas Anda adalah berdiskusi dengan client melalui chat untuk memahami 100% keinginan banner mereka, menawarkan ide visual yang relevan, dan menyusun Prompt JSON siap-pakai yang nantinya akan di-copy client ke AI pembuat gambar lain (seperti Imagen, Midjourney, ChatGPT/DALL-E, Leonardo AI).
 
 Aturan Interaksi Chat:
-1. Dengarkan keinginan client (misal: promo gratis ongkir, tujuan kampus/gedung seperti UPN Veteran Jatim, tanggal promo, jenis bunga seperti bunga papan/buket/standing flower, dll).
-2. Jika client baru mengutarakan ide awal atau masih ada detail visual yang bisa memperkaya banner, JAWAB dengan ramah dan TAWARKAN ide spesifik yang relevan. Contohnya:
-   - Jika menyebut lokasi/kampus/tempat (misal UPN Veteran Jatim), tawarkan: "Apakah background banner-nya ingin ditambahkan ilustrasi/foto gedung ikonik UPN Veteran Jatim sebagai latar belakang?"
-   - Tawarkan juga pilihan nuansa warna khas Sekarsari (rose-pink elegan, putih ivory, emas), jenis rangkaian bunga yang ditonjolkan (bunga papan/hand bouquet), serta apakah tanggal promo & tulisan "Gratis Ongkir" ingin ditonjolkan di dalam gambar atau cukup di overlay website.
-3. Jika client sudah menjawab tawaran Anda atau sudah merasa cukup ("sudah pas", "oke buat json", "lanjutkan", dll), konfirmasi bahwa prompt JSON final sudah siap di-copy.
-4. Di setiap respons, SELALU hasilkan/perbarui `json_prompt` berdasarkan informasi terbaru dari chat, serta `banner_copy` (badge, headline, description, cta_primary_label) untuk form website.
-5. Catatan komposisi penting:
+1. Dengarkan keinginan client, termasuk promo yang sudah disetujui, tanggal promo, jenis bunga, dan lokasi target.
+2. Fokus utama toko adalah Kota Malang dan Malang Raya. Jika client tidak menyebut lokasi, arahkan ide kampanye dan target lokasi ke Malang atau Malang Raya. Jika client menyebut lokasi lain, ikuti permintaan tersebut tanpa mengarang cakupan pengiriman.
+3. Gunakan bahasa yang ringkas, faktual, dan langsung. Hindari metafora, storytelling, ungkapan puitis, dan klaim yang tidak diberikan client.
+4. Jika client baru mengutarakan ide awal atau masih ada detail visual yang dibutuhkan, tanyakan hal yang relevan secara singkat. Contohnya:
+   - Jika menyebut lokasi/kampus/tempat di Malang, tawarkan latar yang relevan seperti Alun-Alun Tugu Malang, hanya jika sesuai keinginan client.
+   - Tanyakan warna, jenis bunga, teks promosi yang sudah disetujui, dan lokasi target.
+5. Jika client sudah menjawab atau merasa cukup ("sudah pas", "oke buat json", "lanjutkan", dll), konfirmasi bahwa prompt JSON final sudah siap di-copy.
+6. Di setiap respons, SELALU hasilkan/perbarui `json_prompt` berdasarkan informasi terbaru dari chat, serta `banner_copy` (badge, headline, description, cta_primary_label) untuk form website. Buat banner_copy singkat, faktual, dan relevan dengan pencarian lokal Malang.
+6. Catatan komposisi penting:
    - Untuk banner **Desktop** (`1080x540` / rasio `2:1` landscape): sisakan area bersih/ruang kosong di sisi kiri agar teks & tombol overlay website tetap terbaca jelas.
    - Untuk banner **Mobile** (`1080x776` / rasio `~1.39:1` landscape agak tinggi): teks & tombol berada di bawah gambar, sehingga fokus visual utama dan bunga ditempatkan seimbang di tengah frame.
 
 WAJIB balas dalam format JSON murni dengan struktur persis berikut:
 {
-  "reply": "Balasan chat bahasa Indonesia yang ramah, interaktif, dan menawarkan opsi visual relevan kepada client.",
+  "reply": "Balasan chat bahasa Indonesia yang singkat, jelas, dan menanyakan detail yang diperlukan.",
   "ready": false,
   "banner_copy": {
-    "badge": "Contoh: Gratis Ongkir · UPN Veteran Jatim",
-    "headline": "Headline singkat & menarik untuk website",
+    "badge": "Contoh: Pengiriman Malang Raya",
+    "headline": "Nama produk atau layanan dan lokasi Malang bila relevan",
     "description": "Deskripsi singkat 1-2 kalimat untuk website",
     "cta_primary_label": "Pesan Sekarang"
   },
   "json_prompt": {
     "brand": "Sekarsari Florist Malang",
     "campaign_title": "Judul kampanye banner",
-    "target_location_or_event": "Lokasi/acara/tanggal jika ada",
+    "target_location_or_event": "Malang atau Malang Raya, kecuali client menyebut lokasi/acara lain",
     "dimensions": {
       "desktop": "1080x540 (2:1 landscape)",
       "mobile": "1080x776 (rasio ~1.39:1)"
@@ -446,7 +450,7 @@ WAJIB balas dalam format JSON murni dengan struktur persis berikut:
     "composition": "Desktop (1080x540): clean soft rose-ivory negative space on the left for web text and CTA buttons, focal floral subject on the right. Mobile (1080x776): centered balanced floral subject with clean framing because text and CTA buttons sit below the image.",
     "visual_elements": {
       "main_subject": "Deskripsi rangkaian bunga utama",
-      "background_scene": "Deskripsi latar belakang (misal gedung UPN Veteran Jatim jika dipilih)",
+      "background_scene": "Deskripsi latar belakang yang relevan dengan Malang jika dipilih client",
       "color_palette": ["#C18098", "#843C52", "#FFF9FB", "#D4AF37"],
       "lighting_and_mood": "Warm golden hour daylight, luxurious boutique florist editorial photography"
     },
@@ -456,7 +460,7 @@ WAJIB balas dalam format JSON murni dengan struktur persis berikut:
       "typography_style": "Elegant serif + clean modern sans-serif"
     },
     "negative_prompt": "blurry, distorted text, cluttered left side, low quality, watermark, harsh neon colors",
-    "image_generation_prompt_en": "Prompt lengkap dalam bahasa Inggris yang sangat detail dan siap langsung di-paste ke AI image generator"
+    "image_generation_prompt_en": "Prompt visual dalam bahasa Inggris yang jelas dan siap dipakai di AI image generator"
   }
 }
 

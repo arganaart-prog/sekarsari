@@ -160,7 +160,7 @@
                 <button type="button" class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
                 <div>
                     <h2 class="page-title">Kelola Hero Banner</h2>
-                    <p class="page-desc">Atur slide promo hero banner di homepage atau per kota secara dinamis (seperti Zaloma).</p>
+                    <p class="page-desc">Atur slide promo hero banner di homepage secara dinamis.</p>
                 </div>
             </div>
 
@@ -188,7 +188,7 @@
                         <div id="aiChatMessages" class="p-3 rounded-4 mb-3 flex-grow-1" style="background:#faf7f8; border:1px solid var(--border); height: 340px; overflow-y: auto; display:flex; flex-direction:column; gap:10px;">
                             <div class="p-3 rounded-3 align-self-start" style="background:#fff1f4; border:1px solid #f0dbe2; max-width:90%; font-size:0.9rem;">
                                 <div class="fw-bold mb-1" style="color:var(--primary-dark); font-size:0.8rem;">AI Banner Assistant</div>
-                                Halo! Ceritakan banner apa yang ingin dibuat (contoh: <em>"Mau buat promo gratis ongkir kirim ke UPN Veteran Jatim tanggal 15 Desember"</em>). Saya akan bantu menggali detail visualnya dan membuatkan prompt JSON siap copy.
+                                Halo, ceritakan banner apa yang ingin dibuat (contoh: <em>"Promo bunga papan untuk Malang Raya"</em>). Saya akan bantu menggali detail visualnya dan membuatkan prompt JSON siap copy.
                             </div>
                         </div>
 
@@ -314,9 +314,6 @@
                                         <span class="badge" style="background: var(--primary-soft); color: var(--primary-dark);">{{ $banner->badge }}</span>
                                     @endif
                                     <span class="badge {{ $banner->is_active ? 'bg-success' : 'bg-secondary' }}">{{ $banner->is_active ? 'Aktif' : 'Nonaktif' }}</span>
-                                    @if($banner->city_slug)
-                                        <span class="badge bg-info text-dark">Kota: {{ $banner->city_slug }}</span>
-                                    @endif
                                 </div>
                                 <h6 class="fw-bold mb-1">{{ $banner->headline }}</h6>
                                 <p class="text-muted small mb-0">{{ \Illuminate\Support\Str::limit($banner->description, 100) }}</p>
@@ -569,7 +566,7 @@
         aiChatMessagesEl.innerHTML = `
             <div class="p-3 rounded-3 align-self-start" style="background:#fff1f4; border:1px solid #f0dbe2; max-width:90%; font-size:0.9rem;">
                 <div class="fw-bold mb-1" style="color:var(--primary-dark); font-size:0.8rem;">AI Banner Assistant</div>
-                Halo! Ceritakan banner apa yang ingin dibuat (contoh: <em>"Mau buat promo gratis ongkir kirim ke UPN Veteran Jatim tanggal 15 Desember"</em>). Saya akan bantu menggali detail visualnya dan membuatkan prompt JSON siap copy.
+                Halo, ceritakan banner apa yang ingin dibuat (contoh: <em>"Promo bunga papan untuk Malang Raya"</em>). Saya akan bantu menggali detail visualnya dan membuatkan prompt JSON siap copy.
             </div>
         `;
         aiJsonOutput.textContent = '{\n  "info": "Mulai chat di sebelah kiri untuk menghasilkan prompt JSON..."\n}';
@@ -582,7 +579,7 @@
         if (!latestJsonPrompt) return;
         await navigator.clipboard.writeText(JSON.stringify(latestJsonPrompt, null, 2));
         if (typeof window.sekarsariNotify === 'function') {
-            window.sekarsariNotify('success', 'Prompt JSON berhasil disalin! Tinggal paste ke AI pembuat gambar.');
+            window.sekarsariNotify('success', 'Prompt JSON berhasil disalin. Silakan tempel ke AI pembuat gambar.');
         }
     });
 
@@ -604,7 +601,7 @@
         if (latestBannerCopy.description) document.getElementById('createDescription').value = latestBannerCopy.description;
         if (latestBannerCopy.cta_primary_label) document.getElementById('createCta1Label').value = latestBannerCopy.cta_primary_label;
         if (typeof window.sekarsariNotify === 'function') {
-            window.sekarsariNotify('success', 'Teks banner berhasil diterapkan ke form Tambah Hero Banner!');
+            window.sekarsariNotify('success', 'Teks banner berhasil diterapkan ke form Tambah Hero Banner.');
         }
     });
 </script>

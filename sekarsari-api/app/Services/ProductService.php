@@ -544,6 +544,7 @@ class ProductService
 
     public function updateProduct(Product $product, array $data, $imageFile = null): Product
     {
+        $syncCities = array_key_exists('city_ids', $data);
         $cityIds = $data['city_ids'] ?? [];
         unset($data['city_ids']);
         $oldImage = null;
@@ -560,7 +561,9 @@ class ProductService
         $data = $this->prepareSeoFields($data, $product);
 
         $product->update($data);
-        $product->cities()->sync($cityIds);
+        if ($syncCities) {
+            $product->cities()->sync($cityIds);
+        }
 
         if ($oldImage && $oldImage !== $product->image) {
             $this->imageService->delete($oldImage);
@@ -650,7 +653,7 @@ class ProductService
         }
 
         if (empty($data['seo_description'])) {
-            $fallback = "Pesan {$name} di Sekarsari Florist Malang untuk berbagai kebutuhan acara dan ucapan.";
+            $fallback = "Pesan {$name} di Sekarsari Florist Malang. Pengiriman di Malang Raya. Hubungi admin untuk cek jadwal dan ongkir.";
             $data['seo_description'] = Str::limit($description ?: $fallback, 155, '');
         }
 
@@ -736,27 +739,6 @@ class ProductService
         $newNum = $num + 1;
 
         return $fullPrefix . '-' . str_pad((string)$newNum, 4, '0', STR_PAD_LEFT);
-    }
-
-    /* ===============================================
-     * REGENERATE ALL PRODUCT CODES
-     * =============================================== */
-
-    public function regenerateAllCodes(): int
-    {
-        $products = Product::with(['subcategory', 'cities'])->get();
-        $count = 0;
-
-        foreach ($products as $product) {
-            $cityIds = $product->cities->pluck('id')->all();
-            $product->product_code = $this->generateProductCode($product->subcategory_id, $cityIds);
-            $product->save();
-            $count++;
-        }
-
-        event(new ProductChanged(new Product()));
-
-        return $count;
     }
 
     /* ===============================================
