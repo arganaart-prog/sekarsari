@@ -252,11 +252,11 @@
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label">Gambar Desktop (Rasio 2:1 / Landscape)</label>
+                            <label class="form-label">Gambar Desktop (1080x540 / Rasio 2:1)</label>
                             <input type="file" name="desktop_image" class="form-control" accept="image/*">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">Gambar Mobile (Opsional, ikut desktop jika kosong)</label>
+                            <label class="form-label">Gambar Mobile (1080x776, Opsional)</label>
                             <input type="file" name="mobile_image" class="form-control" accept="image/*">
                         </div>
                         <div class="col-md-4 d-flex align-items-end">

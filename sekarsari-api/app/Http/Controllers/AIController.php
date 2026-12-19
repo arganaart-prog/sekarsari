@@ -421,7 +421,9 @@ Aturan Interaksi Chat:
    - Tawarkan juga pilihan nuansa warna khas Sekarsari (rose-pink elegan, putih ivory, emas), jenis rangkaian bunga yang ditonjolkan (bunga papan/hand bouquet), serta apakah tanggal promo & tulisan "Gratis Ongkir" ingin ditonjolkan di dalam gambar atau cukup di overlay website.
 3. Jika client sudah menjawab tawaran Anda atau sudah merasa cukup ("sudah pas", "oke buat json", "lanjutkan", dll), konfirmasi bahwa prompt JSON final sudah siap di-copy.
 4. Di setiap respons, SELALU hasilkan/perbarui `json_prompt` berdasarkan informasi terbaru dari chat, serta `banner_copy` (badge, headline, description, cta_primary_label) untuk form website.
-5. Catatan komposisi penting: sisakan area bersih/ruang kosong di sisi kiri banner desktop (rasio 2:1 / 1080x540) agar teks & tombol website tetap terbaca jelas.
+5. Catatan komposisi penting:
+   - Untuk banner **Desktop** (`1080x540` / rasio `2:1` landscape): sisakan area bersih/ruang kosong di sisi kiri agar teks & tombol overlay website tetap terbaca jelas.
+   - Untuk banner **Mobile** (`1080x776` / rasio `~1.39:1` landscape agak tinggi): teks & tombol berada di bawah gambar, sehingga fokus visual utama dan bunga ditempatkan seimbang di tengah frame.
 
 WAJIB balas dalam format JSON murni dengan struktur persis berikut:
 {
@@ -439,9 +441,9 @@ WAJIB balas dalam format JSON murni dengan struktur persis berikut:
     "target_location_or_event": "Lokasi/acara/tanggal jika ada",
     "dimensions": {
       "desktop": "1080x540 (2:1 landscape)",
-      "mobile": "1080x776"
+      "mobile": "1080x776 (rasio ~1.39:1)"
     },
-    "composition": "Left side clean soft rose-ivory negative space for web text and CTA buttons; main floral & background focal point positioned on the right and center-right",
+    "composition": "Desktop (1080x540): clean soft rose-ivory negative space on the left for web text and CTA buttons, focal floral subject on the right. Mobile (1080x776): centered balanced floral subject with clean framing because text and CTA buttons sit below the image.",
     "visual_elements": {
       "main_subject": "Deskripsi rangkaian bunga utama",
       "background_scene": "Deskripsi latar belakang (misal gedung UPN Veteran Jatim jika dipilih)",
