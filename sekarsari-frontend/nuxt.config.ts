@@ -51,7 +51,8 @@ export default defineNuxtConfig({
         { name: 'twitter:description', content: 'Pesan bunga online di Sekarsari Florist Malang. Tersedia buket, bunga papan, dan standing flower dengan pengiriman di Malang Raya.' }
       ],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/images/Logo%20Bunga%20Mauve%20Minimalis.svg' },
+        { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/favicon.png' },
+        { rel: 'shortcut icon', href: '/favicon.ico' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' },
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Inter:wght@300;400;500;600;700&family=Lato:wght@300;400;700&display=swap' }
@@ -121,7 +122,7 @@ export default defineNuxtConfig({
       siteName: process.env.NUXT_PUBLIC_SITE_NAME || "Sekarsari Florist Malang",
       defaultTitle: process.env.NUXT_PUBLIC_DEFAULT_TITLE || "Florist Malang 24 Jam | Sekarsari Florist Malang",
       defaultDescription: process.env.NUXT_PUBLIC_DEFAULT_DESCRIPTION || "Florist Malang 24 Jam untuk buket bunga, bunga papan, standing flower, dan karangan bunga. Pemesanan online dan pengiriman di Malang Raya.",
-      defaultOgImage: process.env.NUXT_PUBLIC_DEFAULT_OG_IMAGE || "/images/logo-sekarsari.png",
+      defaultOgImage: process.env.NUXT_PUBLIC_DEFAULT_OG_IMAGE || "/images/sekarsari-florist-og.png",
       // WhatsApp - dinamis dari .env
       waMain: process.env.NUXT_PUBLIC_WA_MAIN || "6282244792209",
       waAdmin1: process.env.NUXT_PUBLIC_WA_ADMIN1 || "6282244792209",

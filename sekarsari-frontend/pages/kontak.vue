@@ -265,8 +265,8 @@ const contactSchema = computed(() => {
         '@type': 'ContactPage',
         '@id': `${siteUrl}/kontak#webpage`,
         url: `${siteUrl}/kontak`,
-        name: 'Hubungi Kami | Sekarsari Florist Malang',
-        description: 'Kontak Sekarsari Florist Malang untuk memesan buket bunga, bunga papan, standing flower, dan mengecek pengiriman di Malang Raya.',
+        name: 'Kontak Florist Malang 24 Jam | Sekarsari Florist',
+        description: 'Hubungi Sekarsari Florist Malang untuk memesan buket bunga, bunga papan, standing flower, dan mengecek harga serta pengiriman di Malang Raya.',
         mainEntity: {
           '@id': `${siteUrl}/#florist`
         }

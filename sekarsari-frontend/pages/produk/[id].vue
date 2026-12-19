@@ -24,7 +24,7 @@ const productDescription = computed(() => {
     : `Pesan ${product.value.name} di Sekarsari Florist Malang. Hubungi admin untuk informasi harga, ketersediaan, dan pengiriman di Malang Raya.`
 })
 const productAlt = computed(() => product.value?.image_alt || product.value?.name || 'Produk bunga Sekarsari Florist Malang')
-const productImage = computed(() => useImageUrl(product.value?.image || product.value?.image_url) || '/images/logo-sekarsari.png')
+const productImage = computed(() => useImageUrl(product.value?.image || product.value?.image_url) || '/images/sekarsari-florist-og.png')
 const schemaSiteUrl = computed(() => {
   let _h = null
   try { _h = useRequestURL().host } catch (e) {}

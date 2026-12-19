@@ -51,7 +51,7 @@ useSeo({
   title: 'Florist Malang 24 Jam | Sekarsari Florist Malang',
   description: 'Sekarsari Florist adalah florist Malang 24 jam untuk buket bunga, bunga papan, standing flower, dan karangan bunga. Pengiriman tersedia di Malang Raya.',
   path: '/',
-  image: '/images/logo-sekarsari.png',
+  image: '/images/sekarsari-florist-og.png',
   schema: homeSchema
 })
 

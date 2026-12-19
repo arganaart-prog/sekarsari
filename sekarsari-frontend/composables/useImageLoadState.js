@@ -1,6 +1,6 @@
 import { nextTick, onMounted, onUpdated } from 'vue'
 
-const fallbackSrc = '/images/logo-sekarsari.png'
+const fallbackSrc = '/favicon.png'
 
 export function useImageLoadState(rootRef) {
   const markLoaded = (img) => {

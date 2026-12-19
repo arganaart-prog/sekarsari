@@ -261,7 +261,7 @@ useSeo({
   title: computed(() => article.value ? `${article.value.title} | Sekarsari Florist Malang` : 'Artikel Tidak Ditemukan | Sekarsari Florist Malang'),
   description: articleDescription,
   path: computed(() => `/blog/${route.params.slug}`),
-  image: computed(() => article.value?.image_url || article.value?.image || '/images/logo-sekarsari.png'),
+  image: computed(() => article.value?.image_url || article.value?.image || '/images/sekarsari-florist-og.png'),
   type: 'article',
   schema: articleSchema
 })

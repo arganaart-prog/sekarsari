@@ -118,7 +118,7 @@ useSeo({
   title: 'Katalog Bunga Malang | Florist Malang 24 Jam',
   description: 'Lihat katalog buket bunga, bunga papan, standing flower, bunga meja, dan paper flower Sekarsari Florist Malang. Pengiriman tersedia di Malang Raya.',
   path: '/katalog',
-  image: '/images/logo-sekarsari.png',
+  image: '/images/sekarsari-florist-og.png',
   robots: computed(() => (search.value || sort.value !== 'latest' || page.value > 1) ? 'noindex, follow' : 'index, follow'),
 })
 </script>
