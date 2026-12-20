@@ -51,8 +51,9 @@ export default defineNuxtConfig({
         { name: 'twitter:description', content: 'Pesan bunga online di Sekarsari Florist Malang. Tersedia buket, bunga papan, dan standing flower dengan pengiriman di Malang Raya.' }
       ],
       link: [
-        { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/favicon.png' },
-        { rel: 'shortcut icon', href: '/favicon.ico' },
+        { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/favicon.png?v=2' },
+        { rel: 'shortcut icon', href: '/favicon.ico?v=2' },
+        { rel: 'apple-touch-icon', sizes: '192x192', href: '/favicon.png?v=2' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' },
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Inter:wght@300;400;500;600;700&family=Lato:wght@300;400;700&display=swap' }
