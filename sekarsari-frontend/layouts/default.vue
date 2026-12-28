@@ -15,20 +15,11 @@
 </template>
 
 <script setup>
-const DESKTOP_LAYOUT_WIDTH = 1366
-const headers = import.meta.server ? useRequestHeaders(['user-agent']) : {}
-const userAgent = headers['user-agent'] || ''
-const isDesktopRequestOnServer = import.meta.server
-  && /Macintosh|Windows NT|X11|Linux x86_64/i.test(userAgent)
-  && !/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent)
-
 useHead({
   meta: [
     {
       name: 'viewport',
-      content: isDesktopRequestOnServer
-        ? `width=${DESKTOP_LAYOUT_WIDTH}`
-        : 'width=device-width, initial-scale=1'
+      content: 'width=device-width, initial-scale=1.0'
     }
   ]
 })

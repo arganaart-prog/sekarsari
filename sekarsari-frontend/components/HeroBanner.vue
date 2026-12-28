@@ -380,8 +380,7 @@ useHead({
                 <!-- Mobile Card Body -->
                 <div class="hb-card-body">
                   <span class="hb-m-badge">{{ slide.badge }}</span>
-                  <h1 v-if="idx === 0" class="hb-m-title">{{ slide.headline }}</h1>
-                  <h2 v-else class="hb-m-title">{{ slide.headline }}</h2>
+                  <p class="hb-m-title">{{ slide.headline }}</p>
                   <p class="hb-m-desc">{{ slide.description }}</p>
 
                   <div v-if="slide.ctaPrimary || slide.ctaSecondary" class="hb-m-btns">
