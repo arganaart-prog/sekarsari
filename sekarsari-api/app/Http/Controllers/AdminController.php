@@ -101,7 +101,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'category_id'    => 'required|exists:categories,id',
             'subcategory_id' => 'nullable|exists:subcategories,id',
-            'name'           => 'required|max:255',
+            'name'           => 'required|string|max:255|unique:products,name',
             'slug'           => 'nullable|string|max:255',
             'price'          => 'required|numeric',
             'original_price' => 'nullable|numeric',
@@ -118,6 +118,8 @@ class AdminController extends Controller
             'flower_type'      => 'nullable|string|max:1000',
             'additional_specs' => 'nullable|string|max:1000',
             'card_style'       => 'nullable|string|in:standard,arch',
+        ], [
+            'name.unique' => 'Nama produk sudah digunakan. Gunakan nama lain yang unik agar tidak duplikat di Google.',
         ]);
 
         $this->productService->createProduct($validated, $request->file('image'));
@@ -142,7 +144,7 @@ class AdminController extends Controller
         $validated = $request->validate([
             'category_id'    => 'required|exists:categories,id',
             'subcategory_id' => 'nullable|exists:subcategories,id',
-            'name'           => 'required|max:255',
+            'name'           => 'required|string|max:255|unique:products,name,' . $product->id,
             'slug'           => 'nullable|string|max:255',
             'price'          => 'required|numeric',
             'original_price' => 'nullable|numeric',
@@ -159,6 +161,8 @@ class AdminController extends Controller
             'flower_type'      => 'nullable|string|max:1000',
             'additional_specs' => 'nullable|string|max:1000',
             'card_style'       => 'nullable|string|in:standard,arch',
+        ], [
+            'name.unique' => 'Nama produk sudah digunakan oleh produk lain. Gunakan nama yang unik.',
         ]);
 
         $this->productService->updateProduct($product, $validated, $request->file('image'));
@@ -308,7 +312,7 @@ class AdminController extends Controller
             'products' => ['required', 'array', 'max:50'],
             'products.*.category_id' => ['required', 'exists:categories,id'],
             'products.*.subcategory_id' => ['nullable', 'exists:subcategories,id'],
-            'products.*.name' => ['required', 'string', 'max:255'],
+            'products.*.name' => ['required', 'string', 'max:255', 'distinct', 'unique:products,name'],
             'products.*.slug' => ['nullable', 'string', 'max:255'],
             'products.*.price' => ['required', 'numeric', 'min:0', 'max:999999999'],
             'products.*.original_price' => ['nullable', 'numeric', 'min:0', 'max:999999999'],

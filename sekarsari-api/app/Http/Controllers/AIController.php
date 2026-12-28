@@ -179,105 +179,49 @@ class AIController extends Controller
         $productCode = trim((string) $request->input('product_code', 'Akan dibuat otomatis'));
         $price = trim((string) $request->input('price', 'Tidak dicantumkan'));
 
+        $existingNames = Product::orderBy('id', 'desc')->pluck('name')->filter()->values();
+        $existingNameLookup = array_flip(
+            $existingNames->map(fn ($n) => mb_strtolower(trim((string) $n)))->all()
+        );
+        $forbiddenNamesList = $existingNames->take(100)->implode(' | ');
+        if ($forbiddenNamesList === '') {
+            $forbiddenNamesList = '(Belum ada produk)';
+        }
+
         $prompt = <<<PROMPT
-Kamu adalah asisten SEO untuk website florist Indonesia bernama Sekarsari Florist Malang.
+Kamu adalah kurator produk dan spesialis SEO lokal untuk website florist "Sekarsari Florist Malang" (Florist Malang 24 Jam).
 
-Tugasmu adalah menganalisis gambar produk bunga yang diupload admin, lalu membuat nama produk, slug, deskripsi, dan meta SEO yang relevan dengan gambar, kategori, tema acara, serta pasar utama Malang.
+Tugas utamamu adalah MENGANALISIS VISUAL FOTO produk bunga secara mendalam dan teliti, lalu menciptakan nama produk, deskripsi, dan metadata SEO yang BENAR-BENAR UNIK berdasarkan apa yang terlihat di foto tersebut — BUKAN meniru template yang sama atau menyalin gaya katalog toko lain.
 
-Gunakan bahasa Indonesia yang natural, jelas, dan cocok untuk pembeli florist di Indonesia.
-
-Data produk:
-- Brand: Sekarsari Florist Malang
-- Fokus pasar: Kota Malang dan Malang Raya
+Data konteks produk:
+- Brand: Sekarsari Florist Malang (Malang Raya: Kota Malang, Kab. Malang, Kota Batu)
 - Kategori: {$category}
 - Subkategori/tema acara: {$occasion}
-- Kode produk: {$productCode}
+- Kode produk internal: {$productCode}
 - Harga: {$price}
 
-Aturan umum:
-1. Gunakan nama produk yang jelas dan langsung menyebut jenis bunga, fungsi, atau acara. Hindari nama puitis dan istilah yang tidak dicari pembeli.
-2. Nama produk harus mengandung keyword yang dicari orang Indonesia.
-3. Nama produk harus sesuai dengan kategori dan gambar.
-4. Jangan menyebut duka cita jika gambar tidak menunjukkan produk duka cita.
-5. Jangan menyebut wedding jika gambar tidak menunjukkan produk wedding.
-6. Utamakan konteks lokal Kota Malang dan Malang Raya secara natural, tanpa mengulang keyword secara berlebihan atau menyebut kota lain.
-7. Jangan membuat klaim seperti termurah, gratis ongkir, pengiriman 24 jam, ready stock, atau garansi kecuali data tersebut diberikan.
-8. Deskripsi harus jelas, faktual, membantu pembeli, dan SEO-friendly.
-9. Hindari metafora, storytelling, ungkapan puitis, dan kata sifat promosi yang berlebihan.
-10. Panjang deskripsi utama 45-80 kata.
-11. Jika produk bisa custom tulisan, sebutkan secara natural khusus untuk produk yang memang lazim memakai tulisan seperti bunga papan, standing flower, atau dekorasi custom.
-12. Jika pemesanan diarahkan ke WhatsApp, sebutkan secara natural.
-13. Kode produk jangan dimasukkan ke nama produk, cukup gunakan sebagai referensi internal.
-14. Output harus JSON valid tanpa markdown.
-15. Berikan 5 pilihan nama produk dalam field "names"; pilihan pertama harus paling SEO-friendly dan paling aman.
-16. Sertakan Malang atau Malang Raya pada nama atau metadata SEO bila relevan, tetapi jangan memaksakannya ke semua pilihan nama.
-17. Slug harus huruf kecil, pakai tanda hubung, tanpa karakter khusus, dan dibuat dari nama produk pilihan pertama.
-18. SEO title maksimal 60 karakter jika memungkinkan.
-19. SEO description 120-155 karakter jika memungkinkan.
+Langkah analisis gambar yang WAJIB kamu lakukan sebelum menulis:
+1. Amati jenis bunga yang tampak di foto (misalnya: mawar merah, krisan putih, aster, lili, anggrek bulan, gerbera, pikok, anyelir, bunga matahari, baby's breath, daun ruscus/monstera, dll).
+2. Amati palet warna dominan & aksennya (misalnya: merah maroon & emas, putih gading & ungu lavender, biru navy & kuning cerah, pink pastel, peach hangat, dll).
+3. Amati gaya rangkaian, wadah, atau bahan (misalnya: papan bunga beludru hitam 1 jambul / 2 jambul atas-bawah, wrapping cellophane Korea matte dengan pita satin, standing flower rak besi 2 tingkat, vas keramik putih, paper flower 3D, dll).
+4. Amati kesan visual & kecocokan acaranya (elegan formal, lembut menenangkan untuk duka cita, ceria meriah untuk grand opening/selamat, romantis untuk wedding/anniversary, manis untuk wisuda/ulang tahun).
 
-Panduan nama berdasarkan kategori:
+Aturan ketat penamaan & deskripsi agar unik di Google:
+1. DILARANG KERAS mengulang pola kalimat atau nama generik yang itu-itu saja. Setiap produk harus terasa berbeda dan spesifik menggambarkan fotonya.
+2. NAMA PRODUK TIDAK BOLEH SAMA dengan daftar nama produk yang sudah ada berikut ini:
+   {$forbiddenNamesList}
+3. Buat 5 variasi nama produk yang BERBEDA-BEDA di field "names":
+   - PANJANG NAMA WAJIB HANYA 3 SAMPAI 6 KATA SAJA (minimal 3 kata, maksimal 6 kata — dilarang lebih dari 6 kata).
+   - Gabungkan jenis produk/acara + ciri visual spesifik dari foto (warna dominan, jenis bunga, atau model rangkaian) + konteks Malang bila masih muat dalam 3-6 kata.
+   - Hindari memasukkan kode produk ke dalam nama.
+   - Jangan menyebut "duka cita" jika foto bernuansa cerah/ucapan selamat, dan jangan menyebut "wedding" jika bukan untuk pernikahan.
+4. Deskripsi utama (55-90 kata) WAJIB mendeskripsikan detail visual nyata dari foto (kombinasi bunga, perpaduan warna, bentuk/gaya rangkaian, suasana yang disampaikan), kegunaan acara, layanan pengiriman area Malang Raya (Kota Malang, Kab. Malang, Kota Batu), serta pemesanan mudah via WhatsApp.
+5. Jangan menulis kalimat klise yang sama persis di setiap produk dan jangan membuat klaim berlebihan (seperti "termurah", "gratis ongkir", atau "terbaik se-Indonesia").
+6. Slug dibuat huruf kecil dengan tanda hubung dari nama pilihan pertama.
+7. SEO title maksimal 60 karakter dan SEO description 120-155 karakter, unik sesuai detail foto.
+8. Output WAJIB berupa JSON murni yang valid tanpa markdown.
 
-Jika kategori adalah "Bunga Papan":
-Gunakan pola seperti:
-- Bunga Papan Duka Cita Malang
-- Bunga Papan Ucapan Selamat Malang
-- Bunga Papan Wedding Minimalis
-- Bunga Papan Grand Opening Malang
-- Papan Bunga Belasungkawa Putih Ungu
-Tambahkan jenis acara, ukuran, atau warna jika terlihat pada gambar. Hindari kata promosi yang tidak didukung data.
-
-Jika kategori adalah "Standing Flower":
-Gunakan pola seperti:
-- Standing Flower Congratulations Malang
-- Standing Flower Duka Cita Malang
-- Standing Flower Grand Opening Malang
-- Standing Flower Ucapan Selamat Malang
-- Standing Flower Malang
-Tambahkan pembeda berdasarkan warna, bentuk, atau acara yang terlihat pada gambar.
-
-Jika kategori adalah "Hand Bouquet" atau "Buket Bunga":
-Gunakan pola seperti:
-- Buket Bunga Mawar Malang
-- Buket Bunga Wisuda Malang
-- Buket Bunga Anniversary
-- Buket Bunga Mawar Merah
-- Buket Bunga Mawar Pink
-- Buket Bunga Wisuda
-Tambahkan pembeda berdasarkan jenis bunga, warna, atau acara yang terlihat pada gambar.
-
-Jika kategori adalah "Bunga Meja":
-Gunakan pola seperti:
-- Bunga Meja Dekorasi Malang
-- Bunga Meja Pernikahan
-- Bunga Meja Kantor
-- Bunga Meja Mawar
-- Rangkaian Bunga Meja Malang
-Tambahkan pembeda berdasarkan warna dan fungsi yang terlihat pada gambar.
-
-Jika kategori adalah "Paper Flower":
-Gunakan pola seperti:
-- Paper Flower Dekorasi
-- Paper Flower Backdrop
-- Paper Flower Wedding
-- Paper Flower Ulang Tahun
-- Dekorasi Paper Flower Custom
-Tambahkan pembeda berdasarkan tema, warna, atau acara yang terlihat pada gambar.
-
-Jika kategori adalah "Wedding":
-Gunakan pola seperti:
-- Dekorasi Bunga Wedding Malang
-- Rangkaian Bunga Pernikahan Malang
-- Bunga Wedding Malang
-- Bunga Papan Wedding Malang
-- Hand Bouquet Pengantin
-Sesuaikan dengan produk pada gambar.
-
-Jika kategori tidak dikenal atau kategori baru:
-Buat nama produk dengan pola:
-[Jenis produk yang terdeteksi] + [kegunaan/acara] + [Malang jika relevan] + [ciri pembeda]
-Jika tidak yakin, jangan menebak terlalu spesifik. Gunakan nama yang aman dan beri confidence_note.
-
-Output JSON:
+Format Output JSON:
 {
   "names": ["", "", "", "", ""],
   "name": "",
@@ -327,7 +271,7 @@ PROMPT;
                             ]
                         ],
                         'generationConfig' => [
-                            'temperature' => 0.4,
+                            'temperature' => 0.75,
                             'maxOutputTokens' => 2048,
                             'responseMimeType' => 'application/json',
                         ],
@@ -360,9 +304,48 @@ PROMPT;
                         array_unshift($names, $name);
                     }
 
+                    // Enforce 3-6 words and filter out any name that already exists in the products table
+                    $clampWords = static function (string $text): string {
+                        $words = preg_split('/\s+/', trim($text), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                        if (count($words) > 6) {
+                            $words = array_slice($words, 0, 6);
+                        }
+                        if (count($words) < 3 && !empty($words)) {
+                            $words[] = 'Malang';
+                            if (count($words) < 3) {
+                                $words[] = 'Sekarsari';
+                            }
+                        }
+                        return implode(' ', $words);
+                    };
+
+                    $uniqueNames = [];
+                    foreach ($names as $candidate) {
+                        $formatted = $clampWords($candidate);
+                        if ($formatted === '') {
+                            continue;
+                        }
+                        $key = mb_strtolower($formatted);
+                        if (!isset($existingNameLookup[$key]) && !in_array($formatted, $uniqueNames, true)) {
+                            $uniqueNames[] = $formatted;
+                        }
+                    }
+
+                    if (empty($uniqueNames)) {
+                        $baseWords = preg_split('/\s+/', $clampWords($name ?: 'Rangkaian Bunga Malang'), -1, PREG_SPLIT_NO_EMPTY) ?: ['Rangkaian', 'Bunga', 'Malang'];
+                        $baseTrimmed = implode(' ', array_slice($baseWords, 0, 4));
+                        $suffixNum = 2;
+                        do {
+                            $numbered = $clampWords($baseTrimmed . ' Seri ' . $suffixNum);
+                            $suffixNum++;
+                        } while (isset($existingNameLookup[mb_strtolower($numbered)]));
+                        $uniqueNames = [$numbered];
+                    }
+
+                    $name = $uniqueNames[0];
                     $decoded['name'] = $name;
-                    $decoded['names'] = array_slice($names, 0, 5);
-                    $decoded['slug'] = $decoded['slug'] ?? Str::slug($name);
+                    $decoded['names'] = array_slice($uniqueNames, 0, 5);
+                    $decoded['slug'] = Str::slug($name);
                     $decoded['short_description'] = $decoded['short_description'] ?? Str::limit(strip_tags($decoded['description']), 120, '');
                     $decoded['seo_title'] = $decoded['seo_title'] ?? Str::limit($name . ' | Florist Malang 24 Jam — Sekarsari Florist Malang', 60, '');
                     $decoded['seo_description'] = $decoded['seo_description'] ?? Str::limit(strip_tags($decoded['description']), 155, '');
