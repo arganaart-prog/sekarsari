@@ -70,6 +70,7 @@ export default defineEventHandler(async (event) => {
 
   addUrl('/', now, '1.0', 'daily')
   ;[
+    ['/promo', '0.9'],
     ['/katalog', '0.9'],
     ['/blog', '0.6'],
     ['/cara-pemesanan', '0.7'],
