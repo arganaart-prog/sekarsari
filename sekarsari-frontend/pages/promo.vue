@@ -181,7 +181,7 @@ useSeo({
     <header class="store-header">
       <div class="store-header__main">
         <NuxtLink to="/" class="store-brand" aria-label="Sekarsari Florist Malang">
-          <img src="/images/logo-sekarsari.png" alt="Sekarsari Florist Malang" width="46" height="46" />
+          <img src="/images/Logo%20Bunga%20Mauve%20Minimalis.svg" alt="Sekarsari Florist Malang" width="46" height="46" />
           <div class="store-brand__text">
             <strong>Sekarsari Florist</strong>
             <span>Malang Raya &bull; 24 Jam</span>
@@ -239,21 +239,18 @@ useSeo({
     </header>
 
     <main>
-      <!-- HERO SECTION (FLORAGATE 1 LAYOUT, DOMINAN PUTIH) -->
+      <!-- HERO SECTION (GAYA REFERENSI GAMBAR 1, DOMINAN PUTIH) -->
       <section class="hero">
-        <div class="hero-side hero-side-left hidden xl:block" aria-hidden="true">
-          <img :src="leftShowcaseImage" alt="" loading="eager" />
-        </div>
-        <div class="hero-side hero-side-right hidden xl:block" aria-hidden="true">
+        <div class="hero-backdrop" aria-hidden="true">
           <img :src="rightShowcaseImage" alt="" loading="eager" />
+          <div class="hero-backdrop__veil"></div>
         </div>
 
         <div class="hero-inner">
           <div class="hero-top">
-            <span class="hero-tag">TOKO BUNGA ONLINE MALANG &bull; BUKA 24 JAM</span>
-            <h1>Karangan Bunga, Buket &amp; Rangkaian Segar Malang Raya</h1>
+            <h1>Karangan Bunga Malang 24 Jam</h1>
             <p class="hero-lead">
-              Pesan bunga papan ucapan, hand bouquet, standing flower, bunga meja hingga paper flower langsung via WhatsApp. Selalu kami fotokan sebelum kurir berangkat ke Kota Malang, Kab. Malang, dan Kota Batu.
+              Melayani Pengiriman ke Seluruh Malang Raya &bull; Kota Malang, Kab. Malang &amp; Kota Batu
             </p>
 
             <div class="hero-buttons">
@@ -274,7 +271,6 @@ useSeo({
 
           <!-- WHITE CATEGORY BOX -->
           <div class="hero-card-box">
-            <p class="box-title">Pilih Kategori Produk</p>
             <div class="category-grid">
               <button
                 v-for="(cat, idx) in categories"
@@ -684,77 +680,67 @@ useSeo({
   color: #ffffff;
 }
 
-/* ── Hero (Floragate 1 structure, dominan putih) ── */
+/* ── Hero (Gaya Referensi Gambar 1, Dominan Putih) ── */
 .hero {
   position: relative;
   background: #ffffff;
   border-bottom: 1px solid #f1e8ec;
-  padding: 2.5rem 1.25rem 3rem;
+  padding: 2.75rem 1.25rem 2.25rem;
   overflow: hidden;
 }
 
-.hero-side {
+.hero-backdrop {
   position: absolute;
-  top: 2.5rem;
-  width: 210px;
-  height: 270px;
-  border-radius: 18px;
+  inset: 0 0 110px 0;
+  z-index: 0;
   overflow: hidden;
-  border: 1px solid #efe5e9;
-  box-shadow: 0 12px 30px rgba(35, 21, 26, 0.08);
-  opacity: 0.92;
+  pointer-events: none;
 }
 
-.hero-side img {
+.hero-backdrop img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
+  opacity: 0.22;
+  filter: saturate(0.85);
 }
 
-.hero-side-left {
-  left: max(1.5rem, calc(50% - 620px));
-}
-
-.hero-side-right {
-  right: max(1.5rem, calc(50% - 620px));
+.hero-backdrop__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.55) 45%,
+    rgba(255, 255, 255, 0.98) 100%
+  );
 }
 
 .hero-inner {
   position: relative;
   z-index: 2;
-  max-width: 780px;
+  max-width: 1240px;
   margin: 0 auto;
   text-align: center;
 }
 
-.hero-tag {
-  display: inline-block;
-  padding: 0.35rem 0.9rem;
-  border-radius: 999px;
-  background: #fdf4f7;
-  border: 1px solid #edd6df;
-  color: #812940;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  margin-bottom: 0.9rem;
-}
-
 .hero-top h1 {
   font-family: 'Playfair Display', serif;
-  font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+  font-size: clamp(2rem, 4.2vw, 3rem);
   font-weight: 800;
   line-height: 1.15;
-  color: #23151a;
-  margin: 0 0 0.85rem;
+  color: #812940;
+  margin: 0 0 0.55rem;
 }
 
 .hero-lead {
-  font-size: 0.95rem;
-  line-height: 1.65;
-  color: #634d55;
-  margin: 0 auto 1.45rem;
-  max-width: 60ch;
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #aa617c;
+  margin: 0 auto 1.35rem;
+  max-width: 62ch;
 }
 
 .hero-buttons {
@@ -810,30 +796,27 @@ useSeo({
 
 .hero-card-box {
   background: #ffffff;
-  border: 1px solid #ece2e6;
-  border-radius: 20px;
-  padding: 1.25rem;
-  box-shadow: 0 10px 30px rgba(35, 21, 26, 0.05);
-}
-
-.box-title {
-  font-size: 0.82rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: #812940;
-  margin: 0 0 0.9rem;
+  border: 2px solid #e6c6d1;
+  border-radius: 18px;
+  padding: 1.25rem 1.35rem;
+  box-shadow: 0 12px 32px rgba(129, 41, 64, 0.07);
 }
 
 .category-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.85rem;
 }
 
 @media (min-width: 640px) {
   .category-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .category-grid {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
   }
 }
 
@@ -841,8 +824,8 @@ useSeo({
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.65rem;
+  gap: 0.6rem;
+  padding: 0.75rem 0.65rem;
   border-radius: 14px;
   border: 1px solid #f0e6ea;
   background: #ffffff;
@@ -851,17 +834,19 @@ useSeo({
 }
 
 .category-tile:hover {
-  border-color: #aa617c;
-  box-shadow: 0 6px 16px rgba(129, 41, 64, 0.08);
+  border-color: #812940;
+  box-shadow: 0 8px 18px rgba(129, 41, 64, 0.1);
   transform: translateY(-2px);
 }
 
 .category-thumb {
-  width: 64px;
-  height: 64px;
+  width: 100%;
+  max-width: 130px;
+  aspect-ratio: 1 / 1;
   border-radius: 12px;
   overflow: hidden;
-  background: #fdf7f9;
+  background: #ffffff;
+  border: 1px solid #f4ebef;
 }
 
 .category-thumb img {
@@ -871,9 +856,9 @@ useSeo({
 }
 
 .category-tile span {
-  font-size: 0.78rem;
+  font-size: 0.85rem;
   font-weight: 700;
-  color: #2d1520;
+  color: #812940;
   text-align: center;
 }
 
