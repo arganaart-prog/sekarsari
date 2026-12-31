@@ -114,6 +114,7 @@ class AdminController extends Controller
             'status'         => 'nullable|in:active,inactive',
             'image'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:8192',
             'best_seller'    => 'nullable',
+            'show_in_promo'  => 'nullable',
             'size'             => 'nullable|string|max:255',
             'flower_type'      => 'nullable|string|max:1000',
             'additional_specs' => 'nullable|string|max:1000',
@@ -157,6 +158,7 @@ class AdminController extends Controller
             'status'         => 'nullable|in:active,inactive',
             'image'          => 'nullable|image|mimes:jpg,jpeg,png,webp|max:8192',
             'best_seller'    => 'nullable',
+            'show_in_promo'  => 'nullable',
             'size'             => 'nullable|string|max:255',
             'flower_type'      => 'nullable|string|max:1000',
             'additional_specs' => 'nullable|string|max:1000',
@@ -325,6 +327,7 @@ class AdminController extends Controller
             'products.*.status' => ['nullable', 'in:active,inactive'],
             'products.*.image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'products.*.best_seller' => ['nullable'],
+            'products.*.show_in_promo' => ['nullable'],
         ]);
 
         $count = 0;

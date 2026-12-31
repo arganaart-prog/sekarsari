@@ -48,6 +48,15 @@ class ProductService
             });
         }
 
+        if (!empty($filters['promo'])) {
+            $hasPromoProducts = Product::active()->where('show_in_promo', true)->exists();
+            if ($hasPromoProducts) {
+                $query->where('show_in_promo', true);
+            } else {
+                $query->orderBy('best_seller', 'desc')->orderBy('views_count', 'desc');
+            }
+        }
+
         if (!empty($filters['limit']) && empty($filters['page'])) {
             $limit = max(1, min(40, (int) $filters['limit']));
 
@@ -79,6 +88,7 @@ class ProductService
                     'id'            => $c->id,
                     'name'          => $c->name,
                     'slug'          => $c->slug,
+                    'icon'          => $c->icon,
                     'mobile_layout_type' => $c->mobile_layout_type ?? 'slider',
                     'subcategories' => $c->subcategories->map(fn($s) => [
                         'id'   => $s->id,
@@ -155,6 +165,7 @@ class ProductService
                     'id'            => $c->id,
                     'name'          => $c->name,
                     'slug'          => $c->slug,
+                    'icon'          => $c->icon,
                     'mobile_layout_type' => $c->mobile_layout_type ?? 'slider',
                     'subcategories' => $c->subcategories->map(fn($s) => [
                         'id'   => $s->id,
@@ -529,7 +540,8 @@ class ProductService
             (int) $data['category_id'],
             isset($data['subcategory_id']) ? (int) $data['subcategory_id'] : null
         );
-        $data['best_seller']  = !empty($data['best_seller']) ? 1 : 0;
+        $data['best_seller']   = !empty($data['best_seller']) ? 1 : 0;
+        $data['show_in_promo'] = !empty($data['show_in_promo']) ? 1 : 0;
         $data = $this->prepareSeoFields($data);
 
         $this->syncProductAutoIncrement();
@@ -559,6 +571,11 @@ class ProductService
 
         if (array_key_exists('best_seller', $data)) {
             $data['best_seller'] = !empty($data['best_seller']) ? 1 : 0;
+        }
+        if (array_key_exists('show_in_promo', $data)) {
+            $data['show_in_promo'] = !empty($data['show_in_promo']) ? 1 : 0;
+        } elseif (!array_key_exists('show_in_promo', $data) && request()->has('_token') && !request()->isMethod('PATCH')) {
+            $data['show_in_promo'] = 0;
         }
 
         $data = $this->prepareSeoFields($data, $product);

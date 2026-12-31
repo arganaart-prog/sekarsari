@@ -26,6 +26,7 @@ class Product extends Model
         'image_alt',
         'sort_order',
         'best_seller',
+        'show_in_promo',
         'status',
         'size',
         'flower_type',

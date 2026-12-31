@@ -837,6 +837,18 @@
                             <label class="form-check-label" for="bestSellerSwitch"></label>
                         </div>
                     </div>
+
+                    <div class="switch-box mt-3">
+                        <div>
+                            <div class="fw-bold">Tampilkan di Page Promosi (/promo)</div>
+                            <div class="text-muted small">Centang agar produk ini tampil di halaman katalog promosi &amp; iklan.</div>
+                        </div>
+
+                        <div class="form-check form-switch m-0">
+                            <input type="checkbox" class="form-check-input" id="showInPromoSwitch" name="show_in_promo" value="1">
+                            <label class="form-check-label" for="showInPromoSwitch"></label>
+                        </div>
+                    </div>
                 </section>
 
                 <div class="submit-bar">

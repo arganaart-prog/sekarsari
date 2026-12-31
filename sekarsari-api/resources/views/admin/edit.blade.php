@@ -888,8 +888,27 @@
         </label>
     </div>
 
-    <div class="form-text text-muted">
+    <div class="form-text text-muted mb-3">
         Jika diaktifkan, produk akan tampil pada bagian Best Seller di homepage.
+    </div>
+
+    <div class="form-check form-switch">
+        <input type="hidden" name="show_in_promo" value="0">
+        <input 
+            class="form-check-input" 
+            type="checkbox" 
+            id="showInPromoSwitch" 
+            name="show_in_promo" 
+            value="1"
+            {{ $product->show_in_promo ? 'checked' : '' }}>
+        
+        <label class="form-check-label fw-semibold" for="showInPromoSwitch">
+            Tampilkan di Page Promosi (/promo)
+        </label>
+    </div>
+
+    <div class="form-text text-muted">
+        Jika diaktifkan, produk ini akan tampil di halaman promosi/iklan (/promo).
     </div>
 </div>
 

@@ -29,6 +29,7 @@ class ProductController extends Controller
             'search' => ['nullable', 'string', 'max:80'],
             'city' => ['nullable', 'string', 'max:80', 'regex:/^[A-Za-z0-9-]+$/'],
             'sort' => ['nullable', 'in:latest,price_asc,price_desc,name_asc'],
+            'promo' => ['nullable', 'in:0,1,true,false'],
             'limit' => ['nullable', 'integer', 'min:1', 'max:40'],
             'page' => ['nullable', 'integer', 'min:1', 'max:1000'],
         ]);

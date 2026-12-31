@@ -459,6 +459,13 @@
                         </div>
                     </div>
 
+                    <div class="col-12 mt-2">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="products[0][show_in_promo]" id="promoCheck0" value="1">
+                            <label class="form-check-label fw-semibold" for="promoCheck0">Tampilkan di Page Promosi (/promo)</label>
+                        </div>
+                    </div>
+
                 </div>
 
             </div>
@@ -577,6 +584,13 @@ function addProductForm() {
                         <i class="fas fa-crop-alt me-1"></i>Crop &amp; Zoom (1:1)
                     </button>
                     <small class="text-muted">Preview ProductCard 1:1</small>
+                </div>
+            </div>
+
+            <div class="col-12 mt-2">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="products[${index}][show_in_promo]" id="promoCheck${index}" value="1">
+                    <label class="form-check-label fw-semibold" for="promoCheck${index}">Tampilkan di Page Promosi (/promo)</label>
                 </div>
             </div>
 

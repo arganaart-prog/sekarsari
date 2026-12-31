@@ -1,19 +1,47 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 const { waMainLink, waAdmin1, getWhatsAppOrderLink } = useSiteConfig()
 const { productPath } = useSeoUtils()
-
-// Ambil seluruh kategori & produk dari /home serta halaman pertama /products untuk mode filter lengkap
-const [{ data: homeData }, { data: allProductsData }] = await Promise.all([
-  useApi('/home'),
-  useApi('/products?limit=40&sort=latest')
-])
 
 const activeCategory = ref('all')
 const searchQuery = ref('')
 const budgetFilter = ref('')
 const sortBy = ref('latest')
+const currentPage = ref(1)
+
+const { data: homeData } = await useApi('/home')
+
+const productsEndpoint = computed(() => {
+  const params = new URLSearchParams({
+    promo: '1',
+    page: String(currentPage.value || 1),
+    sort: sortBy.value || 'latest',
+  })
+  if (activeCategory.value && activeCategory.value !== 'all') {
+    params.set('category', activeCategory.value)
+  }
+  if (searchQuery.value.trim()) {
+    params.set('search', searchQuery.value.trim())
+  }
+  return `/products?${params.toString()}`
+})
+
+const { data: productsData, pending: productsPending, refresh: refreshProducts } = await useApi(productsEndpoint)
+
+watch([activeCategory, sortBy], () => {
+  currentPage.value = 1
+  refreshProducts()
+})
+
+let searchDebounce = null
+watch(searchQuery, () => {
+  clearTimeout(searchDebounce)
+  searchDebounce = setTimeout(() => {
+    currentPage.value = 1
+    refreshProducts()
+  }, 320)
+})
 
 const categories = computed(() => {
   const list = homeData.value?.categories
@@ -25,96 +53,55 @@ const homeSections = computed(() => {
   return Array.isArray(list) ? list : []
 })
 
-const categoryThumbMap = {
-  'congratulations': '/images/cat-congratulation 1.webp',
-  'duka-cita': '/images/cat-dukacita 1.webp',
-  'wedding': '/images/cat-wedding 1.webp',
-  'hand-bouquet': '/images/cat-bucket 1.webp',
-  'buket': '/images/cat-bucket 1.webp',
-  'standing-flower': '/images/cat-standing 1.webp',
-  'bunga-meja': '/images/cat-meja 1.webp',
-  'paper-flower': '/images/cat-paper 1.webp',
-}
-
-function getCategoryThumb(cat, idx) {
+// Ambil gambar kategori khusus dari upload admin (cat.icon) atau fallback ke foto produk asli pertama di kategori tsb (tanpa gambar kartun bouquet)
+function getCategoryThumb(cat) {
   if (cat?.icon && (cat.icon.startsWith('http') || cat.icon.startsWith('/') || cat.icon.includes('.'))) {
     return cat.icon.startsWith('http') || cat.icon.startsWith('/') ? cat.icon : useImageUrl(cat.icon)
   }
   const section = homeSections.value.find((s) => s.slug === cat.slug || s.id === cat.id)
   const firstProdImg = section?.items?.[0]?.image_url || section?.items?.[0]?.image
   if (firstProdImg) return useImageUrl(firstProdImg)
-
-  const slug = String(cat?.slug || '').toLowerCase()
-  for (const [key, img] of Object.entries(categoryThumbMap)) {
-    if (slug.includes(key)) return img
-  }
-  const fallbacks = ['/images/cat-congratulation 1.webp', '/images/cat-bucket 1.webp', '/images/cat-standing 1.webp', '/images/cat-meja 1.webp']
-  return fallbacks[idx % fallbacks.length]
+  return ''
 }
 
-// Kumpulkan seluruh produk unik dari /products + /home sections
-const allProducts = computed(() => {
-  const map = new Map()
-  const fromApi = Array.isArray(allProductsData.value?.data) ? allProductsData.value.data : []
-  for (const p of fromApi) {
-    if (p?.id) map.set(p.id, p)
+const rawProducts = computed(() => {
+  return Array.isArray(productsData.value?.data) ? productsData.value.data : []
+})
+
+const filteredProducts = computed(() => {
+  if (!budgetFilter.value) return rawProducts.value
+  return rawProducts.value.filter((p) => {
+    const price = Number(p.promo_price || p.price || 0)
+    if (budgetFilter.value === 'low') return price > 0 && price < 500000
+    if (budgetFilter.value === 'med') return price >= 500000 && price <= 1000000
+    if (budgetFilter.value === 'high') return price > 1000000
+    return true
+  })
+})
+
+const totalProducts = computed(() => {
+  if (budgetFilter.value) return filteredProducts.value.length
+  return productsData.value?.total ?? filteredProducts.value.length
+})
+
+const lastPage = computed(() => Number(productsData.value?.last_page || 1))
+
+const pageNumbers = computed(() => {
+  const total = lastPage.value
+  const cur = currentPage.value
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
+  const pages = [1]
+  if (cur > 3) pages.push('...')
+  for (let i = Math.max(2, cur - 1); i <= Math.min(total - 1, cur + 1); i++) {
+    pages.push(i)
   }
-  for (const sec of homeSections.value) {
-    for (const p of (sec.items || [])) {
-      if (p?.id && !map.has(p.id)) {
-        map.set(p.id, {
-          ...p,
-          category: p.category || { id: sec.id, name: sec.name, slug: sec.slug },
-        })
-      }
-    }
-  }
-  return Array.from(map.values())
+  if (cur < total - 2) pages.push('...')
+  pages.push(total)
+  return pages
 })
 
 const isFilteredMode = computed(() => {
   return activeCategory.value !== 'all' || searchQuery.value.trim() !== '' || budgetFilter.value !== '' || sortBy.value !== 'latest'
-})
-
-const filteredProducts = computed(() => {
-  let list = [...allProducts.value]
-
-  if (activeCategory.value !== 'all') {
-    list = list.filter((p) => {
-      const catSlug = p.category?.slug || ''
-      return catSlug === activeCategory.value
-    })
-  }
-
-  const q = searchQuery.value.trim().toLowerCase()
-  if (q) {
-    list = list.filter((p) => {
-      const name = String(p.name || '').toLowerCase()
-      const code = String(p.product_code || '').toLowerCase()
-      const cat = String(p.category?.name || '').toLowerCase()
-      return name.includes(q) || code.includes(q) || cat.includes(q)
-    })
-  }
-
-  if (budgetFilter.value) {
-    list = list.filter((p) => {
-      const price = Number(p.promo_price || p.price || 0)
-      if (budgetFilter.value === 'low') return price > 0 && price < 500000
-      if (budgetFilter.value === 'med') return price >= 500000 && price <= 1000000
-      if (budgetFilter.value === 'high') return price > 1000000
-      return true
-    })
-  }
-
-  if (sortBy.value === 'price_asc') {
-    list.sort((a, b) => Number(a.promo_price || a.price || 0) - Number(b.promo_price || b.price || 0))
-  } else if (sortBy.value === 'price_desc') {
-    list.sort((a, b) => Number(b.promo_price || b.price || 0) - Number(a.promo_price || a.price || 0))
-  } else if (sortBy.value === 'name_asc') {
-    list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')))
-  }
-
-  return list
 })
 
 function formatRupiah(val) {
@@ -128,14 +115,19 @@ function getDiscountPercent(product) {
   return Math.round(((original - finalPrice) / original) * 100)
 }
 
-function getMinPriceLabel(items = []) {
-  const prices = items.map((p) => Number(p.promo_price || p.price || 0)).filter((n) => n > 0)
-  if (!prices.length) return ''
-  return `Mulai ${formatRupiah(Math.min(...prices))}`
-}
-
 function jumpToCategory(slug) {
   activeCategory.value = slug
+  currentPage.value = 1
+  if (typeof window !== 'undefined') {
+    const el = document.getElementById('katalog')
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+}
+
+function goToPage(p) {
+  if (p === '...' || p < 1 || p > lastPage.value || p === currentPage.value) return
+  currentPage.value = p
+  refreshProducts()
   if (typeof window !== 'undefined') {
     const el = document.getElementById('katalog')
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -147,6 +139,7 @@ function resetFilters() {
   searchQuery.value = ''
   budgetFilter.value = ''
   sortBy.value = 'latest'
+  currentPage.value = 1
 }
 
 const heroWaLink = computed(() => {
@@ -159,14 +152,16 @@ const phoneDisplay = computed(() => {
   return raw.startsWith('62') ? '0' + raw.slice(2) : raw
 })
 
-const leftShowcaseImage = computed(() => homeSections.value[0]?.items?.[0]?.image_url ? useImageUrl(homeSections.value[0].items[0].image_url) : '/images/showcase/hero-boards-wedding.webp')
-const rightShowcaseImage = computed(() => homeSections.value[1]?.items?.[0]?.image_url ? useImageUrl(homeSections.value[1].items[0].image_url) : '/images/showcase/hero-bouquet.webp')
+const backdropImage = computed(() => {
+  const firstImg = homeSections.value[0]?.items?.[0]?.image_url || homeSections.value[0]?.items?.[0]?.image
+  return firstImg ? useImageUrl(firstImg) : '/images/showcase/hero-boards-wedding.webp'
+})
 
 useSeo({
-  title: 'Katalog Toko Bunga Malang 24 Jam | Sekarsari Florist Malang',
-  description: 'Pesan karangan bunga papan, hand bouquet, standing flower, bunga meja & dekorasi di Sekarsari Florist Malang. Buka 24 jam, difoto sebelum dikirim, melayani seluruh Malang Raya.',
+  title: 'Produk Terlaris & Promo | Florist Malang 24 Jam — Sekarsari Florist Malang',
+  description: 'Pesan karangan bunga papan, hand bouquet, standing flower, bunga meja & dekorasi terlaris di Sekarsari Florist Malang. Buka 24 jam, melayani seluruh Malang Raya.',
   path: '/promo',
-  image: '/images/logo-sekarsari.png',
+  image: '/images/Logo%20Bunga%20Mauve%20Minimalis.svg',
 })
 </script>
 
@@ -181,7 +176,7 @@ useSeo({
     <header class="store-header">
       <div class="store-header__main">
         <NuxtLink to="/" class="store-brand" aria-label="Sekarsari Florist Malang">
-          <img src="/images/Logo%20Bunga%20Mauve%20Minimalis.svg" alt="Sekarsari Florist Malang" width="46" height="46" />
+          <img src="/images/Logo%20Bunga%20Mauve%20Minimalis.svg" alt="Sekarsari Florist Malang" width="44" height="44" />
           <div class="store-brand__text">
             <strong>Sekarsari Florist</strong>
             <span>Malang Raya &bull; 24 Jam</span>
@@ -210,7 +205,8 @@ useSeo({
             class="store-wa-btn"
           >
             <i class="ri-whatsapp-line"></i>
-            <span>Chat WhatsApp</span>
+            <span class="hidden sm:inline">Chat WhatsApp</span>
+            <span class="sm:hidden">WhatsApp</span>
           </a>
         </div>
       </div>
@@ -239,10 +235,10 @@ useSeo({
     </header>
 
     <main>
-      <!-- HERO SECTION (GAYA REFERENSI GAMBAR 1, DOMINAN PUTIH) -->
+      <!-- HERO SECTION (FULL-BLEED KATEGORI MENTOK KANAN KIRI) -->
       <section class="hero">
         <div class="hero-backdrop" aria-hidden="true">
-          <img :src="rightShowcaseImage" alt="" loading="eager" />
+          <img :src="backdropImage" alt="" loading="eager" />
           <div class="hero-backdrop__veil"></div>
         </div>
 
@@ -264,71 +260,55 @@ useSeo({
                 <span>Pesan Sekarang via WhatsApp</span>
               </a>
               <a href="#katalog" class="btn-brand-outline">
-                Lihat Semua Produk
+                Lihat Produk Terlaris
               </a>
             </div>
           </div>
+        </div>
 
-          <!-- WHITE CATEGORY BOX -->
-          <div class="hero-card-box">
-            <div class="category-grid">
-              <button
-                v-for="(cat, idx) in categories"
-                :key="cat.id"
-                type="button"
-                class="category-tile"
-                @click="jumpToCategory(cat.slug)"
-              >
-                <div class="category-thumb">
-                  <img :src="getCategoryThumb(cat, idx)" :alt="cat.name" loading="eager" />
+        <!-- FULL-WIDTH CATEGORY BOX (MENTOK KANAN & KIRI) -->
+        <div class="hero-card-box">
+          <div class="category-grid">
+            <button
+              v-for="cat in categories"
+              :key="cat.id"
+              type="button"
+              class="category-tile"
+              :class="{ 'is-selected': activeCategory === cat.slug }"
+              @click="jumpToCategory(cat.slug)"
+            >
+              <div class="category-thumb">
+                <img
+                  v-if="getCategoryThumb(cat)"
+                  :src="getCategoryThumb(cat)"
+                  :alt="cat.name"
+                  loading="eager"
+                />
+                <div v-else class="category-thumb__empty">
+                  <i class="ri-flower-line"></i>
                 </div>
-                <span>{{ cat.name }}</span>
-              </button>
-            </div>
+              </div>
+              <span>{{ cat.name }}</span>
+            </button>
           </div>
         </div>
       </section>
 
-      <!-- 3 LANGKAH MUDAH -->
-      <section class="steps-bar" aria-label="Cara pesan mudah">
-        <div class="steps-inner">
-          <div class="step-item">
-            <span class="step-num">1</span>
-            <div>
-              <strong>Pilih Model &amp; Harga</strong>
-              <p>Lihat katalog lengkap semua kategori &amp; harga transparan.</p>
-            </div>
-          </div>
-          <div class="step-item">
-            <span class="step-num">2</span>
-            <div>
-              <strong>Konfirmasi via WhatsApp</strong>
-              <p>Kirim ucapan, nama pengirim, dan alamat tujuan di Malang Raya.</p>
-            </div>
-          </div>
-          <div class="step-item">
-            <span class="step-num">3</span>
-            <div>
-              <strong>Dirangkai, Difoto &amp; Diantar</strong>
-              <p>Kami kirim foto hasil jadi sebelum pesanan diantar ke lokasi.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- E-COMMERCE CATALOG SECTION -->
+      <!-- PRODUK TERLARIS & PROMOSI (MAKS 20 PRODUK + PAGINATION) -->
       <section class="catalog-section" id="katalog">
-        <!-- E-Commerce Filter Toolbar -->
         <div class="ecom-toolbar">
           <div class="ecom-toolbar__left">
-            <h2>Katalog Produk Lengkap</h2>
-            <span class="ecom-count-badge">{{ filteredProducts.length }} Produk</span>
+            <div>
+              <h2>Produk Terlaris</h2>
+              <p class="ecom-toolbar__sub">Pilihan karangan bunga favorit &amp; promosi terbaik di Sekarsari Florist Malang</p>
+            </div>
+            <span class="ecom-count-badge">{{ totalProducts }} Produk</span>
           </div>
 
           <div class="ecom-toolbar__controls">
             <div class="ecom-mobile-search md:hidden">
               <i class="ri-search-line"></i>
-              <input v-model="searchQuery" type="search" placeholder="Cari produk..." aria-label="Cari produk" />
+              <input v-model="searchQuery" type="search" placeholder="Cari produk terlaris..." aria-label="Cari produk" />
             </div>
 
             <select v-model="activeCategory" class="ecom-select" aria-label="Filter kategori">
@@ -344,7 +324,7 @@ useSeo({
             </select>
 
             <select v-model="sortBy" class="ecom-select" aria-label="Urutkan produk">
-              <option value="latest">Terbaru &amp; Populer</option>
+              <option value="latest">Terbaru &amp; Terlaris</option>
               <option value="price_asc">Harga Terendah</option>
               <option value="price_desc">Harga Tertinggi</option>
               <option value="name_asc">Nama A-Z</option>
@@ -356,139 +336,103 @@ useSeo({
           </div>
         </div>
 
-        <!-- MODE 1: TAMPILAN PER KATEGORI (SAAT BELUM FILTER) -->
-        <template v-if="!isFilteredMode">
-          <div
-            v-for="section in homeSections"
-            :key="section.id"
-            class="product-section"
+        <div v-if="productsPending" class="ecom-loading">
+          Memuat produk terlaris...
+        </div>
+
+        <div v-else-if="filteredProducts.length" class="ecom-grid">
+          <article
+            v-for="product in filteredProducts"
+            :key="product.id"
+            class="ecom-card"
           >
-            <div class="category-heading">
-              <div>
-                <h3>{{ section.name }}</h3>
-                <p>Pilihan rangkaian {{ section.name.toLowerCase() }} segar siap kirim ke seluruh Malang Raya.</p>
-              </div>
-              <div class="category-heading-actions">
-                <span v-if="getMinPriceLabel(section.items)" class="starting-price">
-                  {{ getMinPriceLabel(section.items) }}
+            <NuxtLink :to="productPath(product)" class="ecom-card__media">
+              <img
+                :src="useImageUrl(product.image_url || product.image)"
+                :alt="product.name"
+                loading="lazy"
+              />
+              <span v-if="getDiscountPercent(product) > 0" class="ecom-badge-promo">
+                -{{ getDiscountPercent(product) }}%
+              </span>
+            </NuxtLink>
+
+            <div class="ecom-card__body">
+              <span class="ecom-card__cat">{{ product.category?.name || 'Produk Terlaris' }}</span>
+              <h4 class="ecom-card__title" :title="product.name">
+                <NuxtLink :to="productPath(product)">{{ product.name }}</NuxtLink>
+              </h4>
+
+              <div class="ecom-card__prices">
+                <span class="ecom-price-main">{{ formatRupiah(product.promo_price || product.price) }}</span>
+                <span
+                  v-if="product.promo_price || product.original_price"
+                  class="ecom-price-strike"
+                >
+                  {{ formatRupiah(product.original_price || product.price) }}
                 </span>
-                <NuxtLink :to="`/kategori/${section.slug}`" class="see-all-link">
-                  Lihat Semua &rarr;
-                </NuxtLink>
+              </div>
+
+              <p class="ecom-card__meta">Malang Raya &bull; Foto Sebelum Kirim</p>
+
+              <div class="ecom-card__actions">
+                <NuxtLink :to="productPath(product)" class="ecom-btn-detail">Detail</NuxtLink>
+                <a
+                  :href="getWhatsAppOrderLink(product)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="ecom-btn-wa"
+                >
+                  Pesan Via WA
+                </a>
               </div>
             </div>
+          </article>
+        </div>
 
-            <div class="ecom-grid">
-              <article
-                v-for="product in (section.items || []).slice(0, 8)"
-                :key="product.id"
-                class="ecom-card"
-              >
-                <NuxtLink :to="productPath(product)" class="ecom-card__media">
-                  <img
-                    :src="useImageUrl(product.image_url || product.image)"
-                    :alt="product.name"
-                    loading="lazy"
-                  />
-                  <span v-if="getDiscountPercent(product) > 0" class="ecom-badge-promo">
-                    -{{ getDiscountPercent(product) }}%
-                  </span>
-                </NuxtLink>
+        <div v-else class="ecom-empty">
+          <i class="ri-search-eye-line"></i>
+          <h3>Produk Tidak Ditemukan</h3>
+          <p>Coba ubah kata kunci atau pilih kategori lain untuk melihat produk terlaris kami.</p>
+          <button type="button" class="btn-brand-primary" @click="resetFilters">Tampilkan Semua Produk</button>
+        </div>
 
-                <div class="ecom-card__body">
-                  <span class="ecom-card__cat">{{ section.name }}</span>
-                  <h4 class="ecom-card__title" :title="product.name">
-                    <NuxtLink :to="productPath(product)">{{ product.name }}</NuxtLink>
-                  </h4>
+        <!-- PAGINATION (JIKA PRODUK > 20) -->
+        <nav v-if="lastPage > 1" class="ecom-pagination" aria-label="Navigasi halaman produk">
+          <button
+            type="button"
+            class="page-nav-btn"
+            :disabled="currentPage <= 1"
+            @click="goToPage(currentPage - 1)"
+          >
+            <i class="ri-arrow-left-s-line"></i>
+            <span>Prev</span>
+          </button>
 
-                  <div class="ecom-card__prices">
-                    <span class="ecom-price-main">{{ formatRupiah(product.promo_price || product.price) }}</span>
-                    <span
-                      v-if="product.promo_price || product.original_price"
-                      class="ecom-price-strike"
-                    >
-                      {{ formatRupiah(product.original_price || product.price) }}
-                    </span>
-                  </div>
-
-                  <p class="ecom-card__meta">Malang Raya &bull; Foto Sebelum Kirim</p>
-
-                  <div class="ecom-card__actions">
-                    <NuxtLink :to="productPath(product)" class="ecom-btn-detail">Detail</NuxtLink>
-                    <a
-                      :href="getWhatsAppOrderLink(product)"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="ecom-btn-wa"
-                    >
-                      Pesan Via WA
-                    </a>
-                  </div>
-                </div>
-              </article>
-            </div>
-          </div>
-        </template>
-
-        <!-- MODE 2: HASIL FILTER / PENCARIAN E-COMMERCE -->
-        <template v-else>
-          <div v-if="filteredProducts.length" class="ecom-grid">
-            <article
-              v-for="product in filteredProducts"
-              :key="product.id"
-              class="ecom-card"
+          <div class="page-num-list">
+            <button
+              v-for="(p, idx) in pageNumbers"
+              :key="`${p}-${idx}`"
+              type="button"
+              class="page-num-btn"
+              :class="{ 'is-active': p === currentPage, 'is-dots': p === '...' }"
+              :disabled="p === '...'"
+              @click="goToPage(p)"
             >
-              <NuxtLink :to="productPath(product)" class="ecom-card__media">
-                <img
-                  :src="useImageUrl(product.image_url || product.image)"
-                  :alt="product.name"
-                  loading="lazy"
-                />
-                <span v-if="getDiscountPercent(product) > 0" class="ecom-badge-promo">
-                  -{{ getDiscountPercent(product) }}%
-                </span>
-              </NuxtLink>
-
-              <div class="ecom-card__body">
-                <span class="ecom-card__cat">{{ product.category?.name || 'Produk Florist' }}</span>
-                <h4 class="ecom-card__title" :title="product.name">
-                  <NuxtLink :to="productPath(product)">{{ product.name }}</NuxtLink>
-                </h4>
-
-                <div class="ecom-card__prices">
-                  <span class="ecom-price-main">{{ formatRupiah(product.promo_price || product.price) }}</span>
-                  <span
-                    v-if="product.promo_price || product.original_price"
-                    class="ecom-price-strike"
-                  >
-                    {{ formatRupiah(product.original_price || product.price) }}
-                  </span>
-                </div>
-
-                <p class="ecom-card__meta">Malang Raya &bull; Foto Sebelum Kirim</p>
-
-                <div class="ecom-card__actions">
-                  <NuxtLink :to="productPath(product)" class="ecom-btn-detail">Detail</NuxtLink>
-                  <a
-                    :href="getWhatsAppOrderLink(product)"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="ecom-btn-wa"
-                  >
-                    Pesan Via WA
-                  </a>
-                </div>
-              </div>
-            </article>
+              {{ p }}
+            </button>
           </div>
 
-          <div v-else class="ecom-empty">
-            <i class="ri-search-eye-line"></i>
-            <h3>Produk Tidak Ditemukan</h3>
-            <p>Coba ubah kata kunci atau pilih kategori lain untuk melihat koleksi bunga kami.</p>
-            <button type="button" class="btn-brand-primary" @click="resetFilters">Tampilkan Semua Produk</button>
-          </div>
-        </template>
+          <button
+            type="button"
+            class="page-nav-btn"
+            :disabled="currentPage >= lastPage"
+            @click="goToPage(currentPage + 1)"
+          >
+            <span>Next</span>
+            <i class="ri-arrow-right-s-line"></i>
+          </button>
+        </nav>
       </section>
 
       <!-- BANNER JAMINAN PELAYANAN (DOMINAN PUTIH) -->
@@ -513,15 +457,16 @@ useSeo({
   background: #ffffff;
   color: #23151a;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 .top-promo {
   background: #812940;
   color: #ffffff;
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  padding: 0.52rem 1rem;
+  padding: 0.5rem 0.75rem;
   letter-spacing: 0.01em;
 }
 
@@ -538,19 +483,27 @@ useSeo({
 .store-header__main {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 0.75rem 1.25rem;
+  padding: 0.65rem 1rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .store-header__main {
+    padding: 0.75rem 1.25rem;
+    gap: 1rem;
+  }
 }
 
 .store-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
   text-decoration: none;
   color: #23151a;
+  min-width: 0;
 }
 
 .store-brand img {
@@ -558,6 +511,7 @@ useSeo({
   border: 1px solid #f0e4e8;
   background: #ffffff;
   object-fit: contain;
+  flex-shrink: 0;
 }
 
 .store-brand__text {
@@ -568,13 +522,19 @@ useSeo({
 
 .store-brand__text strong {
   font-family: 'Playfair Display', serif;
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   font-weight: 800;
   color: #23151a;
 }
 
+@media (min-width: 640px) {
+  .store-brand__text strong {
+    font-size: 1.05rem;
+  }
+}
+
 .store-brand__text span {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   color: #812940;
 }
@@ -607,7 +567,8 @@ useSeo({
 .store-header__actions {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
+  flex-shrink: 0;
 }
 
 .store-phone {
@@ -626,12 +587,12 @@ useSeo({
 .store-wa-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.58rem 1rem;
+  gap: 0.35rem;
+  padding: 0.52rem 0.85rem;
   border-radius: 10px;
   background: #812940;
   color: #ffffff;
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
   transition: background 0.2s ease;
@@ -644,11 +605,11 @@ useSeo({
 .store-nav {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 0.5rem 1.25rem;
+  padding: 0.45rem 1rem;
   border-top: 1px solid #f5eef1;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -658,12 +619,12 @@ useSeo({
 }
 
 .store-nav__item {
-  padding: 0.42rem 0.9rem;
+  padding: 0.4rem 0.85rem;
   border-radius: 999px;
   border: 1px solid transparent;
   background: transparent;
   color: #5c434b;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -680,18 +641,17 @@ useSeo({
   color: #ffffff;
 }
 
-/* ── Hero (Gaya Referensi Gambar 1, Dominan Putih) ── */
+/* ── Hero + Kotak Kategori Mentok Kanan & Kiri ── */
 .hero {
   position: relative;
   background: #ffffff;
-  border-bottom: 1px solid #f1e8ec;
-  padding: 2.75rem 1.25rem 2.25rem;
+  padding: 2.25rem 0 0;
   overflow: hidden;
 }
 
 .hero-backdrop {
   position: absolute;
-  inset: 0 0 110px 0;
+  inset: 0 0 100px 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
@@ -702,7 +662,7 @@ useSeo({
   height: 100%;
   object-fit: cover;
   object-position: center;
-  opacity: 0.22;
+  opacity: 0.2;
   filter: saturate(0.85);
 }
 
@@ -711,8 +671,8 @@ useSeo({
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(255, 255, 255, 0.55) 45%,
+    rgba(255, 255, 255, 0.75) 0%,
+    rgba(255, 255, 255, 0.58) 45%,
     rgba(255, 255, 255, 0.98) 100%
   );
 }
@@ -720,52 +680,53 @@ useSeo({
 .hero-inner {
   position: relative;
   z-index: 2;
-  max-width: 1240px;
+  max-width: 960px;
   margin: 0 auto;
+  padding: 0 1rem;
   text-align: center;
 }
 
 .hero-top h1 {
   font-family: 'Playfair Display', serif;
-  font-size: clamp(2rem, 4.2vw, 3rem);
+  font-size: clamp(1.75rem, 4.2vw, 2.95rem);
   font-weight: 800;
   line-height: 1.15;
   color: #812940;
-  margin: 0 0 0.55rem;
+  margin: 0 0 0.5rem;
 }
 
 .hero-lead {
-  font-size: 0.98rem;
+  font-size: 0.9rem;
   font-weight: 500;
-  line-height: 1.6;
+  line-height: 1.55;
   color: #aa617c;
-  margin: 0 auto 1.35rem;
-  max-width: 62ch;
+  margin: 0 auto 1.25rem;
+  max-width: 60ch;
 }
 
 .hero-buttons {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 2rem;
+  gap: 0.65rem;
+  margin-bottom: 1.75rem;
 }
 
 .btn-brand-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.8rem 1.5rem;
+  gap: 0.45rem;
+  padding: 0.75rem 1.35rem;
   border-radius: 12px;
   background: #812940;
   color: #ffffff;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 700;
   text-decoration: none;
   border: 0;
   cursor: pointer;
-  box-shadow: 0 8px 20px rgba(129, 41, 64, 0.22);
+  box-shadow: 0 8px 20px rgba(129, 41, 64, 0.2);
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
@@ -778,45 +739,54 @@ useSeo({
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.8rem 1.4rem;
+  padding: 0.75rem 1.25rem;
   border-radius: 12px;
   background: #ffffff;
   color: #812940;
   border: 1.5px solid #d9bec8;
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 700;
   text-decoration: none;
-  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-.btn-brand-outline:hover {
-  border-color: #812940;
-  background: #fdf6f8;
-}
-
+/* Kotak Kategori Mentok Kanan & Kiri (Full-Bleed) */
 .hero-card-box {
+  position: relative;
+  z-index: 2;
+  width: 100%;
   background: #ffffff;
-  border: 2px solid #e6c6d1;
-  border-radius: 18px;
-  padding: 1.25rem 1.35rem;
-  box-shadow: 0 12px 32px rgba(129, 41, 64, 0.07);
+  border-top: 2px solid #e6c6d1;
+  border-bottom: 2px solid #e6c6d1;
+  border-left: 0;
+  border-right: 0;
+  padding: 1rem 0.75rem;
+  box-shadow: 0 10px 28px rgba(129, 41, 64, 0.06);
+}
+
+@media (min-width: 1024px) {
+  .hero-card-box {
+    padding: 1.15rem 1.5rem;
+  }
 }
 
 .category-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.85rem;
+  gap: 0.65rem;
+  width: 100%;
 }
 
 @media (min-width: 640px) {
   .category-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
   }
 }
 
 @media (min-width: 1024px) {
   .category-grid {
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 0.85rem;
   }
 }
 
@@ -824,8 +794,8 @@ useSeo({
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.75rem 0.65rem;
+  gap: 0.5rem;
+  padding: 0.65rem 0.5rem;
   border-radius: 14px;
   border: 1px solid #f0e6ea;
   background: #ffffff;
@@ -833,7 +803,8 @@ useSeo({
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-.category-tile:hover {
+.category-tile:hover,
+.category-tile.is-selected {
   border-color: #812940;
   box-shadow: 0 8px 18px rgba(129, 41, 64, 0.1);
   transform: translateY(-2px);
@@ -841,12 +812,15 @@ useSeo({
 
 .category-thumb {
   width: 100%;
-  max-width: 130px;
+  max-width: 120px;
   aspect-ratio: 1 / 1;
   border-radius: 12px;
   overflow: hidden;
-  background: #ffffff;
+  background: #fcfafb;
   border: 1px solid #f4ebef;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .category-thumb img {
@@ -855,76 +829,30 @@ useSeo({
   object-fit: cover;
 }
 
+.category-thumb__empty {
+  color: #aa617c;
+  font-size: 1.75rem;
+}
+
 .category-tile span {
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: #812940;
   text-align: center;
+  line-height: 1.25;
 }
 
-/* ── 3 Steps Bar ── */
-.steps-bar {
-  background: #fcfafb;
-  border-bottom: 1px solid #f1e8ec;
-  padding: 1.5rem 1.25rem;
-}
-
-.steps-inner {
-  max-width: 1280px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-}
-
-@media (min-width: 768px) {
-  .steps-inner {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.step-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.85rem;
-  padding: 1rem 1.15rem;
-  border-radius: 14px;
-  background: #ffffff;
-  border: 1px solid #efe5e9;
-}
-
-.step-num {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: #812940;
-  color: #ffffff;
-  font-size: 0.85rem;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.step-item strong {
-  display: block;
-  font-size: 0.9rem;
-  color: #23151a;
-}
-
-.step-item p {
-  margin: 0.2rem 0 0;
-  font-size: 0.78rem;
-  color: #6b535b;
-  line-height: 1.45;
-}
-
-/* ── Catalog E-Commerce ── */
+/* ── Catalog Section ── */
 .catalog-section {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 2.25rem 1.25rem 4rem;
+  padding: 1.75rem 0.85rem 3.5rem;
+}
+
+@media (min-width: 768px) {
+  .catalog-section {
+    padding: 2.25rem 1.25rem 4rem;
+  }
 }
 
 .ecom-toolbar {
@@ -932,27 +860,34 @@ useSeo({
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
   border-radius: 16px;
   background: #ffffff;
   border: 1px solid #ece2e6;
   box-shadow: 0 4px 16px rgba(35, 21, 26, 0.03);
-  margin-bottom: 2.25rem;
+  margin-bottom: 1.5rem;
 }
 
 .ecom-toolbar__left {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.65rem;
 }
 
 .ecom-toolbar__left h2 {
   font-family: 'Playfair Display', serif;
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 800;
   margin: 0;
   color: #23151a;
+}
+
+.ecom-toolbar__sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: #6b535b;
 }
 
 .ecom-count-badge {
@@ -960,7 +895,7 @@ useSeo({
   border-radius: 999px;
   background: #fdf2f5;
   color: #812940;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
 }
 
@@ -968,7 +903,14 @@ useSeo({
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .ecom-toolbar__controls {
+    width: auto;
+  }
 }
 
 .ecom-mobile-search {
@@ -993,12 +935,12 @@ useSeo({
 
 .ecom-select {
   height: 40px;
-  padding: 0 0.85rem;
+  padding: 0 0.75rem;
   border-radius: 10px;
   border: 1px solid #e7d8de;
   background: #ffffff;
   color: #23151a;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   outline: none;
   cursor: pointer;
@@ -1006,81 +948,33 @@ useSeo({
 
 .ecom-reset-btn {
   height: 40px;
-  padding: 0 0.9rem;
+  padding: 0 0.85rem;
   border-radius: 10px;
   border: 1px solid #f0d7df;
   background: #fdf2f5;
   color: #812940;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
 }
 
-.product-section {
-  margin-bottom: 3rem;
-}
-
-.category-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  padding-bottom: 0.85rem;
-  margin-bottom: 1.25rem;
-  border-bottom: 1px solid #f1e8ec;
-}
-
-.category-heading h3 {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.5rem;
-  font-weight: 800;
-  margin: 0;
-  color: #23151a;
-}
-
-.category-heading p {
-  margin: 0.25rem 0 0;
-  font-size: 0.84rem;
+.ecom-loading {
+  text-align: center;
+  padding: 3rem 1rem;
   color: #6b535b;
-}
-
-.category-heading-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-}
-
-.starting-price {
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  background: #fdf4f7;
-  color: #812940;
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-
-.see-all-link {
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: #812940;
-  text-decoration: none;
-}
-
-.see-all-link:hover {
-  text-decoration: underline;
+  font-weight: 600;
 }
 
 .ecom-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.85rem;
+  gap: 0.65rem;
 }
 
 @media (min-width: 768px) {
   .ecom-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
+    gap: 1.15rem;
   }
 }
 
@@ -1096,9 +990,15 @@ useSeo({
   flex-direction: column;
   background: #ffffff;
   border: 1px solid #ece2e6;
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+@media (min-width: 768px) {
+  .ecom-card {
+    border-radius: 16px;
+  }
 }
 
 .ecom-card:hover {
@@ -1129,13 +1029,13 @@ useSeo({
 
 .ecom-badge-promo {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  padding: 0.22rem 0.55rem;
-  border-radius: 8px;
+  top: 8px;
+  left: 8px;
+  padding: 0.2rem 0.5rem;
+  border-radius: 7px;
   background: #812940;
   color: #ffffff;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 800;
 }
 
@@ -1143,28 +1043,40 @@ useSeo({
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 0.85rem;
+  padding: 0.65rem;
+}
+
+@media (min-width: 768px) {
+  .ecom-card__body {
+    padding: 0.85rem;
+  }
 }
 
 .ecom-card__cat {
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: #aa617c;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.2rem;
 }
 
 .ecom-card__title {
-  margin: 0 0 0.45rem;
-  font-size: 0.9rem;
+  margin: 0 0 0.4rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.32;
   color: #23151a;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .ecom-card__title {
+    font-size: 0.9rem;
+  }
 }
 
 .ecom-card__title a {
@@ -1176,32 +1088,45 @@ useSeo({
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.35rem;
   margin-top: auto;
 }
 
 .ecom-price-main {
-  font-size: 1rem;
+  font-size: 0.92rem;
   font-weight: 800;
   color: #812940;
 }
 
+@media (min-width: 768px) {
+  .ecom-price-main {
+    font-size: 1rem;
+  }
+}
+
 .ecom-price-strike {
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   color: #9ca3af;
   text-decoration: line-through;
 }
 
 .ecom-card__meta {
-  margin: 0.3rem 0 0.7rem;
-  font-size: 0.72rem;
+  margin: 0.25rem 0 0.6rem;
+  font-size: 0.68rem;
   color: #6b535b;
 }
 
 .ecom-card__actions {
   display: grid;
-  grid-template-columns: 0.9fr 1.3fr;
-  gap: 0.45rem;
+  grid-template-columns: 1fr;
+  gap: 0.35rem;
+}
+
+@media (min-width: 480px) {
+  .ecom-card__actions {
+    grid-template-columns: 0.85fr 1.35fr;
+    gap: 0.4rem;
+  }
 }
 
 .ecom-btn-detail,
@@ -1209,9 +1134,9 @@ useSeo({
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.52rem 0.45rem;
-  border-radius: 9px;
-  font-size: 0.76rem;
+  padding: 0.5rem 0.4rem;
+  border-radius: 8px;
+  font-size: 0.74rem;
   font-weight: 700;
   text-decoration: none;
   text-align: center;
@@ -1223,30 +1148,21 @@ useSeo({
   border: 1px solid #e2d3d9;
 }
 
-.ecom-btn-detail:hover {
-  border-color: #812940;
-  color: #812940;
-}
-
 .ecom-btn-wa {
   background: #812940;
   color: #ffffff;
 }
 
-.ecom-btn-wa:hover {
-  background: #6c2034;
-}
-
 .ecom-empty {
   text-align: center;
-  padding: 4rem 1.5rem;
+  padding: 3.5rem 1.25rem;
   border-radius: 18px;
   border: 1px dashed #e2d3d9;
   background: #fcfafb;
 }
 
 .ecom-empty i {
-  font-size: 2.5rem;
+  font-size: 2.3rem;
   color: #aa617c;
 }
 
@@ -1261,11 +1177,63 @@ useSeo({
   margin-bottom: 1.25rem;
 }
 
+/* ── Pagination ── */
+.ecom-pagination {
+  margin-top: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.page-nav-btn,
+.page-num-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 0.75rem;
+  border-radius: 10px;
+  border: 1px solid #eadbe0;
+  background: #ffffff;
+  color: #23151a;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.page-num-btn.is-active {
+  background: #812940;
+  border-color: #812940;
+  color: #ffffff;
+}
+
+.page-num-btn.is-dots {
+  border-color: transparent;
+  background: transparent;
+  cursor: default;
+}
+
+.page-nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.page-num-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
 /* ── Guarantee Banner ── */
 .guarantee-banner {
   background: #fcfafb;
   border-top: 1px solid #efe5e9;
-  padding: 3.25rem 1.25rem;
+  padding: 2.75rem 1rem;
   text-align: center;
 }
 
@@ -1285,7 +1253,7 @@ useSeo({
 
 .guarantee-quote {
   font-family: 'Playfair Display', serif;
-  font-size: clamp(1.15rem, 2.3vw, 1.55rem);
+  font-size: clamp(1.1rem, 2.3vw, 1.5rem);
   font-weight: 700;
   line-height: 1.45;
   color: #23151a;
@@ -1294,7 +1262,7 @@ useSeo({
 
 @media (max-width: 639px) {
   .ecom-select {
-    flex: 1 1 calc(50% - 0.3rem);
+    flex: 1 1 calc(50% - 0.25rem);
   }
 }
 </style>
