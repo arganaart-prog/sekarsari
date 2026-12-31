@@ -75,6 +75,33 @@ class ProductController extends Controller
         ]);
     }
 
+    public function promoProducts()
+    {
+        $promoProducts = Product::active()
+            ->with(['category', 'subcategory'])
+            ->where('show_in_promo', true)
+            ->orderBy('best_seller', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $anggrekProducts = Product::active()
+            ->with(['category', 'subcategory'])
+            ->whereHas('category', function ($q) {
+                $q->where('slug', 'like', '%anggrek%')
+                  ->orWhere('name', 'like', '%anggrek%');
+            })
+            ->orderBy('show_in_promo', 'desc')
+            ->orderBy('best_seller', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->limit(15)
+            ->get();
+
+        return response()->json([
+            'promo_products' => $promoProducts,
+            'anggrek_products' => $anggrekProducts,
+        ]);
+    }
+
     public function heroBanners(Request $request)
     {
         $citySlug = trim((string) $request->query('city', ''));

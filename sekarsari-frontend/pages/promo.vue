@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 
 const { waMainLink, waAdmin1, getWhatsAppOrderLink } = useSiteConfig()
 const { productPath } = useSeoUtils()
@@ -9,10 +9,12 @@ const searchQuery = ref('')
 const budgetFilter = ref('')
 const sortBy = ref('latest')
 const currentPage = ref(1)
+const promoSeed = useState('promo-random-seed', () => Math.floor(Math.random() * 100000))
 
-const [{ data: homeData }, { data: promoCatData }] = await Promise.all([
+const [{ data: homeData }, { data: promoCatData }, { data: promoProductsData }] = await Promise.all([
   useApi('/home'),
   useApi('/promo-categories'),
+  useApi('/promo-products'),
 ])
 
 const promoCustomPhotos = computed(() => {
@@ -168,7 +170,131 @@ const rawProducts = computed(() => {
   return Array.isArray(productsData.value?.data) ? productsData.value.data : []
 })
 
+function seededShuffle(list, seedOffset = 0) {
+  const arr = [...list]
+  let seed = (Number(promoSeed.value || 1) + seedOffset) || 1
+  const nextRand = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296
+    return seed / 4294967296
+  }
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(nextRand() * (i + 1))
+    ;[arr[i], arr[j]] = [arr[j], arr[i]]
+  }
+  return arr
+}
+
+function getCatText(product) {
+  return `${product?.category?.slug || ''} ${product?.category?.name || ''}`.toLowerCase()
+}
+
+function isBungaPapan(product) {
+  const cat = getCatText(product)
+  return cat.includes('bunga-papan') || cat.includes('bunga papan') || cat.includes('karangan-bunga') || cat.includes('karangan bunga')
+}
+
+function isStandingFlower(product) {
+  const cat = getCatText(product)
+  return cat.includes('standing-flower') || cat.includes('standing flower')
+}
+
+function isTabulampot(product) {
+  const cat = getCatText(product)
+  return cat.includes('tambulanpot') || cat.includes('tabulampot')
+}
+
+function getPapanOccasion(product) {
+  const text = `${product?.name || ''} ${product?.short_description || ''} ${product?.seo_description || ''}`.toLowerCase()
+  if (text.includes('duka') || text.includes('berduka') || text.includes('wafat') || text.includes('belasungkawa')) return 'duka'
+  if (text.includes('wedding') || text.includes('nikah') || text.includes('pernikahan')) return 'wedding'
+  if (text.includes('selamat') || text.includes('sukses') || text.includes('grand opening') || text.includes('wisuda') || text.includes('pelantikan')) return 'selamat'
+  return 'other'
+}
+
+const structuredPages = computed(() => {
+  const allPromo = Array.isArray(promoProductsData.value?.promo_products) ? promoProductsData.value.promo_products : []
+  if (!allPromo.length) return []
+
+  const duka = []
+  const wedding = []
+  const selamat = []
+  const papanOther = []
+  const standingPool = []
+  const tabulampotPool = []
+  const otherPool = []
+
+  for (const item of allPromo) {
+    if (isBungaPapan(item)) {
+      const occ = getPapanOccasion(item)
+      if (occ === 'duka') duka.push(item)
+      else if (occ === 'wedding') wedding.push(item)
+      else if (occ === 'selamat') selamat.push(item)
+      else papanOther.push(item)
+    } else if (isStandingFlower(item)) {
+      standingPool.push(item)
+    } else if (isTabulampot(item)) {
+      tabulampotPool.push(item)
+    } else {
+      otherPool.push(item)
+    }
+  }
+
+  const sDuka = seededShuffle(duka, 11)
+  const sWedding = seededShuffle(wedding, 23)
+  const sSelamat = seededShuffle(selamat, 37)
+  const sPapanOther = seededShuffle(papanOther, 49)
+
+  // Acak dan selang-seling antara Duka Cita, Wedding, dan Selamat & Sukses
+  const papanPool = []
+  const maxLen = Math.max(sDuka.length, sWedding.length, sSelamat.length)
+  for (let i = 0; i < maxLen; i++) {
+    const round = []
+    if (i < sDuka.length) round.push(sDuka[i])
+    if (i < sWedding.length) round.push(sWedding[i])
+    if (i < sSelamat.length) round.push(sSelamat[i])
+    papanPool.push(...seededShuffle(round, 100 + i))
+  }
+  papanPool.push(...sPapanOther)
+
+  const pages = []
+  const takeFromPool = (pool, count) => pool.splice(0, count)
+
+  while (papanPool.length || standingPool.length || tabulampotPool.length || otherPool.length) {
+    const papan = takeFromPool(papanPool, 12)
+    const standing = takeFromPool(standingPool, 8)
+    const tabulampot = takeFromPool(tabulampotPool, 4)
+
+    const fillDeficit = (targetArr, targetSize) => {
+      while (targetArr.length < targetSize) {
+        if (otherPool.length) targetArr.push(otherPool.shift())
+        else if (papanPool.length) targetArr.push(papanPool.shift())
+        else if (standingPool.length) targetArr.push(standingPool.shift())
+        else if (tabulampotPool.length) targetArr.push(tabulampotPool.shift())
+        else break
+      }
+    }
+
+    fillDeficit(papan, 12)
+    fillDeficit(standing, 8)
+    fillDeficit(tabulampot, 4)
+
+    const combined = [...papan, ...standing, ...tabulampot]
+    if (!combined.length) break
+    pages.push(combined)
+  }
+
+  return pages
+})
+
+const isStructuredMode = computed(() => {
+  return activeCategory.value === 'all' && !searchQuery.value.trim() && !budgetFilter.value && sortBy.value === 'latest'
+})
+
 const filteredProducts = computed(() => {
+  if (isStructuredMode.value) {
+    const pageIdx = Math.max(0, currentPage.value - 1)
+    return structuredPages.value[pageIdx] || []
+  }
   if (!budgetFilter.value) return rawProducts.value
   return rawProducts.value.filter((p) => {
     const price = Number(p.promo_price || p.price || 0)
@@ -180,11 +306,87 @@ const filteredProducts = computed(() => {
 })
 
 const totalProducts = computed(() => {
+  if (isStructuredMode.value) {
+    return structuredPages.value.reduce((acc, p) => acc + p.length, 0)
+  }
   if (budgetFilter.value) return filteredProducts.value.length
   return productsData.value?.total ?? filteredProducts.value.length
 })
 
-const lastPage = computed(() => Number(productsData.value?.last_page || 1))
+const lastPage = computed(() => {
+  if (isStructuredMode.value) return Math.max(1, structuredPages.value.length)
+  return Number(productsData.value?.last_page || 1)
+})
+
+// ── Anggrek Pot Fresh Auto-Sliding Carousel ──
+const anggrekCarouselItems = computed(() => {
+  const anggrek = Array.isArray(promoProductsData.value?.anggrek_products) ? promoProductsData.value.anggrek_products : []
+  const promo = Array.isArray(promoProductsData.value?.promo_products) ? promoProductsData.value.promo_products : []
+
+  const result = [...anggrek]
+  const seenIds = new Set(result.map((p) => p.id))
+
+  for (const item of promo) {
+    if (result.length >= 10) break
+    if (!seenIds.has(item.id)) {
+      result.push(item)
+      seenIds.add(item.id)
+    }
+  }
+
+  return result
+})
+
+const anggrekSlideIndex = ref(0)
+const anggrekPerView = ref(5)
+const anggrekPaused = ref(false)
+let anggrekTimer = null
+
+const anggrekMaxSlide = computed(() => {
+  return Math.max(0, anggrekCarouselItems.value.length - anggrekPerView.value)
+})
+
+const anggrekDotCount = computed(() => {
+  return anggrekMaxSlide.value + 1
+})
+
+function updateAnggrekPerView() {
+  if (typeof window === 'undefined') return
+  if (window.innerWidth < 640) anggrekPerView.value = 2
+  else if (window.innerWidth < 1024) anggrekPerView.value = 3
+  else anggrekPerView.value = 5
+
+  if (anggrekSlideIndex.value > anggrekMaxSlide.value) {
+    anggrekSlideIndex.value = 0
+  }
+}
+
+function nextAnggrekSlide() {
+  if (anggrekMaxSlide.value <= 0) return
+  anggrekSlideIndex.value = anggrekSlideIndex.value >= anggrekMaxSlide.value ? 0 : anggrekSlideIndex.value + 1
+}
+
+function prevAnggrekSlide() {
+  if (anggrekMaxSlide.value <= 0) return
+  anggrekSlideIndex.value = anggrekSlideIndex.value <= 0 ? anggrekMaxSlide.value : anggrekSlideIndex.value - 1
+}
+
+onMounted(() => {
+  updateAnggrekPerView()
+  window.addEventListener('resize', updateAnggrekPerView)
+  anggrekTimer = setInterval(() => {
+    if (!anggrekPaused.value && anggrekMaxSlide.value > 0) {
+      nextAnggrekSlide()
+    }
+  }, 3800)
+})
+
+onBeforeUnmount(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('resize', updateAnggrekPerView)
+  }
+  if (anggrekTimer) clearInterval(anggrekTimer)
+})
 
 const pageNumbers = computed(() => {
   const total = lastPage.value
@@ -455,7 +657,7 @@ useSeo({
           <button type="button" class="btn-brand-primary" @click="resetFilters">Tampilkan Semua Produk</button>
         </div>
 
-        <!-- PAGINATION (JIKA PRODUK > 20) -->
+        <!-- PAGINATION (JIKA PRODUK > 24 / > 1 HALAMAN) -->
         <nav v-if="lastPage > 1" class="ecom-pagination" aria-label="Navigasi halaman produk">
           <button
             type="button"
@@ -491,6 +693,103 @@ useSeo({
             <i class="ri-arrow-right-s-line"></i>
           </button>
         </nav>
+      </section>
+
+      <!-- ANGGREK POT FRESH CAROUSEL (AUTO-SLIDE) -->
+      <section
+        v-if="anggrekCarouselItems.length"
+        class="anggrek-carousel-section"
+        @mouseenter="anggrekPaused = true"
+        @mouseleave="anggrekPaused = false"
+        @touchstart.passive="anggrekPaused = true"
+        @touchend.passive="anggrekPaused = false"
+      >
+        <div class="anggrek-carousel-head">
+          <h2>Anggrek Pot Fresh Terlaris di Sekarsari Florist Malang</h2>
+        </div>
+
+        <div class="anggrek-carousel-shell">
+          <button
+            v-if="anggrekMaxSlide > 0"
+            type="button"
+            class="carousel-arrow is-prev"
+            aria-label="Sebelumnya"
+            @click="prevAnggrekSlide"
+          >
+            <i class="ri-arrow-left-s-line"></i>
+          </button>
+
+          <div class="anggrek-carousel-viewport">
+            <div
+              class="anggrek-carousel-track"
+              :style="{
+                transform: `translateX(-${anggrekSlideIndex * (100 / anggrekPerView)}%)`,
+                '--per-view': anggrekPerView,
+              }"
+            >
+              <div
+                v-for="item in anggrekCarouselItems"
+                :key="`anggrek-${item.id}`"
+                class="anggrek-slide-item"
+              >
+                <article class="ecom-card">
+                  <NuxtLink :to="productPath(item)" class="ecom-card__media">
+                    <img
+                      :src="useImageUrl(item.image_url || item.image)"
+                      :alt="item.name"
+                      loading="lazy"
+                    />
+                  </NuxtLink>
+
+                  <div class="ecom-card__body">
+                    <h4 class="ecom-card__title text-center" :title="item.name">
+                      <NuxtLink :to="productPath(item)">{{ item.name }}</NuxtLink>
+                    </h4>
+
+                    <div class="ecom-card__price-wrap justify-center">
+                      <span class="ecom-price-main">{{ formatRupiah(item.promo_price || item.price) }}</span>
+                    </div>
+
+                    <div class="ecom-card__actions mt-3">
+                      <NuxtLink :to="productPath(item)" class="ecom-btn-detail">Detail</NuxtLink>
+                      <a
+                        :href="getWhatsAppOrderLink(item)"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="ecom-btn-wa"
+                      >
+                        <i class="ri-whatsapp-line"></i>
+                        <span>Pesan WA</span>
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <button
+            v-if="anggrekMaxSlide > 0"
+            type="button"
+            class="carousel-arrow is-next"
+            aria-label="Berikutnya"
+            @click="nextAnggrekSlide"
+          >
+            <i class="ri-arrow-right-s-line"></i>
+          </button>
+        </div>
+
+        <div v-if="anggrekDotCount > 1" class="anggrek-dots">
+          <button
+            v-for="dotIdx in anggrekDotCount"
+            :key="`dot-${dotIdx}`"
+            type="button"
+            class="anggrek-dot"
+            :class="{ 'is-active': anggrekSlideIndex === dotIdx - 1 }"
+            :aria-label="`Slide ${dotIdx}`"
+            @click="anggrekSlideIndex = dotIdx - 1"
+          ></button>
+        </div>
       </section>
 
       <!-- BANNER JAMINAN PELAYANAN (DOMINAN PUTIH) -->
@@ -1046,8 +1345,8 @@ useSeo({
 
 @media (min-width: 768px) {
   .ecom-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.15rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
   }
 }
 
@@ -1462,5 +1761,103 @@ useSeo({
 .seo-direction-link:hover {
   border-color: #812940;
   background: #ffffff;
+}
+
+/* ── Anggrek Pot Fresh Auto-Sliding Carousel ── */
+.anggrek-carousel-section {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 0.85rem 3.25rem;
+}
+
+@media (min-width: 768px) {
+  .anggrek-carousel-section {
+    padding: 0 1.25rem 3.75rem;
+  }
+}
+
+.anggrek-carousel-head {
+  margin-bottom: 1.15rem;
+}
+
+.anggrek-carousel-head h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  font-weight: 800;
+  color: #812940;
+  margin: 0;
+}
+
+.anggrek-carousel-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.anggrek-carousel-viewport {
+  width: 100%;
+  overflow: hidden;
+}
+
+.anggrek-carousel-track {
+  display: flex;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anggrek-slide-item {
+  flex: 0 0 calc(100% / var(--per-view, 5));
+  padding: 0 0.45rem;
+  box-sizing: border-box;
+}
+
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid #e5d8dd;
+  background: rgba(255, 255, 255, 0.94);
+  color: #812940;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(35, 21, 26, 0.12);
+}
+
+.carousel-arrow.is-prev {
+  left: -6px;
+}
+
+.carousel-arrow.is-next {
+  right: -6px;
+}
+
+.anggrek-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+
+.anggrek-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 0;
+  background: #dfd1d6;
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.anggrek-dot.is-active {
+  background: #812940;
+  transform: scale(1.2);
 }
 </style>
