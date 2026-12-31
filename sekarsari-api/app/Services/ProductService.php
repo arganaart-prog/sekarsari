@@ -49,12 +49,7 @@ class ProductService
         }
 
         if (!empty($filters['promo'])) {
-            $hasPromoProducts = Product::active()->where('show_in_promo', true)->exists();
-            if ($hasPromoProducts) {
-                $query->where('show_in_promo', true);
-            } else {
-                $query->orderBy('best_seller', 'desc')->orderBy('views_count', 'desc');
-            }
+            $query->where('show_in_promo', true);
         }
 
         if (!empty($filters['limit']) && empty($filters['page'])) {
@@ -466,6 +461,7 @@ class ProductService
             'search' => str_replace(['%', '_'], ['\\%', '\\_'], mb_substr(trim(strip_tags((string) ($filters['search'] ?? ''))), 0, 80)),
             'sort' => in_array($sort, $allowedSorts, true) ? $sort : 'latest',
             'city' => $slugValue('city'),
+            'promo' => filter_var($filters['promo'] ?? false, FILTER_VALIDATE_BOOLEAN),
             'limit' => isset($filters['limit']) ? max(1, min(40, (int) $filters['limit'])) : null,
             'page' => isset($filters['page']) ? max(1, min(1000, (int) $filters['page'])) : null,
         ];
