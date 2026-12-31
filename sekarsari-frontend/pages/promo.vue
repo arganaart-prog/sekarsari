@@ -180,8 +180,8 @@ useSeo({
         <NuxtLink to="/" class="store-brand" aria-label="Sekarsari Florist Malang">
           <img src="/images/Logo%20Bunga%20Mauve%20Minimalis.svg" alt="Sekarsari Florist Malang" width="44" height="44" />
           <div class="store-brand__text">
-            <strong>Sekarsari Florist</strong>
-            <span>Malang Raya &bull; 24 Jam</span>
+            <strong>Sekarsari Florist Malang</strong>
+            <span>Sameday Delivery 24 Jam</span>
           </div>
         </NuxtLink>
 
@@ -248,23 +248,9 @@ useSeo({
           <div class="hero-top">
             <h1>Karangan Bunga Malang 24 Jam</h1>
             <p class="hero-lead">
-              Melayani Pengiriman ke Seluruh Malang Raya &bull; Kota Malang, Kab. Malang &amp; Kota Batu
+              <span class="hidden sm:inline">Melayani Pengiriman ke Seluruh Malang Raya &bull; Kota Malang, Kab. Malang &amp; Kota Batu</span>
+              <span class="sm:hidden">Bunga segar, foto sebelum kirim &bull; Siap antar se-Malang Raya.</span>
             </p>
-
-            <div class="hero-buttons">
-              <a
-                :href="heroWaLink"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-brand-primary"
-              >
-                <i class="ri-whatsapp-line"></i>
-                <span>Pesan Sekarang via WhatsApp</span>
-              </a>
-              <a href="#katalog" class="btn-brand-outline">
-                Lihat Produk Terlaris
-              </a>
-            </div>
           </div>
         </div>
 
@@ -333,13 +319,6 @@ useSeo({
               <h4 class="ecom-card__title" :title="product.name">
                 <NuxtLink :to="productPath(product)">{{ product.name }}</NuxtLink>
               </h4>
-
-              <div class="ecom-card__rating" aria-label="Rating produk 5 dari 5">
-                <i class="ri-star-fill"></i>
-                <span class="ecom-rating-score">5.0</span>
-                <span class="ecom-rating-sep">&bull;</span>
-                <span>Foto Sebelum Kirim</span>
-              </div>
 
               <div class="ecom-card__price-wrap">
                 <span class="ecom-price-main">{{ formatRupiah(product.promo_price || product.price) }}</span>
@@ -646,8 +625,8 @@ useSeo({
   height: 100%;
   object-fit: cover;
   object-position: center;
-  opacity: 0.32;
-  filter: saturate(0.9);
+  opacity: 0.58;
+  filter: saturate(0.95);
 }
 
 .hero-backdrop__veil {
@@ -655,9 +634,9 @@ useSeo({
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.75) 0%,
-    rgba(255, 255, 255, 0.58) 45%,
-    rgba(255, 255, 255, 0.98) 100%
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.32) 45%,
+    rgba(255, 255, 255, 0.88) 100%
   );
 }
 
@@ -688,12 +667,8 @@ useSeo({
   max-width: 60ch;
 }
 
-.hero-buttons {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-bottom: 1.75rem;
+.hero-lead {
+  margin-bottom: 1.25rem;
 }
 
 .btn-brand-primary {
@@ -755,9 +730,21 @@ useSeo({
 
 .category-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
   width: 100%;
+}
+
+@media (max-width: 639px) {
+  .hero-lead {
+    font-size: 0.875rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .category-tile {
+    padding: 0.55rem 0.35rem;
+    font-size: 0.72rem;
+  }
 }
 
 @media (min-width: 640px) {
@@ -968,16 +955,14 @@ useSeo({
 }
 
 .ecom-card__title {
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.45rem;
   font-size: 0.84rem;
   font-weight: 600;
-  line-height: 1.38;
+  line-height: 1.35;
   color: #1e293b;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
-  min-height: 2.76em;
+  text-overflow: ellipsis;
 }
 
 @media (min-width: 768px) {
@@ -989,29 +974,6 @@ useSeo({
 .ecom-card__title a {
   color: inherit;
   text-decoration: none;
-}
-
-.ecom-card__rating {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  font-size: 0.7rem;
-  color: #64748b;
-  margin-bottom: 0.55rem;
-}
-
-.ecom-card__rating i {
-  color: #f59e0b;
-  font-size: 0.78rem;
-}
-
-.ecom-rating-score {
-  font-weight: 700;
-  color: #334155;
-}
-
-.ecom-rating-sep {
-  color: #cbd5e1;
 }
 
 .ecom-card__price-wrap {
