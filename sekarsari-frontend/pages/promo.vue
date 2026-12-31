@@ -12,13 +12,120 @@ const currentPage = ref(1)
 
 const { data: homeData } = await useApi('/home')
 
+const homeSections = computed(() => {
+  const list = homeData.value?.products
+  return Array.isArray(list) ? list : []
+})
+
+// Ambil gambar kategori khusus dari upload admin (cat.icon) atau fallback ke foto produk asli pertama di kategori tsb
+function getCategoryThumb(cat) {
+  if (cat?.icon && (cat.icon.startsWith('http') || cat.icon.startsWith('/') || cat.icon.includes('.'))) {
+    return cat.icon.startsWith('http') || cat.icon.startsWith('/') ? cat.icon : useImageUrl(cat.icon)
+  }
+  const section = homeSections.value.find((s) => s.slug === cat?.slug || s.id === cat?.id)
+  const firstProdImg = section?.items?.[0]?.image_url || section?.items?.[0]?.image
+  if (firstProdImg) return useImageUrl(firstProdImg)
+  return ''
+}
+
+function getBungaPapanOccasionThumb(bungaPapanCat, keywords) {
+  const section = homeSections.value.find((s) => s.slug === bungaPapanCat?.slug || s.id === bungaPapanCat?.id)
+  const items = Array.isArray(section?.items) ? section.items : []
+  const matched = items.find((item) => {
+    const text = `${item?.name || ''} ${item?.short_description || ''}`.toLowerCase()
+    return keywords.some((kw) => text.includes(kw))
+  })
+  const img = matched?.image_url || matched?.image
+  if (img) return useImageUrl(img)
+  return getCategoryThumb(bungaPapanCat)
+}
+
+const categories = computed(() => {
+  const list = Array.isArray(homeData.value?.categories) ? homeData.value.categories : []
+  const findCat = (matchers) =>
+    list.find((c) => {
+      const slug = String(c?.slug || '').toLowerCase()
+      const name = String(c?.name || '').toLowerCase()
+      return matchers.some((m) => slug.includes(m) || name.includes(m))
+    })
+
+  const bungaPapanCat = findCat(['bunga-papan', 'bunga papan', 'karangan-bunga', 'karangan bunga'])
+  const standingCat = findCat(['standing-flower', 'standing flower'])
+  const tabulampotCat = findCat(['tambulanpot', 'tabulampot'])
+  const anggrekCat = findCat(['anggrek-pot-fresh', 'anggrek pot fresh', 'anggrek'])
+
+  const bungaPapanSlug = bungaPapanCat?.slug || 'bunga-papan'
+
+  return [
+    {
+      id: 'papan-duka-cita',
+      name: 'Duka Cita',
+      slug: 'papan-duka-cita',
+      categorySlug: bungaPapanSlug,
+      searchKeyword: 'Duka Cita',
+      thumb: getBungaPapanOccasionThumb(bungaPapanCat, ['duka', 'berduka', 'wafat', 'belasungkawa']),
+    },
+    {
+      id: 'papan-wedding',
+      name: 'Wedding',
+      slug: 'papan-wedding',
+      categorySlug: bungaPapanSlug,
+      searchKeyword: 'Wedding',
+      thumb: getBungaPapanOccasionThumb(bungaPapanCat, ['wedding', 'nikah', 'pernikahan', 'happy wedding']),
+    },
+    {
+      id: 'papan-selamat-sukses',
+      name: 'Selamat & Sukses',
+      slug: 'papan-selamat-sukses',
+      categorySlug: bungaPapanSlug,
+      searchKeyword: 'Selamat',
+      thumb: getBungaPapanOccasionThumb(bungaPapanCat, ['selamat', 'sukses', 'grand opening', 'wisuda', 'pelantikan']),
+    },
+    {
+      id: standingCat?.id || 'standing-flower',
+      name: standingCat?.name || 'Standing Flower',
+      slug: standingCat?.slug || 'standing-flower',
+      categorySlug: standingCat?.slug || 'standing-flower',
+      searchKeyword: '',
+      thumb: getCategoryThumb(standingCat),
+    },
+    {
+      id: tabulampotCat?.id || 'tambulanpot',
+      name: 'Tabulampot',
+      slug: tabulampotCat?.slug || 'tambulanpot',
+      categorySlug: tabulampotCat?.slug || 'tambulanpot',
+      searchKeyword: '',
+      thumb: getCategoryThumb(tabulampotCat),
+    },
+    {
+      id: anggrekCat?.id || 'anggrek-pot-fresh',
+      name: anggrekCat?.name || 'Anggrek Pot Fresh',
+      slug: anggrekCat?.slug || 'anggrek-pot-fresh',
+      categorySlug: anggrekCat?.slug || 'anggrek-pot-fresh',
+      searchKeyword: '',
+      thumb: getCategoryThumb(anggrekCat),
+    },
+  ]
+})
+
+const selectedCategoryObj = computed(() => {
+  if (activeCategory.value === 'all') return null
+  return categories.value.find((c) => c.slug === activeCategory.value) || null
+})
+
 const productsEndpoint = computed(() => {
   const params = new URLSearchParams({
     promo: '1',
     page: String(currentPage.value || 1),
     sort: sortBy.value || 'latest',
   })
-  if (activeCategory.value && activeCategory.value !== 'all') {
+  const selected = selectedCategoryObj.value
+  if (selected) {
+    params.set('category', selected.categorySlug)
+    if (selected.searchKeyword && !searchQuery.value.trim()) {
+      params.set('search', selected.searchKeyword)
+    }
+  } else if (activeCategory.value && activeCategory.value !== 'all') {
     params.set('category', activeCategory.value)
   }
   if (searchQuery.value.trim()) {
@@ -42,32 +149,6 @@ watch(searchQuery, () => {
     refreshProducts()
   }, 320)
 })
-
-const categories = computed(() => {
-  const list = homeData.value?.categories
-  if (!Array.isArray(list)) return []
-  return list.filter((c) => {
-    const slug = String(c?.slug || '').toLowerCase()
-    const name = String(c?.name || '').toLowerCase()
-    return !slug.includes('hand-bouquet') && !name.includes('hand bouquet') && !name.includes('handbouquet')
-  })
-})
-
-const homeSections = computed(() => {
-  const list = homeData.value?.products
-  return Array.isArray(list) ? list : []
-})
-
-// Ambil gambar kategori khusus dari upload admin (cat.icon) atau fallback ke foto produk asli pertama di kategori tsb (tanpa gambar kartun bouquet)
-function getCategoryThumb(cat) {
-  if (cat?.icon && (cat.icon.startsWith('http') || cat.icon.startsWith('/') || cat.icon.includes('.'))) {
-    return cat.icon.startsWith('http') || cat.icon.startsWith('/') ? cat.icon : useImageUrl(cat.icon)
-  }
-  const section = homeSections.value.find((s) => s.slug === cat.slug || s.id === cat.id)
-  const firstProdImg = section?.items?.[0]?.image_url || section?.items?.[0]?.image
-  if (firstProdImg) return useImageUrl(firstProdImg)
-  return ''
-}
 
 const rawProducts = computed(() => {
   return Array.isArray(productsData.value?.data) ? productsData.value.data : []
@@ -160,8 +241,8 @@ const phoneDisplay = computed(() => {
 const backdropImage = computed(() => '/images/promo-banner.webp')
 
 useSeo({
-  title: 'Produk Terlaris & Promo | Florist Malang 24 Jam — Sekarsari Florist Malang',
-  description: 'Pesan karangan bunga papan, hand bouquet, standing flower, bunga meja & dekorasi terlaris di Sekarsari Florist Malang. Buka 24 jam, melayani seluruh Malang Raya.',
+  title: 'Karangan Bunga Malang 24 Jam | Bunga Papan Duka Cita, Wedding, Selamat Sukses & Standing Flower — Sekarsari Florist Malang',
+  description: 'Toko bunga Malang 24 jam melayani pesan karangan bunga papan duka cita, bunga papan wedding, papan selamat dan sukses, standing flower, tabulampot & anggrek pot fresh. Pengiriman cepat seluruh Malang Raya (Kota Malang, Kab. Malang & Kota Batu).',
   path: '/promo',
   image: '/images/Logo%20Bunga%20Mauve%20Minimalis.svg',
 })
@@ -267,8 +348,8 @@ useSeo({
             >
               <div class="category-thumb">
                 <img
-                  v-if="getCategoryThumb(cat)"
-                  :src="getCategoryThumb(cat)"
+                  v-if="cat.thumb"
+                  :src="cat.thumb"
                   :alt="cat.name"
                   loading="eager"
                 />
@@ -409,6 +490,105 @@ useSeo({
             <i class="ri-whatsapp-line"></i>
             <span>Konsultasi Pesanan via WhatsApp</span>
           </a>
+        </div>
+      </section>
+
+      <!-- INFORMASI & PANDUAN LENGKAP KARANGAN BUNGA MALANG 24 JAM (2 KOLOM SEO) -->
+      <section class="seo-editorial-section" aria-label="Informasi Toko Bunga Malang 24 Jam">
+        <div class="seo-editorial-inner">
+          <div class="seo-editorial-grid">
+            <!-- KOLOM KIRI -->
+            <article class="seo-col">
+              <h2>Karangan Bunga Malang 24 Jam — Sekarsari Florist Malang</h2>
+              <p>
+                <strong>Sekarsari Florist Malang</strong> adalah layanan <strong>toko bunga Malang 24 jam</strong> terpercaya yang menerima pemesanan berbagai jenis <strong>karangan bunga Malang</strong> secara online maupun langsung, buka nonstop 24 jam setiap hari. Kami melayani pengiriman cepat ke seluruh wilayah <strong>Malang Raya</strong>, meliputi <strong>Kota Malang</strong>, <strong>Kabupaten Malang</strong>, dan <strong>Kota Batu</strong>. Jika Anda sedang mencari <strong>florist Malang</strong> dengan pengerjaan rapi, bunga segar pilihan, dan harga terjangkau, Sekarsari Florist Malang siap menjadi pilihan utama untuk setiap momen penting Anda.
+              </p>
+
+              <h3>Cara Pesan di Toko Bunga Sekarsari Florist Malang</h3>
+              <p>
+                Anda dapat memesan <strong>papan bunga Malang</strong>, standing flower, tabulampot, maupun anggrek pot fresh dengan mudah tanpa perlu keluar rumah melalui layanan resmi kami:
+              </p>
+              <ul>
+                <li>
+                  <strong>Pesan via WhatsApp 24 Jam:</strong> Klik tombol WhatsApp di website ini atau pilih produk dari katalog di atas, lalu kirimkan format ucapan, nama pengirim, dan alamat tujuan pengiriman di Malang Raya. Tim CS kami akan langsung merespons cepat dan mengirimkan foto hasil jadi sebelum pesanan dikirim ke lokasi.
+                </li>
+                <li>
+                  <strong>Konsultasi Telepon Langsung:</strong> Untuk kebutuhan mendadak seperti <strong>bunga papan duka cita Malang</strong> yang butuh pengiriman segera dalam 1&ndash;3 jam, Anda bisa langsung menghubungi nomor kami di halaman <NuxtLink to="/kontak">Kontak Kami</NuxtLink> agar segera diproses tim perangkai senior.
+                </li>
+              </ul>
+
+              <h3>Harga Karangan Bunga &amp; Papan Bunga Malang 24 Jam</h3>
+              <p>
+                <strong>Harga karangan bunga Malang</strong> di Sekarsari Florist sangat transparan dan dapat disesuaikan dengan anggaran Anda:
+              </p>
+              <ul>
+                <li><strong>Bunga Papan Duka Cita Malang:</strong> Tersedia mulai harga Rp 400.000-an dengan desain elegan dan pengerjaan prioritas agar tiba tepat waktu di rumah duka maupun rumah sakit.</li>
+                <li><strong>Bunga Papan Wedding / Pernikahan Malang:</strong> Mulai dari Rp 400.000-an dengan perpaduan warna cerah dan bunga segar pilihan untuk gedung resepsi maupun acara keluarga.</li>
+                <li><strong>Bunga Papan Selamat &amp; Sukses Malang:</strong> Cocok untuk acara grand opening toko/kantor, pelantikan jabatan, hingga wisuda kampus (UB, UM, UMM, UIN, ITN) mulai Rp 450.000-an.</li>
+                <li><strong>Standing Flower, Tabulampot &amp; Anggrek Pot Fresh:</strong> Tersedia dalam berbagai pilihan ukuran standar hingga premium yang bisa dikonsultasikan langsung bersama admin kami.</li>
+              </ul>
+
+              <h3>Pesan Karangan Bunga Malang Online Cepat &amp; Terpercaya</h3>
+              <p>
+                Sekarsari Florist Malang menyediakan layanan <strong>beli karangan bunga Malang online 24 jam</strong> dengan jaminan sameday delivery untuk area Kota Malang, Kabupaten Malang, dan Kota Batu. Setiap rangkaian dikerjakan menggunakan bunga segar pilihan (seperti mawar, krisan, aster, lili, hingga anggrek bulan segar) serta papan berbahan kokoh dengan hasil cetak tajam.
+              </p>
+            </article>
+
+            <!-- KOLOM KANAN -->
+            <article class="seo-col">
+              <h2>Jual Bunga Papan Duka Cita, Wedding &amp; Selamat Sukses Malang</h2>
+              <p>
+                Sebagai <strong>toko karangan bunga papan Malang</strong> berpengalaman, kami membagi layanan papan bunga ke dalam kategori khusus agar Anda lebih mudah memilih model sesuai kebutuhan acara:
+              </p>
+              <ul>
+                <li>
+                  <strong>Bunga Papan Duka Cita Malang:</strong> Dirangkai dengan nuansa warna tenang dan hormat (putih, kuning, biru, atau ungu) untuk menyampaikan rasa belasungkawa secara tulus kepada keluarga yang ditinggalkan.
+                </li>
+                <li>
+                  <strong>Bunga Papan Wedding Malang:</strong> Desain meriah, romantis, dan modern untuk mengucapkan selamat menempuh hidup baru kepada kedua mempelai di gedung pernikahan, hotel, maupun kediaman pribadi.
+                </li>
+                <li>
+                  <strong>Bunga Papan Selamat &amp; Sukses Malang:</strong> Pilihan tepat untuk ucapan grand opening usaha baru, peresmian cabang kantor, kenaikan pangkat/jabatan, ulang tahun perusahaan, hingga ucapan wisuda.
+                </li>
+              </ul>
+
+              <h3>Standing Flower, Tabulampot &amp; Anggrek Pot Fresh Malang</h3>
+              <p>
+                Selain karangan bunga papan, Sekarsari Florist Malang juga menghadirkan rangkaian eksklusif yang banyak dicari pelanggan perorangan maupun instansi di Malang Raya:
+              </p>
+              <ul>
+                <li>
+                  <strong>Standing Flower Malang:</strong> Rangkaian bunga segar bertingkat dengan penyangga besi elegan, ideal untuk acara peresmian kantor, seminar, ulang tahun, pernikahan, maupun ucapan duka cita di dalam ruangan (indoor).
+                </li>
+                <li>
+                  <strong>Tabulampot Malang (Tanaman Buah dalam Pot):</strong> Alternatif ucapan selamat &amp; sukses yang unik, ramah lingkungan, dan tahan lama &mdash; cocok dikirim untuk pembukaan bisnis, pindahan rumah baru, atau hadiah relasi.
+                </li>
+                <li>
+                  <strong>Anggrek Pot Fresh Malang:</strong> Rangkaian anggrek bulan segar hidup dalam pot keramik mewah dengan kartu ucapan eksklusif, sangat diminati untuk dekorasi meja pimpinan, hadiah ulang tahun, maupun ucapan selamat.
+                </li>
+              </ul>
+
+              <h3>Area Layanan Pengiriman Seluruh Malang Raya</h3>
+              <p>
+                Kami melayani pengantaran langsung ke seluruh kecamatan di <strong>Kota Malang</strong> (Klojen, Lowokwaru, Blimbing, Sukun, Kedungkandang), <strong>Kabupaten Malang</strong> (Kepanjen, Singosari, Lawang, Pakis, Karangploso, Dau, Turen, Gondanglegi), serta <strong>Kota Batu</strong> dan sekitarnya. Pesanan Anda dipastikan aman, tepat waktu, dan selalu dilengkapi bukti foto sebelum dikirim serta foto setelah terpasang di lokasi.
+              </p>
+
+              <h3>Lokasi Toko Bunga Sekarsari Florist Malang</h3>
+              <p>
+                Butuh <strong>toko bunga terdekat di Malang</strong> yang buka 24 jam? Hubungi tim kami melalui WhatsApp atau kunjungi halaman kontak untuk petunjuk arah dan konsultasi pemesanan langsung.
+              </p>
+              <div class="seo-location-actions">
+                <a :href="heroWaLink" target="_blank" rel="noopener noreferrer" class="btn-brand-primary">
+                  <i class="ri-whatsapp-line"></i>
+                  <span>Order via WhatsApp Sekarang</span>
+                </a>
+                <NuxtLink to="/kontak" class="seo-direction-link">
+                  <i class="ri-map-pin-line"></i>
+                  <span>Lihat Lokasi &amp; Kontak Toko</span>
+                </NuxtLink>
+              </div>
+            </article>
+          </div>
         </div>
       </section>
     </main>
@@ -1170,5 +1350,100 @@ useSeo({
   .ecom-select {
     flex: 1 1 calc(50% - 0.25rem);
   }
+}
+
+/* ── 2-Column SEO Editorial Section ── */
+.seo-editorial-section {
+  background: #ffffff;
+  border-top: 1px solid #efe5e9;
+  padding: 2.75rem 1rem 3.25rem;
+}
+
+.seo-editorial-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.seo-editorial-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+@media (min-width: 768px) {
+  .seo-editorial-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.75rem;
+  }
+}
+
+.seo-col h2 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #23151a;
+  margin: 0 0 0.75rem;
+  line-height: 1.4;
+}
+
+.seo-col h3 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #812940;
+  margin: 1.45rem 0 0.55rem;
+  line-height: 1.4;
+}
+
+.seo-col p {
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: #4a3840;
+  margin: 0 0 0.85rem;
+}
+
+.seo-col ul {
+  margin: 0 0 1rem;
+  padding-left: 1.15rem;
+  list-style: disc;
+}
+
+.seo-col li {
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: #4a3840;
+  margin-bottom: 0.5rem;
+}
+
+.seo-col a:not(.btn-brand-primary):not(.seo-direction-link) {
+  color: #812940;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.seo-location-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.seo-direction-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1.05rem;
+  border-radius: 10px;
+  border: 1px solid #e4d4da;
+  background: #fcfafb;
+  color: #3f202b;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.seo-direction-link:hover {
+  border-color: #812940;
+  background: #ffffff;
 }
 </style>

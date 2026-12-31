@@ -1,6 +1,7 @@
 <template>
   <div class="fixed inset-0 z-[9999] pointer-events-none">
     <a
+      v-if="!isPromoPage"
       :href="waMainLink"
       target="_blank"
       rel="noopener noreferrer"
@@ -17,6 +18,19 @@
     </a>
 
     <a
+      v-if="isPromoPage"
+      :href="waMainLink"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="fixed bottom-5 right-4 z-[10001] flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#B45A72] to-[#843C52] px-3 text-white shadow-[0_8px_24px_rgba(132,60,82,0.32)] transition-transform hover:scale-105 active:scale-95 md:px-4 pointer-events-auto"
+      aria-label="Chat WhatsApp Sekarsari"
+    >
+      <i class="ri-whatsapp-line text-xl" aria-hidden="true"></i>
+      <span class="hidden text-sm font-semibold md:inline">WhatsApp</span>
+    </a>
+
+    <a
+      v-else
       :href="`tel:+${waMain}`"
       class="fixed bottom-5 right-4 z-[10001] flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-gradient-to-br from-[#B45A72] to-[#843C52] px-3 text-white shadow-[0_8px_24px_rgba(132,60,82,0.32)] transition-transform hover:scale-105 active:scale-95 md:px-4 pointer-events-auto"
       :aria-label="`Telepon Sekarsari di +${waMain}`"
@@ -28,5 +42,7 @@
 </template>
 
 <script setup>
+const route = useRoute()
+const isPromoPage = computed(() => route.path === '/promo' || route.path.startsWith('/promo/'))
 const { waMain, waMainLink } = useSiteConfig()
 </script>
