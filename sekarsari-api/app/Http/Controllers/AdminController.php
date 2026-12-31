@@ -346,7 +346,85 @@ class AdminController extends Controller
     public function categories()
     {
         $categories = Category::with('subcategories')->orderBy('sort_order')->orderBy('name')->get();
-        return view('admin.categories', compact('categories'));
+        $promoCategorySlots = self::promoCategorySlotLabels();
+        $promoCategoryPhotos = $this->readPromoCategoryPhotos();
+
+        return view('admin.categories', compact('categories', 'promoCategorySlots', 'promoCategoryPhotos'));
+    }
+
+    public static function promoCategorySlotLabels(): array
+    {
+        return [
+            'papan-duka-cita' => 'Duka Cita (Bunga Papan)',
+            'papan-wedding' => 'Wedding (Bunga Papan)',
+            'papan-selamat-sukses' => 'Selamat & Sukses (Bunga Papan)',
+            'standing-flower' => 'Standing Flower',
+            'tabulampot' => 'Tabulampot',
+            'anggrek-pot-fresh' => 'Anggrek Pot Fresh',
+        ];
+    }
+
+    private function readPromoCategoryPhotos(): array
+    {
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+        if (!$disk->exists('promo-categories/config.json')) {
+            return [];
+        }
+        $decoded = json_decode($disk->get('promo-categories/config.json'), true);
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    private function writePromoCategoryPhotos(array $photos): void
+    {
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+        $disk->makeDirectory('promo-categories');
+        $disk->put('promo-categories/config.json', json_encode($photos, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+    }
+
+    public function updatePromoCategoryPhotos(Request $request)
+    {
+        $slots = self::promoCategorySlotLabels();
+        $request->validate([
+            'photos' => 'nullable|array',
+            'photos.*' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+        ]);
+
+        $photos = $this->readPromoCategoryPhotos();
+        $updated = 0;
+
+        foreach (array_keys($slots) as $slot) {
+            if ($request->hasFile("photos.{$slot}")) {
+                if (!empty($photos[$slot]) && str_starts_with($photos[$slot], 'promo-categories/')) {
+                    $this->imageService->delete($photos[$slot]);
+                }
+                $photos[$slot] = $this->imageService->upload($request->file("photos.{$slot}"), 'promo-categories');
+                $updated++;
+            }
+        }
+
+        if ($updated > 0) {
+            $this->writePromoCategoryPhotos($photos);
+            return redirect()->route('admin.categories')->with('success', "Berhasil menyimpan {$updated} foto kategori halaman /promo.");
+        }
+
+        return redirect()->route('admin.categories')->with('success', 'Tidak ada foto baru yang dipilih.');
+    }
+
+    public function resetPromoCategoryPhoto(string $slot)
+    {
+        $slots = self::promoCategorySlotLabels();
+        if (!array_key_exists($slot, $slots)) {
+            abort(404);
+        }
+
+        $photos = $this->readPromoCategoryPhotos();
+        if (!empty($photos[$slot]) && str_starts_with($photos[$slot], 'promo-categories/')) {
+            $this->imageService->delete($photos[$slot]);
+        }
+        unset($photos[$slot]);
+        $this->writePromoCategoryPhotos($photos);
+
+        return redirect()->route('admin.categories')->with('success', "Foto {$slots[$slot]} direset ke otomatis.");
     }
 
     public function storeCategory(Request $request)

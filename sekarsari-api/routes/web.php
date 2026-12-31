@@ -105,6 +105,8 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/admin/categories/store', [AdminController::class, 'storeCategory'])->name('admin.categories.store');
     Route::put('/admin/categories/{category}/update', [AdminController::class, 'updateCategory'])->name('admin.categories.update');
     Route::delete('/admin/categories/{category}/delete', [AdminController::class, 'destroyCategory'])->name('admin.categories.destroy');
+    Route::post('/admin/promo-categories/update', [AdminController::class, 'updatePromoCategoryPhotos'])->name('admin.promoCategories.update');
+    Route::delete('/admin/promo-categories/{slot}/reset', [AdminController::class, 'resetPromoCategoryPhoto'])->name('admin.promoCategories.reset');
 
     /*
     |--------------------------------------------------------------------------

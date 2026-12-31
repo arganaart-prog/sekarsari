@@ -752,6 +752,78 @@
                 @endforelse
             </div>
         </section>
+
+        <!-- Foto Kategori Khusus Halaman /promo -->
+        <section class="panel mt-4">
+            <div class="panel-header-custom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h5 class="panel-title mb-1"><i class="fas fa-images me-2 text-primary"></i>Foto Kategori Halaman Promo (<code>/promo</code>)</h5>
+                    <small class="text-muted">Upload foto khusus untuk 6 kotak kategori di halaman promosi (Duka Cita, Wedding, Selamat &amp; Sukses, Standing Flower, Tabulampot, Anggrek Pot Fresh). Jika tidak diupload, otomatis mengambil foto produk/kategori yang sesuai.</small>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <form action="{{ route('admin.promoCategories.update') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <div class="row g-3">
+                        @foreach($promoCategorySlots as $slotKey => $slotLabel)
+                            @php
+                                $savedPath = $promoCategoryPhotos[$slotKey] ?? null;
+                                $previewUrl = $savedPath
+                                    ? (str_starts_with($savedPath, 'http') || str_starts_with($savedPath, '/') ? $savedPath : asset('storage/' . $savedPath))
+                                    : null;
+                            @endphp
+                            <div class="col-md-6 col-lg-4">
+                                <div class="p-3 h-100" style="border: 1px solid var(--border); border-radius: 16px; background: #fff;">
+                                    <div class="d-flex align-items-center gap-3 mb-2">
+                                        <div style="width: 64px; height: 64px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--primary-soft); display: grid; place-items: center; flex-shrink: 0;">
+                                            @if($previewUrl)
+                                                <img src="{{ $previewUrl }}" alt="{{ $slotLabel }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                            @else
+                                                <span class="text-muted small">Auto</span>
+                                            @endif
+                                        </div>
+                                        <div class="min-w-0 flex-grow-1">
+                                            <div class="fw-bold" style="font-size: 0.95rem;">{{ $slotLabel }}</div>
+                                            <div class="text-muted" style="font-size: 0.78rem;">
+                                                {{ $previewUrl ? 'Foto kustom aktif' : 'Otomatis dari produk/kategori' }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <input
+                                        type="file"
+                                        name="photos[{{ $slotKey }}]"
+                                        class="form-control form-control-sm"
+                                        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                    >
+                                    @if($previewUrl)
+                                        <div class="mt-2 text-end">
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-outline-danger"
+                                                onclick="if(confirm('Reset foto {{ addslashes($slotLabel) }} ke otomatis?')) { const f = document.getElementById('promoCategoryResetForm'); f.action = '{{ route('admin.promoCategories.reset', $slotKey) }}'; f.submit(); }"
+                                            >
+                                                <i class="fas fa-undo me-1"></i>Reset ke Otomatis
+                                            </button>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <div class="mt-4 d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary-custom px-4 py-2">
+                            <i class="fas fa-save me-2"></i>Simpan Foto Kategori Promo
+                        </button>
+                    </div>
+                </form>
+
+                <form id="promoCategoryResetForm" method="POST" style="display:none;">
+                    @csrf
+                    @method('DELETE')
+                </form>
+            </div>
+        </section>
     </main>
 </div>
 

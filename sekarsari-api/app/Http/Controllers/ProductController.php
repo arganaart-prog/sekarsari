@@ -59,6 +59,22 @@ class ProductController extends Controller
         );
     }
 
+    public function promoCategories()
+    {
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+        $photos = [];
+        if ($disk->exists('promo-categories/config.json')) {
+            $decoded = json_decode($disk->get('promo-categories/config.json'), true);
+            if (is_array($decoded)) {
+                $photos = $decoded;
+            }
+        }
+
+        return response()->json([
+            'photos' => $photos,
+        ]);
+    }
+
     public function heroBanners(Request $request)
     {
         $citySlug = trim((string) $request->query('city', ''));

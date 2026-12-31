@@ -10,7 +10,21 @@ const budgetFilter = ref('')
 const sortBy = ref('latest')
 const currentPage = ref(1)
 
-const { data: homeData } = await useApi('/home')
+const [{ data: homeData }, { data: promoCatData }] = await Promise.all([
+  useApi('/home'),
+  useApi('/promo-categories'),
+])
+
+const promoCustomPhotos = computed(() => {
+  const photos = promoCatData.value?.photos
+  return photos && typeof photos === 'object' ? photos : {}
+})
+
+function resolvePromoSlotThumb(slotKey, fallbackThumb) {
+  const customPath = promoCustomPhotos.value?.[slotKey]
+  if (customPath) return useImageUrl(customPath)
+  return fallbackThumb
+}
 
 const homeSections = computed(() => {
   const list = homeData.value?.products
@@ -63,7 +77,7 @@ const categories = computed(() => {
       slug: 'papan-duka-cita',
       categorySlug: bungaPapanSlug,
       searchKeyword: 'Duka Cita',
-      thumb: getBungaPapanOccasionThumb(bungaPapanCat, ['duka', 'berduka', 'wafat', 'belasungkawa']),
+      thumb: resolvePromoSlotThumb('papan-duka-cita', getBungaPapanOccasionThumb(bungaPapanCat, ['duka', 'berduka', 'wafat', 'belasungkawa'])),
     },
     {
       id: 'papan-wedding',
@@ -71,7 +85,7 @@ const categories = computed(() => {
       slug: 'papan-wedding',
       categorySlug: bungaPapanSlug,
       searchKeyword: 'Wedding',
-      thumb: getBungaPapanOccasionThumb(bungaPapanCat, ['wedding', 'nikah', 'pernikahan', 'happy wedding']),
+      thumb: resolvePromoSlotThumb('papan-wedding', getBungaPapanOccasionThumb(bungaPapanCat, ['wedding', 'nikah', 'pernikahan', 'happy wedding'])),
     },
     {
       id: 'papan-selamat-sukses',
@@ -79,7 +93,7 @@ const categories = computed(() => {
       slug: 'papan-selamat-sukses',
       categorySlug: bungaPapanSlug,
       searchKeyword: 'Selamat',
-      thumb: getBungaPapanOccasionThumb(bungaPapanCat, ['selamat', 'sukses', 'grand opening', 'wisuda', 'pelantikan']),
+      thumb: resolvePromoSlotThumb('papan-selamat-sukses', getBungaPapanOccasionThumb(bungaPapanCat, ['selamat', 'sukses', 'grand opening', 'wisuda', 'pelantikan'])),
     },
     {
       id: standingCat?.id || 'standing-flower',
@@ -87,7 +101,7 @@ const categories = computed(() => {
       slug: standingCat?.slug || 'standing-flower',
       categorySlug: standingCat?.slug || 'standing-flower',
       searchKeyword: '',
-      thumb: getCategoryThumb(standingCat),
+      thumb: resolvePromoSlotThumb('standing-flower', getCategoryThumb(standingCat)),
     },
     {
       id: tabulampotCat?.id || 'tambulanpot',
@@ -95,7 +109,7 @@ const categories = computed(() => {
       slug: tabulampotCat?.slug || 'tambulanpot',
       categorySlug: tabulampotCat?.slug || 'tambulanpot',
       searchKeyword: '',
-      thumb: getCategoryThumb(tabulampotCat),
+      thumb: resolvePromoSlotThumb('tabulampot', getCategoryThumb(tabulampotCat)),
     },
     {
       id: anggrekCat?.id || 'anggrek-pot-fresh',
@@ -103,7 +117,7 @@ const categories = computed(() => {
       slug: anggrekCat?.slug || 'anggrek-pot-fresh',
       categorySlug: anggrekCat?.slug || 'anggrek-pot-fresh',
       searchKeyword: '',
-      thumb: getCategoryThumb(anggrekCat),
+      thumb: resolvePromoSlotThumb('anggrek-pot-fresh', getCategoryThumb(anggrekCat)),
     },
   ]
 })
