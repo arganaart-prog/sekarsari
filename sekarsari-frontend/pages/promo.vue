@@ -45,7 +45,12 @@ watch(searchQuery, () => {
 
 const categories = computed(() => {
   const list = homeData.value?.categories
-  return Array.isArray(list) ? list : []
+  if (!Array.isArray(list)) return []
+  return list.filter((c) => {
+    const slug = String(c?.slug || '').toLowerCase()
+    const name = String(c?.name || '').toLowerCase()
+    return !slug.includes('hand-bouquet') && !name.includes('hand bouquet') && !name.includes('handbouquet')
+  })
 })
 
 const homeSections = computed(() => {
@@ -152,10 +157,7 @@ const phoneDisplay = computed(() => {
   return raw.startsWith('62') ? '0' + raw.slice(2) : raw
 })
 
-const backdropImage = computed(() => {
-  const firstImg = homeSections.value[0]?.items?.[0]?.image_url || homeSections.value[0]?.items?.[0]?.image
-  return firstImg ? useImageUrl(firstImg) : '/images/showcase/hero-boards-wedding.webp'
-})
+const backdropImage = computed(() => '/images/promo-banner.webp')
 
 useSeo({
   title: 'Produk Terlaris & Promo | Florist Malang 24 Jam — Sekarsari Florist Malang',
@@ -294,46 +296,10 @@ useSeo({
         </div>
       </section>
 
-      <!-- PRODUK TERLARIS & PROMOSI (MAKS 20 PRODUK + PAGINATION) -->
+      <!-- PRODUK TERLARIS (MAKS 20 PRODUK + PAGINATION) -->
       <section class="catalog-section" id="katalog">
-        <div class="ecom-toolbar">
-          <div class="ecom-toolbar__left">
-            <div>
-              <h2>Produk Terlaris</h2>
-              <p class="ecom-toolbar__sub">Pilihan karangan bunga favorit &amp; promosi terbaik di Sekarsari Florist Malang</p>
-            </div>
-            <span class="ecom-count-badge">{{ totalProducts }} Produk</span>
-          </div>
-
-          <div class="ecom-toolbar__controls">
-            <div class="ecom-mobile-search md:hidden">
-              <i class="ri-search-line"></i>
-              <input v-model="searchQuery" type="search" placeholder="Cari produk terlaris..." aria-label="Cari produk" />
-            </div>
-
-            <select v-model="activeCategory" class="ecom-select" aria-label="Filter kategori">
-              <option value="all">Semua Kategori</option>
-              <option v-for="cat in categories" :key="cat.id" :value="cat.slug">{{ cat.name }}</option>
-            </select>
-
-            <select v-model="budgetFilter" class="ecom-select" aria-label="Filter budget">
-              <option value="">Semua Budget</option>
-              <option value="low">Di bawah Rp 500rb</option>
-              <option value="med">Rp 500rb – Rp 1jt</option>
-              <option value="high">Di atas Rp 1jt</option>
-            </select>
-
-            <select v-model="sortBy" class="ecom-select" aria-label="Urutkan produk">
-              <option value="latest">Terbaru &amp; Terlaris</option>
-              <option value="price_asc">Harga Terendah</option>
-              <option value="price_desc">Harga Tertinggi</option>
-              <option value="name_asc">Nama A-Z</option>
-            </select>
-
-            <button v-if="isFilteredMode" type="button" class="ecom-reset-btn" @click="resetFilters">
-              Reset
-            </button>
-          </div>
+        <div class="ecom-section-head">
+          <h2>Produk Terlaris</h2>
         </div>
 
         <div v-if="productsPending" class="ecom-loading">
@@ -355,15 +321,27 @@ useSeo({
               <span v-if="getDiscountPercent(product) > 0" class="ecom-badge-promo">
                 -{{ getDiscountPercent(product) }}%
               </span>
+              <span v-else class="ecom-badge-top">Terlaris</span>
             </NuxtLink>
 
             <div class="ecom-card__body">
-              <span class="ecom-card__cat">{{ product.category?.name || 'Produk Terlaris' }}</span>
+              <div class="ecom-card__top-row">
+                <span class="ecom-card__cat">{{ product.category?.name || 'Produk Terlaris' }}</span>
+                <span v-if="product.product_code" class="ecom-card__sku">{{ product.product_code }}</span>
+              </div>
+
               <h4 class="ecom-card__title" :title="product.name">
                 <NuxtLink :to="productPath(product)">{{ product.name }}</NuxtLink>
               </h4>
 
-              <div class="ecom-card__prices">
+              <div class="ecom-card__rating" aria-label="Rating produk 5 dari 5">
+                <i class="ri-star-fill"></i>
+                <span class="ecom-rating-score">5.0</span>
+                <span class="ecom-rating-sep">&bull;</span>
+                <span>Foto Sebelum Kirim</span>
+              </div>
+
+              <div class="ecom-card__price-wrap">
                 <span class="ecom-price-main">{{ formatRupiah(product.promo_price || product.price) }}</span>
                 <span
                   v-if="product.promo_price || product.original_price"
@@ -373,18 +351,24 @@ useSeo({
                 </span>
               </div>
 
-              <p class="ecom-card__meta">Malang Raya &bull; Foto Sebelum Kirim</p>
+              <div class="ecom-card__footer">
+                <div class="ecom-card__loc">
+                  <i class="ri-map-pin-2-line"></i>
+                  <span>Malang Raya</span>
+                </div>
 
-              <div class="ecom-card__actions">
-                <NuxtLink :to="productPath(product)" class="ecom-btn-detail">Detail</NuxtLink>
-                <a
-                  :href="getWhatsAppOrderLink(product)"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="ecom-btn-wa"
-                >
-                  Pesan Via WA
-                </a>
+                <div class="ecom-card__actions">
+                  <NuxtLink :to="productPath(product)" class="ecom-btn-detail">Detail</NuxtLink>
+                  <a
+                    :href="getWhatsAppOrderLink(product)"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="ecom-btn-wa"
+                  >
+                    <i class="ri-whatsapp-line"></i>
+                    <span>Beli</span>
+                  </a>
+                </div>
               </div>
             </div>
           </article>
@@ -662,8 +646,8 @@ useSeo({
   height: 100%;
   object-fit: cover;
   object-position: center;
-  opacity: 0.2;
-  filter: saturate(0.85);
+  opacity: 0.32;
+  filter: saturate(0.9);
 }
 
 .hero-backdrop__veil {
@@ -800,14 +784,10 @@ useSeo({
   border: 1px solid #f0e6ea;
   background: #ffffff;
   cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-.category-tile:hover,
 .category-tile.is-selected {
   border-color: #812940;
-  box-shadow: 0 8px 18px rgba(129, 41, 64, 0.1);
-  transform: translateY(-2px);
 }
 
 .category-thumb {
@@ -855,107 +835,16 @@ useSeo({
   }
 }
 
-.ecom-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-  padding: 0.9rem 1rem;
-  border-radius: 16px;
-  background: #ffffff;
-  border: 1px solid #ece2e6;
-  box-shadow: 0 4px 16px rgba(35, 21, 26, 0.03);
-  margin-bottom: 1.5rem;
+.ecom-section-head {
+  margin-bottom: 1.25rem;
 }
 
-.ecom-toolbar__left {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-}
-
-.ecom-toolbar__left h2 {
+.ecom-section-head h2 {
   font-family: 'Playfair Display', serif;
-  font-size: 1.3rem;
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
   font-weight: 800;
   margin: 0;
   color: #23151a;
-}
-
-.ecom-toolbar__sub {
-  margin: 0.15rem 0 0;
-  font-size: 0.78rem;
-  color: #6b535b;
-}
-
-.ecom-count-badge {
-  padding: 0.25rem 0.7rem;
-  border-radius: 999px;
-  background: #fdf2f5;
-  color: #812940;
-  font-size: 0.74rem;
-  font-weight: 700;
-}
-
-.ecom-toolbar__controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  width: 100%;
-}
-
-@media (min-width: 1024px) {
-  .ecom-toolbar__controls {
-    width: auto;
-  }
-}
-
-.ecom-mobile-search {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  width: 100%;
-  height: 40px;
-  padding: 0 0.75rem;
-  border-radius: 10px;
-  border: 1px solid #e7d8de;
-  background: #fcfafb;
-}
-
-.ecom-mobile-search input {
-  width: 100%;
-  border: 0;
-  outline: none;
-  background: transparent;
-  font-size: 0.85rem;
-}
-
-.ecom-select {
-  height: 40px;
-  padding: 0 0.75rem;
-  border-radius: 10px;
-  border: 1px solid #e7d8de;
-  background: #ffffff;
-  color: #23151a;
-  font-size: 0.8rem;
-  font-weight: 600;
-  outline: none;
-  cursor: pointer;
-}
-
-.ecom-reset-btn {
-  height: 40px;
-  padding: 0 0.85rem;
-  border-radius: 10px;
-  border: 1px solid #f0d7df;
-  background: #fdf2f5;
-  color: #812940;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
 }
 
 .ecom-loading {
@@ -989,22 +878,10 @@ useSeo({
   display: flex;
   flex-direction: column;
   background: #ffffff;
-  border: 1px solid #ece2e6;
-  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
   overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-@media (min-width: 768px) {
-  .ecom-card {
-    border-radius: 16px;
-  }
-}
-
-.ecom-card:hover {
-  transform: translateY(-3px);
-  border-color: #d8bcc7;
-  box-shadow: 0 12px 26px rgba(35, 21, 26, 0.08);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
 .ecom-card__media {
@@ -1012,19 +889,16 @@ useSeo({
   display: block;
   width: 100%;
   aspect-ratio: 1 / 1;
-  background: #fdf9fa;
+  background: #f8fafc;
   overflow: hidden;
+  border-bottom: 1px solid #f1f5f9;
 }
 
 .ecom-card__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.35s ease;
-}
-
-.ecom-card:hover .ecom-card__media img {
-  transform: scale(1.04);
+  display: block;
 }
 
 .ecom-badge-promo {
@@ -1032,45 +906,78 @@ useSeo({
   top: 8px;
   left: 8px;
   padding: 0.2rem 0.5rem;
-  border-radius: 7px;
-  background: #812940;
+  border-radius: 6px;
+  background: #dc2626;
   color: #ffffff;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.ecom-badge-top {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(129, 41, 64, 0.92);
+  color: #ffffff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .ecom-card__body {
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 0.65rem;
+  padding: 0.75rem;
 }
 
 @media (min-width: 768px) {
   .ecom-card__body {
-    padding: 0.85rem;
+    padding: 0.9rem;
   }
 }
 
+.ecom-card__top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.3rem;
+}
+
 .ecom-card__cat {
-  font-size: 0.64rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #aa617c;
-  margin-bottom: 0.2rem;
+  color: #812940;
+  background: #fdf2f5;
+  padding: 0.14rem 0.45rem;
+  border-radius: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ecom-card__sku {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: #94a3b8;
+  flex-shrink: 0;
 }
 
 .ecom-card__title {
-  margin: 0 0 0.4rem;
-  font-size: 0.82rem;
-  font-weight: 700;
-  line-height: 1.32;
-  color: #23151a;
+  margin: 0 0 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.38;
+  color: #1e293b;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  min-height: 2.76em;
 }
 
 @media (min-width: 768px) {
@@ -1084,49 +991,84 @@ useSeo({
   text-decoration: none;
 }
 
-.ecom-card__prices {
+.ecom-card__rating {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  color: #64748b;
+  margin-bottom: 0.55rem;
+}
+
+.ecom-card__rating i {
+  color: #f59e0b;
+  font-size: 0.78rem;
+}
+
+.ecom-rating-score {
+  font-weight: 700;
+  color: #334155;
+}
+
+.ecom-rating-sep {
+  color: #cbd5e1;
+}
+
+.ecom-card__price-wrap {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.4rem;
   margin-top: auto;
 }
 
 .ecom-price-main {
-  font-size: 0.92rem;
+  font-size: 0.98rem;
   font-weight: 800;
   color: #812940;
+  font-variant-numeric: tabular-nums;
 }
 
 @media (min-width: 768px) {
   .ecom-price-main {
-    font-size: 1rem;
+    font-size: 1.08rem;
   }
 }
 
 .ecom-price-strike {
-  font-size: 0.72rem;
-  color: #9ca3af;
+  font-size: 0.74rem;
+  color: #94a3b8;
   text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
 }
 
-.ecom-card__meta {
-  margin: 0.25rem 0 0.6rem;
-  font-size: 0.68rem;
-  color: #6b535b;
+.ecom-card__footer {
+  margin-top: 0.65rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ecom-card__loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.ecom-card__loc i {
+  color: #059669;
+  font-size: 0.82rem;
 }
 
 .ecom-card__actions {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.35rem;
-}
-
-@media (min-width: 480px) {
-  .ecom-card__actions {
-    grid-template-columns: 0.85fr 1.35fr;
-    gap: 0.4rem;
-  }
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 0.4rem;
 }
 
 .ecom-btn-detail,
@@ -1134,9 +1076,11 @@ useSeo({
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.5rem 0.4rem;
+  gap: 0.3rem;
+  height: 36px;
+  padding: 0 0.5rem;
   border-radius: 8px;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   font-weight: 700;
   text-decoration: none;
   text-align: center;
@@ -1144,8 +1088,8 @@ useSeo({
 
 .ecom-btn-detail {
   background: #ffffff;
-  color: #3f202b;
-  border: 1px solid #e2d3d9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
 }
 
 .ecom-btn-wa {
