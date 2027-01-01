@@ -610,16 +610,23 @@
                 <form action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="row g-3 align-items-end">
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <label class="form-label">Nama Kategori</label>
                             <input type="text" name="name" class="form-control"
                                    placeholder="Contoh: Bunga Papan, Buket, Standing Flower..." required>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="form-label">Tampilan Mobile (HP)</label>
                             <select name="mobile_layout_type" class="form-select" required>
                                 <option value="slider">Geser Horizontal (Slider)</option>
                                 <option value="grid">Grid 2 Kolom ke Bawah</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Gaya ProductCard</label>
+                            <select name="card_style" class="form-select" required>
+                                <option value="standard">Standar (Kotak)</option>
+                                <option value="arch">Arch (Melengkung)</option>
                             </select>
                         </div>
                         <div class="col-md-3">
@@ -672,6 +679,10 @@
                                         <span class="badge {{ $category->mobile_layout_type === 'grid' ? 'bg-info text-dark' : 'bg-secondary' }} font-semibold text-xs rounded-pill px-2 py-1">
                                             {{ $category->mobile_layout_type === 'grid' ? 'Grid 2 Kolom' : 'Geser (Slider)' }}
                                         </span>
+                                        &middot; Gaya Card:
+                                        <span class="badge {{ ($category->card_style ?? 'standard') === 'arch' ? 'bg-warning text-dark' : 'bg-light text-dark border' }} font-semibold text-xs rounded-pill px-2 py-1">
+                                            {{ ($category->card_style ?? 'standard') === 'arch' ? 'Arch (Melengkung)' : 'Standar (Kotak)' }}
+                                        </span>
                                     </span>
                                 </div>
                             </div>
@@ -684,7 +695,7 @@
                                         ? (str_starts_with($category->icon, 'http') || str_starts_with($category->icon, '/') ? $category->icon : asset('storage/' . $category->icon))
                                         : '';
                                 @endphp
-                                <button class="btn btn-sm btn-soft" onclick="openEditCategoryModal({{ $category->id }}, '{{ addslashes($category->name) }}', '{{ $category->mobile_layout_type }}', '{{ addslashes($catLogoUrl) }}')">
+                                <button class="btn btn-sm btn-soft" onclick="openEditCategoryModal({{ $category->id }}, '{{ addslashes($category->name) }}', '{{ $category->mobile_layout_type }}', '{{ addslashes($catLogoUrl) }}', '{{ $category->card_style ?? 'standard' }}')">
                                     <i class="fas fa-edit me-1 text-warning"></i>Edit
                                 </button>
                                 <form action="{{ route('admin.categories.destroy', $category->id) }}" method="POST" class="delete-form d-inline">
@@ -850,6 +861,14 @@
                             <option value="grid">Grid 2 Kolom ke Bawah</option>
                         </select>
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label">Gaya ProductCard</label>
+                        <select name="card_style" id="editCategoryCardStyle" class="form-select" required>
+                            <option value="standard">Standar (Kotak Rapi)</option>
+                            <option value="arch">Arch (Melengkung Premium)</option>
+                        </select>
+                        <small class="text-muted">Otomatis diterapkan ke semua produk di kategori ini.</small>
+                    </div>
                     <div class="mb-2">
                         <label class="form-label">Logo Kategori (Opsional)</label>
                         <div class="d-flex align-items-center gap-3">
@@ -901,11 +920,13 @@
         el.style.display = el.style.display === 'none' ? 'block' : 'none';
     }
 
-    function openEditCategoryModal(id, name, layout, logoUrl = '') {
+    function openEditCategoryModal(id, name, layout, logoUrl = '', cardStyle = 'standard') {
         const form = document.getElementById('editCategoryForm');
         form.action = `/admin/categories/${id}/update`;
         document.getElementById('editCategoryName').value = name;
         document.getElementById('editCategoryLayout').value = layout;
+        const cardStyleSelect = document.getElementById('editCategoryCardStyle');
+        if (cardStyleSelect) cardStyleSelect.value = cardStyle || 'standard';
         const preview = document.getElementById('editCategoryLogoPreview');
         const input = document.getElementById('editCategoryLogoInput');
         if (input) input.value = '';

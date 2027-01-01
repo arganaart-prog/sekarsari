@@ -432,12 +432,14 @@ class AdminController extends Controller
         $request->validate([
             'name' => 'required|string|max:255|unique:categories,name',
             'mobile_layout_type' => 'required|string|in:slider,grid',
+            'card_style' => 'required|string|in:standard,arch',
             'icon' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
         ]);
 
         $data = [
             'name' => $request->name,
             'mobile_layout_type' => $request->mobile_layout_type,
+            'card_style' => $request->card_style,
         ];
 
         if ($request->hasFile('icon')) {
@@ -454,12 +456,14 @@ class AdminController extends Controller
         $request->validate([
             'name' => 'required|string|max:255|unique:categories,name,' . $category->id,
             'mobile_layout_type' => 'required|string|in:slider,grid',
+            'card_style' => 'required|string|in:standard,arch',
             'icon' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
         ]);
 
         $data = [
             'name' => $request->name,
             'mobile_layout_type' => $request->mobile_layout_type,
+            'card_style' => $request->card_style,
         ];
 
         if ($request->hasFile('icon')) {
@@ -470,6 +474,9 @@ class AdminController extends Controller
         }
 
         $this->categoryService->updateCategory($category, $data);
+
+        Product::where('category_id', $category->id)->update(['card_style' => $data['card_style']]);
+        $this->cacheService->clearAll();
 
         return redirect()->route('admin.categories')->with('success', 'Kategori berhasil diperbarui');
     }

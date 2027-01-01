@@ -538,6 +538,7 @@ class ProductService
         );
         $data['best_seller']   = !empty($data['best_seller']) ? 1 : 0;
         $data['show_in_promo'] = !empty($data['show_in_promo']) ? 1 : 0;
+        $data['card_style']    = Category::where('id', $data['category_id'])->value('card_style') ?: 'standard';
         $data = $this->prepareSeoFields($data);
 
         $this->syncProductAutoIncrement();
@@ -572,6 +573,10 @@ class ProductService
             $data['show_in_promo'] = !empty($data['show_in_promo']) ? 1 : 0;
         } elseif (!array_key_exists('show_in_promo', $data) && request()->has('_token') && !request()->isMethod('PATCH')) {
             $data['show_in_promo'] = 0;
+        }
+
+        if (!empty($data['category_id'])) {
+            $data['card_style'] = Category::where('id', $data['category_id'])->value('card_style') ?: 'standard';
         }
 
         $data = $this->prepareSeoFields($data, $product);

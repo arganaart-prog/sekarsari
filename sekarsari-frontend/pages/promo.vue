@@ -417,6 +417,10 @@ function getDiscountPercent(product) {
   return Math.round(((original - finalPrice) / original) * 100)
 }
 
+function isArchCard(product) {
+  return (product?.category?.card_style || product?.card_style) === 'arch'
+}
+
 function jumpToCategory(slug) {
   activeCategory.value = slug
   currentPage.value = 1
@@ -468,7 +472,8 @@ useSeo({
   <div class="promo-store">
     <!-- TOP BAR -->
     <div class="top-promo">
-      Buka 24 Jam Nonstop &bull; Pengiriman Seluruh Malang Raya &bull; Foto Hasil Dikirim Sebelum Diantar
+      <span class="hidden sm:inline">Buka 24 Jam Nonstop &bull; Pengiriman Seluruh Malang Raya &bull; Foto Hasil Dikirim Sebelum Diantar</span>
+      <span class="sm:hidden">Buka 24 Jam &bull; Kirim Seluruh Malang Raya</span>
     </div>
 
     <!-- CLEAN WHITE E-COMMERCE HEADER -->
@@ -594,6 +599,7 @@ useSeo({
             v-for="product in filteredProducts"
             :key="product.id"
             class="ecom-card"
+            :class="{ 'ecom-card--arch': isArchCard(product) }"
           >
             <NuxtLink :to="productPath(product)" class="ecom-card__media">
               <img
@@ -732,7 +738,7 @@ useSeo({
                 :key="`anggrek-${item.id}`"
                 class="anggrek-slide-item"
               >
-                <article class="ecom-card">
+                <article class="ecom-card" :class="{ 'ecom-card--arch': isArchCard(item) }">
                   <NuxtLink :to="productPath(item)" class="ecom-card__media">
                     <img
                       :src="useImageUrl(item.image_url || item.image)"
@@ -920,10 +926,20 @@ useSeo({
   background: #812940;
   color: #ffffff;
   text-align: center;
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  padding: 0.5rem 0.75rem;
+  padding: 0.45rem 0.6rem;
   letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 640px) {
+  .top-promo {
+    font-size: 0.76rem;
+    padding: 0.5rem 0.75rem;
+  }
 }
 
 /* ── Header ── */
@@ -1365,6 +1381,17 @@ useSeo({
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.ecom-card--arch {
+  border-radius: 999px 999px 14px 14px;
+}
+
+.ecom-card--arch .ecom-card__media {
+  border-radius: 999px 999px 10px 10px;
+  margin: 8px 8px 0;
+  width: calc(100% - 16px);
+  border: 1px solid #f1e6ea;
 }
 
 .ecom-card__media {

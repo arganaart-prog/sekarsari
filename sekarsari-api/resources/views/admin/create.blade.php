@@ -614,6 +614,7 @@
                                 <option value="" disabled selected>Pilih kategori</option>
                                 @foreach ($categories as $c)
                                     <option value="{{ $c->id }}"
+                                            data-card-style="{{ $c->card_style ?? 'standard' }}"
                                             data-subs="{{ json_encode($c->subcategories->map(fn($s) => ['id' => $s->id, 'name' => $s->name])) }}">
                                         {{ $c->name }}
                                     </option>
@@ -634,11 +635,12 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">Tampilan Kartu Produk</label>
-                            <select name="card_style" id="productCardStyle" class="form-select">
-                                <option value="standard" selected>Standard - persegi membulat halus</option>
-                                <option value="arch">Arch/Cermin - melengkung premium</option>
-                            </select>
+                            <label class="form-label">Tampilan Kartu Produk (Otomatis dari Kategori)</label>
+                            <input type="hidden" name="card_style" id="productCardStyle" value="standard">
+                            <div id="productCardStyleBadge" class="form-control bg-light text-muted d-flex align-items-center justify-content-between" style="cursor:default;">
+                                <span id="productCardStyleLabel">Pilih kategori terlebih dahulu</span>
+                                <a href="{{ route('admin.categories') }}" target="_blank" class="text-decoration-none" style="font-size:0.78rem; color:#AA617C; font-weight:600;">Ubah di Kategori</a>
+                            </div>
                         </div>
 
                         <div class="col-md-4">
@@ -1036,14 +1038,29 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    function syncCardStyleFromCategory() {
+        const opt = categorySelect?.options[categorySelect.selectedIndex];
+        const style = opt?.dataset?.cardStyle || 'standard';
+        const input = document.getElementById('productCardStyle');
+        const label = document.getElementById('productCardStyleLabel');
+        if (input) input.value = style;
+        if (label) {
+            label.textContent = categorySelect?.value
+                ? (style === 'arch' ? 'Arch (Melengkung Premium)' : 'Standar (Kotak Rapi)')
+                : 'Pilih kategori terlebih dahulu';
+        }
+    }
+
     categorySelect.addEventListener("change", () => {
         updateSubcategoryDropdown(true);
         updateSizeDropdown();
+        syncCardStyleFromCategory();
     });
 
     // Initialize on page load without animation
     updateSubcategoryDropdown(false);
     updateSizeDropdown();
+    syncCardStyleFromCategory();
 
     function ensureProductContextSelected() {
         if (!categorySelect.value) {
